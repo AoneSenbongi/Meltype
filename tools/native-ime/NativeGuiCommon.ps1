@@ -24,8 +24,12 @@ function Get-NativeGuiContext([string]$SourceRoot) {
     }
     if ($installed) {
         $dll = (Get-Item -LiteralPath $key).GetValue('')
-        if ([IO.Path]::GetFileName($dll) -ne 'MeltypeNative64.dll') { throw 'Unexpected registered IME.' }
-        if(-not $machine){$root = Split-Path (Split-Path (Split-Path $dll -Parent) -Parent) -Parent}
+        if ([IO.Path]::GetFileName($dll) -notlike 'MeltypeNative64*.dll') { throw 'Unexpected registered IME.' }
+        if(-not $machine){
+            $location=Get-ItemProperty -LiteralPath 'HKCU:\Software\MeltypeNativeGoogle' -Name InstallRoot -ErrorAction SilentlyContinue
+            if($location -and $location.InstallRoot){$root=$location.InstallRoot}
+            else {$root = Split-Path (Split-Path (Split-Path $dll -Parent) -Parent) -Parent}
+        }
         $state = Get-Content (Join-Path $root 'experimental-build/native-ime-install.json') -Raw | ConvertFrom-Json
         if ($state.UserSid -ne [Security.Principal.WindowsIdentity]::GetCurrent().User.Value -or $state.PackageRoot -ne (Split-Path $dll -Parent)) { throw 'Installed IME does not match this Windows account.' }
     }

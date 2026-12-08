@@ -65,7 +65,7 @@ public sealed class ContextAssistClient : IContextAssistClient
             // キャンセルトークンで打ち切る (期限までしか待たない)。サーバーは応答後に切断するので、読み切りで終わる。
             using var pipe = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
             using var timeout = new CancellationTokenSource(remaining);
-            pipe.ConnectAsync(timeout.Token).AsTask().GetAwaiter().GetResult();
+            pipe.ConnectAsync(timeout.Token).GetAwaiter().GetResult();
             using var writer = new BinaryWriter(pipe, Encoding.UTF8, leaveOpen: true);
             writer.Write(ProtocolVersion);
             writer.Write(leftContext ?? "");

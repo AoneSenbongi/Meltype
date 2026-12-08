@@ -251,3 +251,8 @@ Native brokerは`MELTYPE_CONTEXT_ENDPOINT`を明示した場合だけ有効。LL
 - 既存データは統合して `data\` へ移した (退避 `.bak-unify-20261208` 付き): `conversions.json` 28 件 (読みごとに最新 Used を採用)、`phrases.txt` 3075 行 (回数は合算)、`keycount.json` 合計 108,607 (= 旧 106,087 + 本日 2,520)、`model.json` と `segment-boundaries.json` をコピー。旧 `%LOCALAPPDATA%\Meltype` 側は残したまま (今後は使われない)。
 - 実機反映済み: 常駐 `Meltype.exe/dll/Core` (Core SHA256 `980E48D2…`) を `Programs\Meltype` へ、ブローカー用に Core と `NativeBroker.cs` をパッケージへ差し替え (管理者コピー、ハッシュ一致)。ブローカーと常駐を再起動し、パイプ 2 本・有効化 `0x00000000` を確認。`keycount.json` の旧項目 (Enabled/DiscordPresence) は移行されて消えたことを確認。起動直後に再接続由来のエラーが 1 秒だけ出た (継続なし)。
 - 確認待ち: 実入力で打鍵数が増えること、トレイ「打鍵数...」が開くこと、候補を選び直した学習が `data\conversions.json` に入ること (公式設定アプリの「学習した語」と同じファイル)。
+
+## 2026-12-08 Discord 連携の移植 (c0b43a1f)
+
+- 公式版の Discord Rich Presence (`DiscordPresence`) を移植した (コミット `c0b43a1f`、push 済み、Core テスト 620/620)。設定「打鍵数」が「数えて Discord に出す」(CountAndDiscord) のときに、20 秒毎に Discord のローカル IPC (`discord-ipc-0`〜9、同じ Windows ユーザーのパイプのみ) へ接続してステータスを送る。表示は「今日 N 打」「合計 N 打・直近1分の打鍵数/分」と起動からの経過時間、ボタン「Meltype」。打った文字そのものは送らない。表示先のアカウントは選ばず、そのパイプを持つ (= ログイン中の) Discord デスクトップクライアントのプロフィールに出る。Client ID は公式版と同じ `1567084278423093311`。
+- 実機反映済み: 常駐アプリ (`Programs\Meltype`) のみ差し替え (退避 `Meltype-backup-discord-20261208`)、ブローカーとパッケージは据え置き。再起動後ログに「Discord につながりました」を確認。打鍵数も継続して増加 (108,607 → 108,865)。プロフィールへの表示は Discord 側の目視確認待ち。

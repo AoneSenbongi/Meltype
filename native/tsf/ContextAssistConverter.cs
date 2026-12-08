@@ -30,6 +30,8 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
 
     public IReadOnlyList<ConversionClause>? ConvertClauses(string hiragana, string? context = null)
     {
+        // ライブ変換の間は補助を止める (打鍵のたびに待たせない)。変換キーでの確定変換では効く。
+        if (AssistGate.SuppressDuringLive.Value) return inner.ConvertClauses(hiragana, context);
         var clauses = inner.ConvertClauses(hiragana, context);
         if (clauses is null || clauses.Count == 0) return clauses;
         var candidates = new IReadOnlyList<string>[clauses.Count];

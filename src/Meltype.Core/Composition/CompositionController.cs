@@ -241,6 +241,9 @@ public sealed record CompositionOptions
     public Func<bool> ClipboardCandidates { get; init; } = () => false;
     public Func<bool> AutomaticEnglishSpacing { get; init; } = () => false;
 
+    /// <summary>ライブ変換 (打鍵ごとのプレビュー) でも文脈補助を効かせるか。false ならライブ中は補助を止め、変換キーで確定するときだけ効かせる (打鍵感を優先する)。</summary>
+    public bool AssistDuringLiveConversion { get; init; } = true;
+
     /// <summary>句読点の組み合わせ (設定)。</summary>
     public Func<Config.PunctuationStyle> Punctuation { get; init; } = () => Config.PunctuationStyle.Japanese;
 
@@ -1651,7 +1654,7 @@ public sealed class CompositionController
             _converting = true;
             return;
         }
-        if (!preferJapanese && _options.LiveConversion() && _text.Mode == DisplayMode.Auto &&
+        if (!preferJapanese && _options.LiveConversion() && _options.AssistDuringLiveConversion && _text.Mode == DisplayMode.Auto &&
             _displayedLiveClauses is { Count: > 0 } snapshot && _displayedLiveKey == LiveSnapshotKey())
         {
             _clauses = snapshot;
@@ -2537,7 +2540,19 @@ public sealed class CompositionController
         if (liveLength < LiveConversionMinLength) return kana;
         var key = string.Join("\u0001", kana, _precedingText, _followingText, _options.History?.Version);
         if (_liveCache.TryGetValue(key, out var cached)) return cached;
-        var clauses = ConvertJapanese(kana);
+        List<Clause> clauses;
+        if (_options.AssistDuringLiveConversion)
+        {
+            clauses = ConvertJapanese(kana);
+        }
+        else
+        {
+            // ライブ中は補助 (並べ替え) を止める。変換器側は AssistGate を見て主変換のまま返す。
+            var previous = AssistGate.SuppressDuringLive.Value;
+            AssistGate.SuppressDuringLive.Value = true;
+            try { clauses = ConvertJapanese(kana); }
+            finally { AssistGate.SuppressDuringLive.Value = previous; }
+        }
         var converted = string.Concat(clauses.Select(c => c.Text));
         if (_liveCache.Count > 256) { _liveCache.Clear(); _liveClauseCache.Clear(); }
         _liveCache[key] = converted;

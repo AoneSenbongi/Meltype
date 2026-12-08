@@ -27,3 +27,12 @@ public interface ILearningConverter
     /// <summary>ユーザーが確定した文節 (読みと文字列、区切りも確定したとおり) を覚えさせる。context は直前の確定済みの文字列。</summary>
     void Learn(string? context, IReadOnlyList<ConversionClause> clauses);
 }
+
+/// <summary>
+/// ライブ変換 (打鍵ごとのプレビュー) の間だけ、文脈補助 (Nazuna / Zenzai の並べ替え) を止めるための合図。
+/// 変換キーで確定する変換では立っていない。補助側の変換器はこれが立っているとき主変換の結果をそのまま返す。
+/// </summary>
+public static class AssistGate
+{
+    public static readonly AsyncLocal<bool> SuppressDuringLive = new();
+}

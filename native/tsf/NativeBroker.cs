@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Security.Principal;
+using System.Text.Json;
 using Meltype.Composition;
 using Meltype.Input;
 
@@ -33,6 +34,33 @@ public static class MeltypeNativeBroker
         public bool IsShiftDown() => Shift;
         public void RequestSurroundingText(Action<string, string> callback) => callback(null, null);
     }
+    // 句読点と括弧の設定 (input-preferences.json の Comma / Period / SquareBrackets / FullWidthParentheses)。読めなければ既定通り。
+    private static (char Comma, char Period, bool SquareBrackets, bool FullWidthParentheses) LoadCommaPeriod()
+    {
+        try
+        {
+            var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MeltypeNativeGoogle", "input-preferences.json");
+            if (!File.Exists(path)) return ('\0', '\0', false, false);
+            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            var root = doc.RootElement;
+            char comma = '\0', period = '\0';
+            bool squareBrackets = false, fullWidthParens = false;
+            if (root.TryGetProperty("Comma", out var c) && c.ValueKind == JsonValueKind.String)
+            {
+                var s = c.GetString();
+                if (!string.IsNullOrEmpty(s)) comma = s[0];
+            }
+            if (root.TryGetProperty("Period", out var p) && p.ValueKind == JsonValueKind.String)
+            {
+                var s = p.GetString();
+                if (!string.IsNullOrEmpty(s)) period = s[0];
+            }
+            if (root.TryGetProperty("SquareBrackets", out var sb) && sb.ValueKind == JsonValueKind.True) squareBrackets = true;
+            if (root.TryGetProperty("FullWidthParentheses", out var fp) && fp.ValueKind == JsonValueKind.True) fullWidthParens = true;
+            return (comma, period, squareBrackets, fullWidthParens);
+        }
+        catch { return ('\0', '\0', false, false); }
+    }
     private static async Task Serve(NamedPipeServerStream pipe, bool learning, CancellationToken stop)
     {
         using (pipe)
@@ -40,8 +68,11 @@ public static class MeltypeNativeBroker
             var host = new Host();
             var gate = new CaptureGate(() => { });
             var google = new GoogleImeConverter(learning);
-            var controller = new CompositionController(gate, CompositionDetector.CreateDefault(), google, host,
-                new CompositionOptions { FullWidthCommaPeriod = true, LiveConversion = () => true, MoreCandidates = google.Candidates, AutoCorrect = () => false });
+            // 主変換 (Google 日本語入力) の結果を、Meltype.exe の文脈補助で並べ替える。使えないときは Google のまま
+            var assist = new ContextAssistConverter(google, google.Candidates, new ContextAssistClient());
+            var (comma, period, squareBrackets, fullWidthParens) = LoadCommaPeriod();
+            var controller = new CompositionController(gate, CompositionDetector.CreateDefault(), assist, host,
+                new CompositionOptions { FullWidthCommaPeriod = true, Comma = comma, Period = period, SquareBrackets = squareBrackets, FullWidthParentheses = fullWidthParens, LiveConversion = () => true, MoreCandidates = assist.Candidates, AutoCorrect = () => false });
             var request = new byte[32];
             try
             {

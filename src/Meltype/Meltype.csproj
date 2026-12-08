@@ -19,5 +19,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Meltype.Tests" />
     <ProjectReference Include="..\Meltype.Core\Meltype.Core.csproj" />
+    <!-- TSF (native/tsf/NativeBroker.cs) と共有する文脈補助のクライアント -->
+    <Compile Include="..\..\native\tsf\ContextAssistClient.cs" Link="Composition\ContextAssistClient.cs" />
+    <Compile Include="..\..\native\tsf\ContextAssistConverter.cs" Link="Composition\ContextAssistConverter.cs" />
   </ItemGroup>
 </Project>

@@ -14,6 +14,8 @@
 
 必要な環境はWindows 10/11の64ビット、インストール済みGoogle日本語入力、MinGW-w64のg++、Roslynと.NET参照アセンブリ、Windows Formsを含むPowerShellランタイム。この試作はCodexの同梱PowerShellランタイムとw64devkitで検証した。通常のPowerShell 5.1だけではビルドできない。Googleの変換サービスを一度起動しておく。
 
+文脈補助 (Nazuna / Zenzai) も使う場合は、ビルド前に`native\nazuna\Get-Nazuna.ps1`と`native\zenzai\Get-Zenzai.ps1`を実行する。llama.cpp・モデル・Visual C++のランタイムを`native\<名前>\bin`へ置くと、Native試作の`tools\native-ime\Build-Package.ps1`が常駐の読み込む`experimental-build\nazuna`と`experimental-build\nzenzai`へ入れる。取得していない場合は警告だけを出し、Googleの変換だけで動く。どちらを使うかは設定「変換の補助」で選ぶ (既定はNazuna)。通常版の配布ZIPを作るルートの`Build-Package.ps1`は、`app\nazuna`と`app\zenzai`へ入れる。
+
 1. リポジトリのルートで次を実行する。パスは自分の環境に合わせる。
 
    ```powershell

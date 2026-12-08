@@ -8,6 +8,9 @@ Meltype のソースコード (このリポジトリ) には、他者の著作�
 | --- | --- | --- |
 | .NET ランタイム (Microsoft.NETCore.App, Microsoft.WindowsDesktop.App) | MIT License | `app\dotnet\` (ライセンス: `app\dotnet\LICENSE.txt`、同梱部品の通知: `app\dotnet\ThirdPartyNotices.txt`) |
 | [Mozc](https://github.com/google/mozc) の変換エンジンと辞書 (`meltype_mozc_helper.exe`。Meltype 用の小さな入出力部分 `native/mozc/meltype_mozc_helper.cc` を足してビルドしたもの) | Mozc: BSD-3-Clause (Copyright Google Inc.)。辞書: IPAdic (NAIST)・ICOT・沖縄辞書 のライセンス。組み込みのライブラリ: Abseil (Apache-2.0)・Protocol Buffers (BSD-3-Clause)・Japanese Usage Dictionary など | `app\mozc\` (ライセンス: `app\mozc\MOZC-LICENSE.txt`、辞書とライブラリの全文: `app\mozc\MOZC-CREDITS.html`。Qt は使っていない) |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) の共有ライブラリと `llama-server` (Nazuna / Zenzai の文脈補助に使う。CPU 版) | MIT License (Copyright (c) 2023-2026 The ggml authors) | `app\nazuna\`・`app\zenzai\` (ライセンス: `LICENSE-llama.cpp.txt`) |
+| [Nazuna](https://huggingface.co/KazumaNaka/nazuna) (`nazuna-small-q8_0.gguf`。Google 日本語入力の候補を文脈で並べ替える) | Apache License 2.0 (Kazuma Naka)。ベースのモデル llm-jp/llm-jp-3-150m も Apache License 2.0 | `app\nazuna\` (ライセンス: `LICENSE-nazuna.txt`、出典: `NAZUNA-NOTICE.txt`) |
+| [zenz-v3.2-small](https://huggingface.co/Miwa-Keita/zenz-v3.2-small-gguf) (`zenz-v3.2-small-Q5_K_M.gguf`。読みを文脈から変換する) | Apache License 2.0 (Miwa-Keita) | `app\zenzai\` (ライセンス: `LICENSE-zenz.txt`、出典: `ZENZAI-NOTICE.txt`) |
 
 ## Mac 版 (mac/) がビルド時に取り込むもの
 

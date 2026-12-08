@@ -1,0 +1,238 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Yukishiro
+
+using System.IO.Pipes;
+using System.Security.Principal;
+using System.Text;
+using Meltype.Composition;
+using Meltype.Config;
+
+namespace Meltype;
+
+/// <summary>
+/// TSF と Meltype キーボードに、文脈補助 (Nazuna / Zenzai) の答えを返す。モデルは Meltype.exe に 1 つだけ載せる。
+/// 名前付きパイプで 1 要求 1 応答。設定で選ばれている補助だけを読み込み、応答が 50ms を超えたら主変換の結果のまま (状態 0) を返す。
+/// </summary>
+internal sealed class ContextAssistServer : IDisposable
+{
+    private const int ProtocolVersion = 1;
+    private const int WaitMs = 50;
+    // 接続してから要求を送ってくるまでの上限 (TSF はすぐ送る)。壊れた相手でスレッドを止めない
+    private const int PipeTimeoutMs = 500;
+
+    private readonly Func<Settings> _settings;
+    private readonly CancellationTokenSource _stop = new();
+    private readonly object _gate = new();
+    private NazunaConverter? _nazuna;
+    private ZenzaiHolder? _zenzai;
+    private Task? _loop;
+
+    public ContextAssistServer(Func<Settings> settings) => _settings = settings;
+
+    /// <summary>文脈補助サービスのパイプ名 (ログオンのユーザーごと)。</summary>
+    public static string PipeName => "Meltype.ContextAssist." + WindowsIdentity.GetCurrent().User!.Value;
+
+    public void Start()
+    {
+        lock (_gate)
+        {
+            if (_loop is not null) return;
+            _loop = Task.Run(Loop);
+        }
+    }
+
+    public void Dispose()
+    {
+        _stop.Cancel();
+        try { _loop?.Wait(1000); } catch (AggregateException) { }
+        lock (_gate)
+        {
+            _nazuna?.Dispose();
+            _nazuna = null;
+            _zenzai?.Dispose();
+            _zenzai = null;
+        }
+        _stop.Dispose();
+    }
+
+    private async Task Loop()
+    {
+        while (!_stop.IsCancellationRequested)
+        {
+            NamedPipeServerStream? pipe = null;
+            try
+            {
+                pipe = new NamedPipeServerStream(PipeName, PipeDirection.InOut, 1, PipeTransmissionMode.Byte,
+                    PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+                await pipe.WaitForConnectionAsync(_stop.Token);
+                var connected = pipe;
+                pipe = null;
+                await Task.Run(() => Handle(connected), _stop.Token);
+                connected.Dispose();
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // 別のプロセスが同じ名前を使っている・一時的な失敗。少し待って作り直す
+                try { await Task.Delay(200, _stop.Token); } catch (OperationCanceledException) { break; }
+            }
+            finally
+            {
+                pipe?.Dispose();
+            }
+        }
+    }
+
+    private void Handle(NamedPipeServerStream pipe)
+    {
+        var deadline = Environment.TickCount64 + WaitMs;
+        try
+        {
+            pipe.ReadTimeout = PipeTimeoutMs;
+            pipe.WriteTimeout = PipeTimeoutMs;
+            using var reader = new BinaryReader(pipe, Encoding.UTF8, leaveOpen: true);
+            using var writer = new BinaryWriter(pipe, Encoding.UTF8, leaveOpen: true);
+            if (reader.ReadInt32() != ProtocolVersion) { WriteNone(writer); return; }
+            var left = reader.ReadString();
+            _ = reader.ReadInt32(); // 表記スタイルは設定 (NazunaStyle) を使う。要求の値は将来のクライアント用に受けるだけ
+            var right = reader.ReadString();
+            var reading = reader.ReadString();
+            var count = reader.ReadInt32();
+            if (count < 0 || count > 100) { WriteNone(writer); return; }
+            var clauses = new ConversionClause[count];
+            var candidates = new IReadOnlyList<string>[count];
+            for (var i = 0; i < count; i++)
+            {
+                var clauseReading = reader.ReadString();
+                var text = reader.ReadString();
+                var candidateCount = reader.ReadInt32();
+                if (candidateCount < 0 || candidateCount > 1000) { WriteNone(writer); return; }
+                var list = new string[candidateCount];
+                for (var j = 0; j < candidateCount; j++) list[j] = reader.ReadString();
+                clauses[i] = new ConversionClause(clauseReading, text);
+                candidates[i] = list;
+            }
+
+            var settings = _settings();
+            var (texts, lists) = settings.ContextAssist switch
+            {
+                ContextAssist.Nazuna => Rerank(settings, left, right, clauses, candidates, deadline),
+                ContextAssist.Zenzai => Generate(left, reading, clauses, deadline),
+                _ => None,
+            };
+            if (texts.Length == 0) { WriteNone(writer); return; }
+            writer.Write(1);
+            writer.Write(texts.Length);
+            for (var i = 0; i < texts.Length; i++)
+            {
+                writer.Write(texts[i] ?? "");
+                var list = lists.Length > i ? lists[i] : null;
+                writer.Write(list?.Count ?? 0);
+                if (list is not null) foreach (var candidate in list) writer.Write(candidate);
+            }
+            writer.Flush();
+        }
+        catch (Exception ex) when (ex is IOException or EndOfStreamException or TimeoutException or ObjectDisposedException or InvalidOperationException)
+        {
+            // 相手が待つのをやめた・パイプが壊れた。次の要求は別の接続で来る
+        }
+        catch (Exception ex)
+        {
+            Diagnostics.Log.Error($"文脈補助の要求を処理できませんでした: {ex}");
+        }
+    }
+
+    private static void WriteNone(BinaryWriter writer)
+    {
+        writer.Write(0);
+        writer.Flush();
+    }
+
+    private static (string?[] Texts, IReadOnlyList<string>?[] Lists) None => ([], []);
+
+    private (string?[] Texts, IReadOnlyList<string>?[] Lists) Rerank(Settings settings, string left, string right,
+        IReadOnlyList<ConversionClause> clauses, IReadOnlyList<IReadOnlyList<string>> candidates, long deadline)
+    {
+        var nazuna = GetNazuna();
+        if (nazuna is null) return None;
+        var style = NazunaConverter.StyleTag(settings.NazunaStyle);
+        var texts = new string?[clauses.Count];
+        var lists = new IReadOnlyList<string>?[clauses.Count];
+        var changed = false;
+        for (var i = 0; i < clauses.Count; i++)
+        {
+            var list = candidates[i];
+            if (list.Count <= 1) continue;
+            var reranked = nazuna.Rerank(left, style, right, list, deadline);
+            if (reranked is null || reranked.Count == 0) continue;
+            texts[i] = reranked[0];
+            lists[i] = reranked;
+            changed = true;
+        }
+        return changed ? (texts, lists) : None;
+    }
+
+    private (string?[] Texts, IReadOnlyList<string>?[] Lists) Generate(string left, string reading,
+        IReadOnlyList<ConversionClause> clauses, long deadline)
+    {
+        var zenzai = GetZenzai();
+        if (zenzai is null) return None;
+        var converted = zenzai.Convert(reading, left, clauses, deadline);
+        if (converted is null || converted.Count != clauses.Count) return None;
+        var texts = new string?[clauses.Count];
+        var lists = new IReadOnlyList<string>?[clauses.Count];
+        var changed = false;
+        for (var i = 0; i < clauses.Count; i++)
+        {
+            if (converted[i] == clauses[i].Text) continue;
+            texts[i] = converted[i];
+            changed = true;
+        }
+        return changed ? (texts, lists) : None;
+    }
+
+    private NazunaConverter? GetNazuna()
+    {
+        lock (_gate)
+        {
+            Reset(ContextAssist.Nazuna);
+            if (_nazuna is not null) return _nazuna;
+            var converter = new NazunaConverter(NazunaBundle.ModelPath());
+            if (!converter.IsInstalled)
+            {
+                converter.Dispose();
+                return null;
+            }
+            _nazuna = converter;
+            return _nazuna;
+        }
+    }
+
+    private ZenzaiConverter? GetZenzai()
+    {
+        lock (_gate)
+        {
+            Reset(ContextAssist.Zenzai);
+            _zenzai ??= new ZenzaiHolder();
+            return _zenzai.Get(ZenzaiBundle.ServerPath(), ZenzaiBundle.ModelPath());
+        }
+    }
+
+    /// <summary>選ばれていない補助のモデルを止める (Nazuna と Zenzai を同時に持たない)。</summary>
+    private void Reset(ContextAssist keep)
+    {
+        if (keep != ContextAssist.Nazuna)
+        {
+            _nazuna?.Dispose();
+            _nazuna = null;
+        }
+        if (keep != ContextAssist.Zenzai)
+        {
+            _zenzai?.Dispose();
+            _zenzai = null;
+        }
+    }
+}

@@ -46,6 +46,7 @@ std::wstring PipeName() {
   LocalFree(sid);
   return name;
 }
+
 // Based on the local pipe peer checks in lnkiai/Meltype native/tip/Pipe.cpp.
 // Copyright (C) 2026 lnkiai, GPL-3.0-or-later.
 bool TrustedServer(HANDLE pipe) {
@@ -407,6 +408,8 @@ class TextService final : public ITfTextInputProcessor, public ITfKeyEventSink, 
     if (FAILED(view->GetTextExt(cookie, range.p, &rect, &clipped))) return;
     int rows = std::min(9, static_cast<int>(visible_.candidates.size()) - std::max(0, visible_.selected) / 9 * 9);
     SetWindowPos(popup_, HWND_TOPMOST, rect.left, rect.bottom + 2, 320, std::max(1, rows) * 24 + 8, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+    // 位置・サイズが変わらない選択変更では SetWindowPos だけでは再描画されないため明示的に無効化する。
+    InvalidateRect(popup_, nullptr, TRUE);
   }
 };
 

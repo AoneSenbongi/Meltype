@@ -161,3 +161,108 @@ public sealed class ConversionHistory
         }
     }
 }
+
+
+/// <summary>
+/// ????? Shift+?/? ???????????????????????????????????????
+/// %LOCALAPPDATA%\Meltype\segment-boundaries.json ???? ? ??(???????)?????????
+/// </summary>
+public sealed class SegmentBoundaryHistory
+{
+    private const int MaxEntries = 2000;
+    private readonly string? _path;
+    private readonly Dictionary<string, Entry> _entries = new(StringComparer.Ordinal);
+
+    private sealed class Entry
+    {
+        public int[] Boundaries { get; set; } = [];
+        public DateTime Used { get; set; }
+        public int Count { get; set; }
+    }
+
+    public SegmentBoundaryHistory(string? path)
+    {
+        _path = path;
+        if (path is null || !File.Exists(path)) return;
+        try
+        {
+            var loaded = JsonSerializer.Deserialize<Dictionary<string, Entry>>(File.ReadAllText(path));
+            if (loaded is not null)
+            {
+                foreach (var (reading, entry) in loaded)
+                {
+                    if (IsValid(reading, entry.Boundaries)) _entries[reading] = entry;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Diagnostics.Log.Warn($"???????????????????: {ex.Message}");
+        }
+    }
+
+    public int Version { get; private set; }
+    public int Count => _entries.Count;
+    public int[]? Get(string reading) => _entries.TryGetValue(reading, out var entry) ? entry.Boundaries.ToArray() : null;
+
+    public void Remember(string reading, IReadOnlyList<int> boundaries)
+    {
+        if (reading.Length == 0 || boundaries.Count == 0) return;
+        var array = boundaries.ToArray();
+        if (!IsValid(reading, array)) return;
+        var count = _entries.TryGetValue(reading, out var existing) ? existing.Count + 1 : 1;
+        _entries[reading] = new Entry { Boundaries = array, Used = DateTime.UtcNow, Count = count };
+        if (_entries.Count > MaxEntries)
+        {
+            foreach (var old in _entries.OrderBy(e => e.Value.Used).Take(_entries.Count - MaxEntries * 9 / 10).Select(e => e.Key).ToList())
+                _entries.Remove(old);
+        }
+        Version++;
+        Save();
+    }
+
+    public void Forget(string reading)
+    {
+        if (!_entries.Remove(reading)) return;
+        Version++;
+        Save();
+    }
+
+    public IReadOnlyList<(string Reading, int[] Boundaries, DateTime Used, int Count)> Entries() =>
+        _entries.OrderByDescending(e => e.Value.Used).Select(e => (e.Key, e.Value.Boundaries.ToArray(), e.Value.Used, e.Value.Count)).ToList();
+
+    public void Clear()
+    {
+        _entries.Clear();
+        Version++;
+        Save();
+    }
+
+    private static bool IsValid(string reading, int[]? boundaries)
+    {
+        if (boundaries is null || boundaries.Length == 0) return false;
+        var sum = 0;
+        foreach (var length in boundaries)
+        {
+            if (length <= 0) return false;
+            sum += length;
+        }
+        return sum == reading.Length;
+    }
+
+    private void Save()
+    {
+        if (_path is null) return;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+            var temp = _path + ".tmp";
+            File.WriteAllText(temp, JsonSerializer.Serialize(_entries));
+            File.Move(temp, _path, overwrite: true);
+        }
+        catch (Exception ex)
+        {
+            Diagnostics.Log.Warn($"?????????????????????: {ex.Message}");
+        }
+    }
+}

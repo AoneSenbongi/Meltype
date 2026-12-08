@@ -22,6 +22,14 @@ DLLの更新では別の保存先へ配置して管理者確認付きで登録�
 
 PC版READMEへ管理画面の画像を埋め込んだ。AndroidのREADMEにも4画面を表示し、専用Releaseへの移転は完了した。今後の未完了課題はWindows検索対応とAndroid実機検証。状態資料はこのチャットで更新しながら開発を続ける。
 
+## 文脈補助 (Nazuna / Zenzai)
+
+Google日本語入力の主変換はそのままに、設定「変換の補助」で端末内のモデルによる補助を選べるようにした。既定はNazuna。補助は変換キーを押したときに最大50msだけ待ち、間に合わない・失敗する・Meltype.exeが動いていないときは主変換の結果のままにする。NazunaはGoogleが返した候補を文脈で並べ替え、Zenzaiは読みと左文脈から変換して読みが一致する文節だけを差し替える。
+
+モデルはMeltype.exeに1つだけ読み込み、TSFとMeltypeキーボードは名前付きパイプ (`Meltype.ContextAssist.<SID>`) で問い合わせる。Nazunaはllama.cppの共有ライブラリを、Zenzaiはllama-serverを別プロセスで使う。同梱物は`native/nazuna/Get-Nazuna.ps1`と`native/zenzai/Get-Zenzai.ps1`で取得し、`Build-Package.ps1`が`app/nazuna`と`app/zenzai`へ入れる。取得していない場合は警告を出し、主変換だけで動く。TSFはいまは前後の文脈を取得していないため、Nazunaは候補と表記スタイルだけで並べ替え、Zenzaiは読みだけで変換する。前後の文脈を使うのはMeltypeキーボード側になる。
+
+単体試験 (Core 184件・本体 209件) とTSFのコンパイル確認、Releaseビルドは通過した。実Nazunaモデルでの並べ替えと、実Zenzaiモデルでのllama-server起動・応答も確認した。Nazuna/Zenzai同梱のテストZIP (214.7MB、`app/nazuna`・`app/zenzai`、`System.Net.*`を含む) を作成し、自己診断もすべてOKだった。2026年12月8日にこのパソコンへ適用した。TSFの登録DLL (`MeltypeNative64-v3.dll`) は変更せず、`C:\Program Files\MeltypeNativeGoogle`配下のパッケージ内の`Meltype.Core.dll`・`Meltype.dll`とブローカー3ファイル (`NativeBroker.cs`・`ContextAssistClient.cs`・`ContextAssistConverter.cs`) を新ビルドに差し替え、常駐Meltype.exeも新ビルドへ入れ替えた。`Host-NativeBroker.ps1`はブローカー3ファイルをまとめてコンパイルするようになり、`Start-NativeIme.ps1`は常駐を停止せず並行起動させるようになった。ブローカーの起動と両パイプ (`Meltype.NativeComposition.<SID>` と `Meltype.ContextAssist.<SID>`) の存在は確認済み。実入力での候補の並べ替えと、Meltype.exe停止時のフォールバックはユーザーの実機確認待ち。旧ファイルはパッケージ内に`.bak-20261208`として退避した。適用後、常駐の自動更新 (1.7.1) が新ビルド常駐を旧ビルドに戻したため、`AutoUpdate` を無効化した。あわせて、常駐側の `InputMode` に `Tsf` が無いため `config.json` の `Mode: Tsf` が読み込めず既定値にフォールバックする問題があり、`Mode` を `AutoSwitch` に変更した (TSF の変換はブローカーが担当するため常駐の `Mode` は補助に影響しない)。句読点はカンマとピリオドを独立に選べるよう拡張し、ブローカーが `input-preferences.json` を読むようにした (設定は「，。」)。候補ポップアップは選択変更時に再描画を要求するよう修正した (位置・サイズが変わらない選択変更では `SetWindowPos` だけでは再描画されないため)。Core テスト185件は通過し、TSF DLL のビルドも成功した。その後、新 `Meltype.Core.dll` と `NativeBroker.cs` をパッケージへコピーしてブローカーを再起動し、TSF DLL を再登録した (HKCU 側は `MeltypeNative64-v4.dll`)。既存アプリは再起動するまで旧 DLL を読み込むため、ポップアップの動作確認にはアプリ再起動が必要。カギカッコ変換 (`SquareBrackets`) と丸括弧変換 (`FullWidthParentheses`) を設定で切り替えられるようにし、パッケージへ反映した (設定は「，。」、両方とも有効)。括弧補完 (カーソル制御) は見送ることにした。候補ポップアップのハイライトが動かない問題は、選択変更時に再描画を要求していなかったことが原因で修正済み (アプリの完全な再起動後に動作確認)。一時デバッグログは除去済み。
+
 ## 検証日・方法と制限
 
 2026年10月7日、既存198件のテスト、TSF文書とGoogle接続、秘密入力欄・通信先確認、同名パイプ拒否、管理画面、自動起動と常駐メニューの試験が通過した。更新後もDLL→起動中の変換サービス→Google→TSF文書の試験と管理画面の試験を実行し、通過した。配布ZIPの必須ファイル、対応ソースのコミット、ペイロードのハッシュと個人データの除外を確認した。

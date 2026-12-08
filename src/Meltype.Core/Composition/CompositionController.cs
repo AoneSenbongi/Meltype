@@ -58,6 +58,14 @@ public interface ICompositionHost
 public sealed class CompositionOptions
 {
     public bool FullWidthCommaPeriod { get; init; }
+    /// <summary>カンマの出力文字。'\0' なら <see cref="FullWidthCommaPeriod"/> に従う。</summary>
+    public char Comma { get; init; }
+    /// <summary>ピリオドの出力文字。'\0' なら <see cref="FullWidthCommaPeriod"/> に従う。</summary>
+    public char Period { get; init; }
+    /// <summary>英数区間でも `[` `]` を「」に変換するか。</summary>
+    public bool SquareBrackets { get; init; }
+    /// <summary>`(` `)` を全角「（）」に変換するか。</summary>
+    public bool FullWidthParentheses { get; init; }
     /// <summary>打ったそばから漢字に変換して見せるか。</summary>
     public Func<bool> LiveConversion { get; init; } = () => false;
 
@@ -230,6 +238,10 @@ public sealed class CompositionController
         _host = host;
         _options = options ?? new CompositionOptions();
         _text.FullWidthCommaPeriod = _options.FullWidthCommaPeriod;
+        _text.Comma = _options.Comma;
+        _text.Period = _options.Period;
+        _text.SquareBrackets = _options.SquareBrackets;
+        _text.FullWidthParentheses = _options.FullWidthParentheses;
         _text.Level = () => _options.Level();
         _text.TypoCorrector = _options.RomajiTypos;
         // よく使う日本語の読み (kyouha = 今日は) は、一度英字にして確定しただけでは英語として覚えない。
@@ -421,6 +433,23 @@ public sealed class CompositionController
 
         if (!IsComposing)
         {
+            // 英字状態 (確定後・直接入力) でも括弧は変換する (設定が有効なとき)。
+            if (_host.CharFromKey(e, _swallowedShift.Count > 0) is { } bracketChar)
+            {
+                string? converted = bracketChar switch
+                {
+                    '[' when _options.SquareBrackets => "「",
+                    ']' when _options.SquareBrackets => "」",
+                    '(' when _options.FullWidthParentheses => "（",
+                    ')' when _options.FullWidthParentheses => "）",
+                    _ => null
+                };
+                if (converted is not null)
+                {
+                    CommitText(converted, english: false, raw: bracketChar.ToString());
+                    return;
+                }
+            }
             StartWith(e);
             return;
         }

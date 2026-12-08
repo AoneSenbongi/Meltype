@@ -27,6 +27,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private readonly ToolStripMenuItem _levelItem;
     private readonly ToolStripMenuItem _profileItem;
     private readonly Composition.CompositionService _composition;
+    private readonly ContextAssistServer _assist;
     private SettingsForm? _settingsForm;
     private LogForm? _logForm;
     private UserDictionaryForm? _dictionaryForm;
@@ -63,6 +64,9 @@ internal sealed class TrayApplicationContext : ApplicationContext
             Size = () => _engine.Settings.CompositionSize,
         });
         _engine.AttachComposition(_composition);
+        // 文脈補助 (Nazuna / Zenzai) のサービス。TSF とキーボードはこのパイプに問い合わせる
+        _assist = new ContextAssistServer(() => _engine.Settings);
+        _assist.Start();
 
         var menu = new ContextMenuStrip();
         _statusItem = new ToolStripMenuItem { Enabled = false };
@@ -522,6 +526,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _engine.ToggleRequested -= OnToggleRequested;
         _engine.ImeSuggested -= OnImeSuggested;
         _engine.DetachComposition();
+        _assist.Dispose();
         _composition.Dispose();
         _settingsForm?.Close();
         _logForm?.Close();

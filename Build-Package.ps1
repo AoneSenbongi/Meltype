@@ -38,6 +38,27 @@ else {
     Write-Warning 'Mozc の変換ヘルパーがありません (native\mozc\Build-MozcHelper.ps1)。Microsoft IME だけで変換します。'
 }
 
+# 文脈補助 (Nazuna / Zenzai) を同梱する。native\<名前>\bin は Get-Nazuna.ps1 / Get-Zenzai.ps1 が作る。
+# 無くても主変換 (Google 日本語入力・Microsoft IME) だけで動くので、警告だけにして続ける。
+# llama.cpp が使う Visual C++ のランタイムは各スクリプトが横に置き、VC-RUNTIME.txt に一覧を書いている。
+# 無いまま配ると「Visual C++ 再頒布可能パッケージ」の入っていない PC でモデルを読み込めないため、bin があるときは止める。
+foreach ($assist in @(@{ Name = 'nazuna'; Script = 'Get-Nazuna.ps1' }, @{ Name = 'zenzai'; Script = 'Get-Zenzai.ps1' })) {
+    $assistBin = Join-Path $root "native\$($assist.Name)\bin"
+    if (-not (Get-ChildItem -LiteralPath $assistBin -Filter '*.gguf' -File -ErrorAction SilentlyContinue)) {
+        Write-Warning "$($assist.Name) の文脈補助がありません (native\$($assist.Name)\$($assist.Script))。主変換だけで変換します。"
+        continue
+    }
+    $assistRuntimeList = Join-Path $assistBin 'VC-RUNTIME.txt'
+    $assistRuntimeDlls = if (Test-Path -LiteralPath $assistRuntimeList) { @(Get-Content -LiteralPath $assistRuntimeList | Where-Object { $_.Trim() }) } else { @() }
+    $assistMissing = $assistRuntimeDlls | Where-Object { -not (Test-Path -LiteralPath (Join-Path $assistBin $_)) }
+    if ($assistRuntimeDlls.Count -eq 0 -or $assistMissing) {
+        throw "$($assist.Name) と一緒に置く Visual C++ のランタイムがありません ($(if ($assistMissing) { $assistMissing -join ', ' } else { 'VC-RUNTIME.txt' }))。native\$($assist.Name)\$($assist.Script) を実行し直してください。"
+    }
+    New-Item -ItemType Directory -Force -Path (Join-Path $app $assist.Name) | Out-Null
+    Copy-Item -Path (Join-Path $assistBin '*') -Destination (Join-Path $app $assist.Name) -Force
+    Write-Host "$($assist.Name) の文脈補助を同梱しました。"
+}
+
 # Meltype が使うランタイムの版 (runtimeconfig.json に書かれている) と同じものを、インストール済みの .NET から探してコピーする。
 $config = Get-Content -Raw (Join-Path $app 'Meltype.runtimeconfig.json') | ConvertFrom-Json
 $frameworks = @($config.runtimeOptions.frameworks) + @($config.runtimeOptions.framework) | Where-Object { $_ }
@@ -114,6 +135,9 @@ function Test-Managed([string]$path) {
 $keep = dotnet run --project (Join-Path $root 'src\Meltype.Tests\Meltype.Tests.csproj') -c Release -- --runtime-closure $app
 if ($LASTEXITCODE -ne 0) { throw "必要なアセンブリの洗い出しに失敗しました。" }
 $keep = @($keep | ForEach-Object { $_.Trim() } | Where-Object { $_ -like '*.dll' })
+# 文脈補助の Zenzai は llama-server に HttpClient で問い合わせる。自己診断ではモデルを読み込まないため
+# 「実際に読み込まれたか」では残らず、削るとパッケージ版で Zenzai が動かない。明示的に残す。
+$mustKeep = @('System.Net.Http.dll', 'System.Net.Sockets.dll', 'System.Net.Security.dll')
 $dropNative = @('Microsoft.DiaSymReader.Native.*', 'mscordaccore*', 'mscordbi.dll', 'createdump.exe', 'D3DCompiler_47_cor3.dll', 'PenImc_cor3.dll')
 # WPF (PresentationCore) を使わないなら、WPF の描画用のネイティブ DLL も要らない。
 if ($keep -notcontains 'PresentationCore.dll') { $dropNative += @('wpfgfx_cor3.dll', 'PresentationNative_cor3.dll', 'vcruntime140_cor3.dll') }
@@ -132,6 +156,7 @@ $loaded = Invoke-SelfTest '参照をたどって削った後'
 # 2. 読み込まれなかった大きなアセンブリを削る
 foreach ($file in Get-ChildItem (Join-Path $runtime 'shared') -Recurse -Filter '*.dll') {
     if ($file.Length -le 512KB -or -not (Test-Managed $file.FullName)) { continue }
+    if ($mustKeep -contains $file.Name) { continue }
     if ($loaded -notcontains $file.BaseName) {
         Write-Host "使わないので削除: $($file.Name) ($([math]::Round($file.Length / 1MB, 1)) MB)"
         Remove-Item -LiteralPath $file.FullName

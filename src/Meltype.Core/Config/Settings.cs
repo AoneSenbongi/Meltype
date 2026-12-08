@@ -60,6 +60,23 @@ public enum ConversionEngine
     [Description("Google日本語入力（試験版）")] Google,
 }
 
+/// <summary>主変換の結果を補助する方式。主変換 (ConversionEngine) とは独立に選ぶ。</summary>
+public enum ContextAssist
+{
+    [Description("使わない")] None,
+    [Description("Zenzai (文脈から生成して文節に当てはめる)")] Zenzai,
+    [Description("Nazuna (Mozc ではなく Google の候補を並べ替える)")] Nazuna,
+}
+
+/// <summary>Nazuna の表記スタイル (モデルカードの Style Prefix Tags)。</summary>
+public enum NazunaStyle
+{
+    [Description("指定なし")] None,
+    [Description("標準")] Standard,
+    [Description("硬め")] Hard,
+    [Description("かな")] Kana,
+}
+
 public enum InputMode
 {
     /// <summary>Meltype 自身の変換ボックスで入力する (半角/全角 不要)。</summary>
@@ -175,6 +192,14 @@ public sealed class Settings
     [Category("1. 全般"), DisplayName("変換エンジン"),
      Description("かな漢字変換に使うエンジン。「両方」はMozcを優先します。「Google日本語入力（試験版）」はインストール済みのGoogle本体で変換し、確定した日本語をGoogleにも学習させます。Googleで一度入力してから使用してください。")]
     public ConversionEngine ConversionEngine { get; set; } = ConversionEngine.Hybrid;
+
+    [Category("1. 全般"), DisplayName("変換の補助"),
+     Description("Google 日本語入力などの変換結果を、文脈で補助します。Zenzai は文脈から変換結果を生成して文節に当てはめ、Nazuna は候補を並べ替えます。使えないときや応答が遅いときは、主変換の結果のままにします。")]
+    public ContextAssist ContextAssist { get; set; } = ContextAssist.Nazuna;
+
+    [Category("1. 全般"), DisplayName("Nazuna: 表記スタイル"),
+     Description("Nazuna の表記スタイル。標準は現代的な標準表記 (コーヒー)、硬めは漢字寄り (珈琲)、かなはかな寄り、指定なしは文脈の自然さだけを効かせます。「変換の補助」が Nazuna のときに使います。")]
+    public NazunaStyle NazunaStyle { get; set; } = NazunaStyle.Standard;
 
     [Category("1. 全般"), DisplayName("英訳の候補"),
      Description("変換の候補の後ろに英訳も出します (複雑な → complex, complicated)。JMdict のよく使う語から。選んだ英訳は少しずつ前に出ます。")]

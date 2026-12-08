@@ -33,6 +33,18 @@ public sealed class CompositionText
 
     public bool FullWidthCommaPeriod { get; set; }
 
+    /// <summary>カンマの出力文字。'\0' なら <see cref="FullWidthCommaPeriod"/> に従う。</summary>
+    public char Comma { get; set; }
+
+    /// <summary>ピリオドの出力文字。'\0' なら <see cref="FullWidthCommaPeriod"/> に従う。</summary>
+    public char Period { get; set; }
+
+    /// <summary>英数区間でも `[` `]` を「」に変換するか (日本語区間では常時変換される)。</summary>
+    public bool SquareBrackets { get; set; }
+
+    /// <summary>`(` `)` を全角「（）」に変換するか。無効なときは入力した幅 (半角) を保つ。</summary>
+    public bool FullWidthParentheses { get; set; }
+
     public IReadOnlyList<CompositionUnit> Units => _units;
     public string Pending => _pending.ToString();
     public bool IsEmpty => _units.Count == 0 && _pending.Length == 0;
@@ -614,7 +626,7 @@ public sealed class CompositionText
             var segment = segments[i];
             if (segment.IsEnglish)
             {
-                builder.Append(segment.Raw);
+                builder.Append(SquareBrackets ? ConvertBrackets(segment.Raw) : segment.Raw);
                 continue;
             }
             var isLast = i == segments.Count - 1;
@@ -630,6 +642,9 @@ public sealed class CompositionText
         }
         return builder.ToString();
     }
+
+    /// <summary>英数区間の `[` `]` をカギカッコに変換する (<see cref="SquareBrackets"/> が有効なとき)。</summary>
+    private static string ConvertBrackets(string raw) => raw.Replace('[', '「').Replace(']', '」');
 
     /// <summary>英語判定を無視してすべてかなにしたもの (F6)。</summary>
     public string AllKana(bool final) => string.Concat(_units.Select(u => u.Kana)) + PendingText(final);
@@ -887,13 +902,12 @@ public sealed class CompositionText
     private char Symbol(char c) => c switch
     {
         '-' => 'ー',
-        ',' => FullWidthCommaPeriod ? '，' : '、',
-        '.' => FullWidthCommaPeriod ? '．' : '。',
+        ',' => Comma != '\0' ? Comma : FullWidthCommaPeriod ? '，' : '、',
+        '.' => Period != '\0' ? Period : FullWidthCommaPeriod ? '．' : '。',
         '[' => '「',
         ']' => '」',
-        // ASCII の括弧はチャット本文でもそのまま使われるため、入力した幅を保つ。
-        '(' => '(',
-        ')' => ')',
+        '(' => FullWidthParentheses ? '（' : '(',
+        ')' => FullWidthParentheses ? '）' : ')',
         // ! ? は Microsoft IME と同じく全角 (テスターのチャットでも、日本語の後ろの ？ ！ は 96% が全角だった)。
         // : ; | はチャット本文でも半角で使うので、入力した幅を保つ。
         ':' => ':',

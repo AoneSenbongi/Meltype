@@ -11,6 +11,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Managed build or input tests failed' }
 & $Runtime -NoProfile -File (Join-Path $PSScriptRoot 'Generate-NativeCompositionTrace.ps1')
 if ($LASTEXITCODE -ne 0) { throw 'Google conversion trace failed' }
 & (Join-Path $PSScriptRoot 'Build-NativeComposition.ps1') -Compiler $Compiler -GoogleTrace
+# 文脈補助 (Nazuna / Zenzai) の同梱物を、常駐が読み込む Meltype.Core.dll の隣 (experimental-build) へ置く。
+# TSF のブローカーは常駐にパイプで問い合わせるので、モデルは常駐側にだけ要る (配布物の app\nazuna とは別)。
+foreach ($assist in @('nazuna', 'zenzai')) {
+    $assistBin = Join-Path $workspace "native\$assist\bin"
+    if (-not (Get-ChildItem -LiteralPath $assistBin -Filter '*.gguf' -File -ErrorAction SilentlyContinue)) {
+        Write-Warning "$assist の文脈補助がありません (native\$assist)。主変換だけで変換します。"
+        continue
+    }
+    New-Item -ItemType Directory -Force -Path (Join-Path $build $assist) | Out-Null
+    Copy-Item -Path (Join-Path $assistBin '*') -Destination (Join-Path $build $assist) -Force
+    Write-Host "$assist の文脈補助を experimental-build\$assist に置きました。"
+}
 $stage = Join-Path $build 'native-ime-package'
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
 $files = @('MeltypeNative64.dll', 'native-ime-control.exe', 'Meltype.Core.dll', 'Meltype.dll')

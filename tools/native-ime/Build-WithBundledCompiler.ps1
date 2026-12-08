@@ -22,6 +22,13 @@ function Build-Project([string]$project, [string[]]$dependencies, [string[]]$fri
     foreach ($file in Get-ChildItem $projectDir -Filter '*.cs' -Recurse | Where-Object FullName -NotMatch '[\\/](obj|bin)[\\/]') {
         $trees.Add([Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree]::ParseText([IO.File]::ReadAllText($file.FullName), $parseOptions, $file.FullName))
     }
+    if ($project -eq 'Meltype') {
+        # TSF と共有する文脈補助クライアント (Meltype.csproj の Compile Include と同じもの)
+        foreach ($name in @('ContextAssistClient.cs','ContextAssistConverter.cs')) {
+            $extra = Join-Path $sourceRoot "native/tsf/$name"
+            $trees.Add([Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree]::ParseText([IO.File]::ReadAllText($extra), $parseOptions, $extra))
+        }
+    }
     $generated = 'global using System; global using System.Collections.Generic; global using System.IO; global using System.Linq; global using System.Net.Http; global using System.Threading; global using System.Threading.Tasks;'
     if ($forms) { $generated += 'global using System.Drawing; global using System.Windows.Forms;' }
     foreach ($friend in $friends) { $generated += "[assembly: System.Runtime.CompilerServices.InternalsVisibleTo(`"$friend`")]" }

@@ -131,12 +131,17 @@ public sealed class NazunaConverter : IDisposable
                     ? TokenizeLeading(candidate + request.Right)
                     : TokenizePlain(candidate + request.Right);
                 var score = Score(prefix, candTokens);
-                if (double.IsNaN(score)) return;
+                if (double.IsNaN(score))
+                {
+                    Diagnostics.Log.Warn("Nazuna の評価で異常なスコアが返ったため、主変換の順序で変換します。");
+                    return;
+                }
                 ranked.Add((candidate, score, i));
             }
             var ordered = ranked.OrderByDescending(r => r.Score).ThenBy(r => r.Index).Select(r => r.Text).ToList();
             for (int i = evaluated; i < request.Candidates.Count; i++) ordered.Add(request.Candidates[i]);
             var slow = Environment.TickCount64 - started >= _timeoutMs;
+            if (slow) Diagnostics.Log.Warn($"Nazuna の評価に {_timeoutMs}ms 以上かかったため、少しの間使わないようにします。");
             lock (_gate)
             {
                 if (slow) Interlocked.Exchange(ref _pausedUntil, Environment.TickCount64 + BackoffMs);
@@ -287,6 +292,7 @@ public sealed class NazunaConverter : IDisposable
                 _bos = LlamaNative.llama_vocab_bos(_vocab);
                 _nVocab = LlamaNative.llama_vocab_n_tokens(_vocab);
                 _loaded = true;
+                Diagnostics.Log.Info("Nazuna を読み込みました。");
                 return true;
             }
             catch (Exception ex) when (ex is DllNotFoundException or BadImageFormatException or InvalidOperationException or EntryPointNotFoundException)

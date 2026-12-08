@@ -7,6 +7,7 @@ using System.IO;
 using System.IO.Pipes;
 using System.Security.Principal;
 using System.Text;
+using System.Threading;
 using Meltype.Config;
 
 namespace Meltype.Composition;
@@ -60,13 +61,11 @@ public sealed class ContextAssistClient : IContextAssistClient
         if (remaining <= 0) return null;
         try
         {
-            // 非同期パイプでは ReadTimeout/WriteTimeout の設定自体が例外になるため、同期パイプでタイムアウトを使う
-            using var pipe = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut);
-            pipe.Connect(remaining);
-            remaining = RemainingMs(deadline);
-            if (remaining <= 0) return null;
-            pipe.ReadTimeout = remaining;
-            pipe.WriteTimeout = remaining;
+            // ReadTimeout/WriteTimeout の設定はこの実行環境では例外になるため、非同期読み取りを
+            // キャンセルトークンで打ち切る (期限までしか待たない)。サーバーは応答後に切断するので、読み切りで終わる。
+            using var pipe = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
+            using var timeout = new CancellationTokenSource(remaining);
+            pipe.ConnectAsync(timeout.Token).AsTask().GetAwaiter().GetResult();
             using var writer = new BinaryWriter(pipe, Encoding.UTF8, leaveOpen: true);
             writer.Write(ProtocolVersion);
             writer.Write(leftContext ?? "");
@@ -83,7 +82,17 @@ public sealed class ContextAssistClient : IContextAssistClient
             }
             writer.Flush();
 
-            using var reader = new BinaryReader(pipe, Encoding.UTF8, leaveOpen: true);
+            using var received = new MemoryStream();
+            var buffer = new byte[8192];
+            while (true)
+            {
+                var read = pipe.ReadAsync(buffer, timeout.Token).AsTask().GetAwaiter().GetResult();
+                if (read == 0) break;
+                received.Write(buffer, 0, read);
+                if (received.Length > 1024 * 1024) return null;
+            }
+            received.Position = 0;
+            using var reader = new BinaryReader(received, Encoding.UTF8);
             if (reader.ReadInt32() == 0) return null;
             var count = reader.ReadInt32();
             if (count < 0 || count > 100) return null;

@@ -30,8 +30,6 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
 
     public IReadOnlyList<ConversionClause>? ConvertClauses(string hiragana, string? context = null)
     {
-        // ライブ変換の間は補助を止める (打鍵のたびに待たせない)。変換キーでの確定変換では効く。
-        if (AssistGate.SuppressDuringLive.Value) return inner.ConvertClauses(hiragana, context);
         var clauses = inner.ConvertClauses(hiragana, context);
         if (clauses is null || clauses.Count == 0) return clauses;
         var candidates = new IReadOnlyList<string>[clauses.Count];
@@ -43,7 +41,9 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
             var send = candidates[i].Count > 1 && !Particles.Contains(clauses[i].Reading) ? candidates[i] : [];
             request[i] = new ContextAssistClause(clauses[i].Reading, clauses[i].Text, send);
         }
-        var changes = client.Rewrite(context, NazunaStyle.Standard, "", hiragana, request, Environment.TickCount64 + ContextAssistClient.TimeoutMs);
+        // ライブ変換では制限を短く区切る (AssistGate)。確定変換では既定の制限まで待つ。
+        var budgetMs = AssistGate.LiveBudgetMs.Value > 0 ? AssistGate.LiveBudgetMs.Value : ContextAssistClient.TimeoutMs;
+        var changes = client.Rewrite(context, NazunaStyle.Standard, "", hiragana, request, Environment.TickCount64 + budgetMs);
         if (changes is null || changes.Count != clauses.Count)
         {
             lock (_gate) _last.Clear();

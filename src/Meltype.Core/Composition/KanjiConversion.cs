@@ -29,10 +29,11 @@ public interface ILearningConverter
 }
 
 /// <summary>
-/// ライブ変換 (打鍵ごとのプレビュー) の間だけ、文脈補助 (Nazuna / Zenzai の並べ替え) を止めるための合図。
-/// 変換キーで確定する変換では立っていない。補助側の変換器はこれが立っているとき主変換の結果をそのまま返す。
+/// ライブ変換 (打鍵ごとのプレビュー) の間だけ、文脈補助 (Nazuna / Zenzai の並べ替え) の応答制限を短くするための合図。
+/// 変換キーで確定する変換では 0 (既定の制限) のまま。補助側の変換器はこれが立っているとき短い制限で問い合わせる。
 /// </summary>
 public static class AssistGate
 {
-    public static readonly AsyncLocal<bool> SuppressDuringLive = new();
+    /// <summary>ライブ変換中に補助へかける制限 (ms)。0 は既定の制限を使う。</summary>
+    public static readonly AsyncLocal<int> LiveBudgetMs = new();
 }

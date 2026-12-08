@@ -221,7 +221,7 @@ public static class MeltypeNativeBroker
                     CorrectTypos = () => settings.CorrectTypos,
                     Period = () => preferences.Current.Period[0], LearningEnabled = () => learning && preferences.Current.LearningEnabled,
                     Learning = () => !host.Private, ShowTypedKeys = () => settings.ShowTypedKeys,
-                    LiveConversion = () => true, AssistDuringLiveConversion = false, MoreCandidates = assist.Candidates, AutoCorrect = () => false,
+                    LiveConversion = () => true, LiveAssistBudgetMs = 60, MoreCandidates = assist.Candidates, AutoCorrect = () => false,
                     Predictor = new Predictor(Phrases.Value, userDictionary, history),
                     Predictions = () => true, TabConversion = () => preferences.Current.TabConversion,
                     CalculatorCandidates = () => preferences.Current.CalculatorCandidates,

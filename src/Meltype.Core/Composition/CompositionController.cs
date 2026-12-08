@@ -241,8 +241,8 @@ public sealed record CompositionOptions
     public Func<bool> ClipboardCandidates { get; init; } = () => false;
     public Func<bool> AutomaticEnglishSpacing { get; init; } = () => false;
 
-    /// <summary>ライブ変換 (打鍵ごとのプレビュー) でも文脈補助を効かせるか。false ならライブ中は補助を止め、変換キーで確定するときだけ効かせる (打鍵感を優先する)。</summary>
-    public bool AssistDuringLiveConversion { get; init; } = true;
+    /// <summary>ライブ変換 (打鍵ごとのプレビュー) 中に文脈補助へかける制限 (ms)。0 は補助側の既定の制限を使う。0 より大きい値を設定するとライブ中だけ短く区切る。</summary>
+    public int LiveAssistBudgetMs { get; init; }
 
     /// <summary>句読点の組み合わせ (設定)。</summary>
     public Func<Config.PunctuationStyle> Punctuation { get; init; } = () => Config.PunctuationStyle.Japanese;
@@ -1654,7 +1654,7 @@ public sealed class CompositionController
             _converting = true;
             return;
         }
-        if (!preferJapanese && _options.LiveConversion() && _options.AssistDuringLiveConversion && _text.Mode == DisplayMode.Auto &&
+        if (!preferJapanese && _options.LiveConversion() && _text.Mode == DisplayMode.Auto &&
             _displayedLiveClauses is { Count: > 0 } snapshot && _displayedLiveKey == LiveSnapshotKey())
         {
             _clauses = snapshot;
@@ -2540,19 +2540,12 @@ public sealed class CompositionController
         if (liveLength < LiveConversionMinLength) return kana;
         var key = string.Join("\u0001", kana, _precedingText, _followingText, _options.History?.Version);
         if (_liveCache.TryGetValue(key, out var cached)) return cached;
+        // ライブ中は補助の制限を短く区切る (打鍵のたびに長く待たせない)。確定変換では既定の制限で効かせる。
+        var previousBudget = AssistGate.LiveBudgetMs.Value;
+        AssistGate.LiveBudgetMs.Value = _options.LiveAssistBudgetMs;
         List<Clause> clauses;
-        if (_options.AssistDuringLiveConversion)
-        {
-            clauses = ConvertJapanese(kana);
-        }
-        else
-        {
-            // ライブ中は補助 (並べ替え) を止める。変換器側は AssistGate を見て主変換のまま返す。
-            var previous = AssistGate.SuppressDuringLive.Value;
-            AssistGate.SuppressDuringLive.Value = true;
-            try { clauses = ConvertJapanese(kana); }
-            finally { AssistGate.SuppressDuringLive.Value = previous; }
-        }
+        try { clauses = ConvertJapanese(kana); }
+        finally { AssistGate.LiveBudgetMs.Value = previousBudget; }
         var converted = string.Concat(clauses.Select(c => c.Text));
         if (_liveCache.Count > 256) { _liveCache.Clear(); _liveClauseCache.Clear(); }
         _liveCache[key] = converted;

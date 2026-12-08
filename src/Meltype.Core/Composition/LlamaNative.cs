@@ -58,6 +58,9 @@ internal static partial class LlamaNative
     public static extern void llama_memory_clear(IntPtr mem, bool data);
 
     [DllImport("llama.dll", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void llama_memory_seq_rm(IntPtr mem, int seq_id, int p0, int p1);
+
+    [DllImport("llama.dll", CallingConvention = CallingConvention.Cdecl)]
     public static extern IntPtr llama_vocab_get_text(IntPtr vocab, int token);
 
     [DllImport("llama.dll", CallingConvention = CallingConvention.Cdecl)]

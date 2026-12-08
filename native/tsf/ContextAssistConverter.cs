@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Meltype.Config;
 
 namespace Meltype.Composition;
@@ -12,6 +13,7 @@ namespace Meltype.Composition;
 /// 主変換 (Google 日本語入力) の結果を、Meltype.exe の文脈補助で並べ替える。
 /// 主変換が失敗したとき・補助が使えないとき・150ms を超えたときは、主変換の結果をそのまま返す。
 /// 差し替えた候補列は <see cref="Candidates"/> でも返す (候補ウィンドウに反映する)。
+/// ライブ変換中は待たず、裏で計算してキャッシュする (次の表示や確定変換で効く)。
 /// </summary>
 public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, IReadOnlyList<string>> candidateSource, IContextAssistClient client) : IKanjiConverter
 {
@@ -24,13 +26,17 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
 
     private readonly object _gate = new();
     private readonly Dictionary<string, IReadOnlyList<string>> _last = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, IReadOnlyList<ConversionClause>> _assistCache = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _assistInflight = new(StringComparer.Ordinal);
 
     public string? Convert(string hiragana) => ConvertClauses(hiragana) is { Count: > 0 } clauses
         ? string.Concat(clauses.Select(c => c.Text)) : null;
 
-    public IReadOnlyList<ConversionClause>? ConvertClauses(string hiragana, string? context = null)
+    public IReadOnlyList<ConversionClause>? ConvertClauses(string hiragana, string? context = null) => ConvertClauses(hiragana, context, null);
+
+    public IReadOnlyList<ConversionClause>? ConvertClauses(string hiragana, string? context, string? rightContext)
     {
-        var clauses = inner.ConvertClauses(hiragana, context);
+        var clauses = inner.ConvertClauses(hiragana, context, rightContext);
         if (clauses is null || clauses.Count == 0) return clauses;
         var candidates = new IReadOnlyList<string>[clauses.Count];
         var request = new ContextAssistClause[clauses.Count];
@@ -41,16 +47,66 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
             var send = candidates[i].Count > 1 && !Particles.Contains(clauses[i].Reading) ? candidates[i] : [];
             request[i] = new ContextAssistClause(clauses[i].Reading, clauses[i].Text, send);
         }
-        // ライブ変換では制限を短く区切る (AssistGate)。確定変換では既定の制限まで待つ。
-        var budgetMs = AssistGate.LiveBudgetMs.Value > 0 ? AssistGate.LiveBudgetMs.Value : ContextAssistClient.TimeoutMs;
-        var changes = client.Rewrite(context, NazunaStyle.Standard, "", hiragana, request, Environment.TickCount64 + budgetMs);
+        var key = (context ?? "") + "\0" + (rightContext ?? "") + "\0" + hiragana + "\0"
+            + string.Join("\0", clauses.Select(c => c.Reading + "=" + c.Text))
+            + "\0" + string.Join("\0", candidates.SelectMany(c => c));
+
+        if (AssistGate.LiveBudgetMs.Value > 0)
+        {
+            // ライブ変換: キャッシュがあればそれを使い、無ければ裏で計算しながら主変換をそのまま返す (打鍵を止めない)。
+            // 答えが揃えば次の表示や確定変換でキャッシュから効く。
+            lock (_gate)
+            {
+                if (_assistCache.TryGetValue(key, out var hit)) return hit;
+                if (!_assistInflight.Add(key)) return clauses;
+            }
+            var capturedClauses = clauses;
+            var capturedCandidates = candidates;
+            var capturedRequest = request;
+            _ = Task.Run(() =>
+            {
+                try
+                {
+                    var changes = client.Rewrite(context, NazunaStyle.Standard, rightContext ?? "", hiragana, capturedRequest, Environment.TickCount64 + ContextAssistClient.TimeoutMs);
+                    if (changes is not null && changes.Count == capturedClauses.Count)
+                    {
+                        var assisted = ApplyChanges(capturedClauses, capturedCandidates, changes, out _);
+                        lock (_gate)
+                        {
+                            if (_assistCache.Count > 256) _assistCache.Clear();
+                            _assistCache[key] = assisted;
+                        }
+                    }
+                }
+                catch { /* 裏の計算の失敗は主変換のままに任せる */ }
+                finally { lock (_gate) _assistInflight.Remove(key); }
+            });
+            return clauses;
+        }
+
+        lock (_gate)
+        {
+            if (_assistCache.TryGetValue(key, out var hit)) return hit;
+        }
+        var changes = client.Rewrite(context, NazunaStyle.Standard, rightContext ?? "", hiragana, request, Environment.TickCount64 + ContextAssistClient.TimeoutMs);
         if (changes is null || changes.Count != clauses.Count)
         {
             lock (_gate) _last.Clear();
             return clauses;
         }
+        var assistedFinal = ApplyChanges(clauses, candidates, changes, out var changedFinal);
+        lock (_gate)
+        {
+            if (_assistCache.Count > 256) _assistCache.Clear();
+            _assistCache[key] = assistedFinal;
+        }
+        return changedFinal ? assistedFinal : clauses;
+    }
+
+    private ConversionClause[] ApplyChanges(IReadOnlyList<ConversionClause> clauses, IReadOnlyList<string>[] candidates, IReadOnlyList<ContextAssistChange> changes, out bool changed)
+    {
         var result = new ConversionClause[clauses.Count];
-        var changed = false;
+        changed = false;
         lock (_gate)
         {
             _last.Clear();
@@ -77,7 +133,7 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
                 result[i] = new ConversionClause(clauses[i].Reading, text);
             }
         }
-        return changed ? result : clauses;
+        return result;
     }
 
     /// <summary>文節の候補一覧。補助が並べ替えたならその順、そうでなければ主変換の候補。</summary>

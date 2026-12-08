@@ -19,6 +19,9 @@ public interface IKanjiConverter
     /// 文節に区切って変換する。区切れなければ null。context は直前の確定済みの文字列 (変換の文脈として使うだけで、結果には含めない)。
     /// </summary>
     IReadOnlyList<ConversionClause>? ConvertClauses(string hiragana, string? context = null);
+
+    /// <summary>右文脈 (キャレットの後ろ) も渡す変換。既定は右文脈を無視する。</summary>
+    IReadOnlyList<ConversionClause>? ConvertClauses(string hiragana, string? context, string? rightContext) => ConvertClauses(hiragana, context);
 }
 
 /// <summary>確定した変換を覚えられる変換エンジン (Mozc)。次から同じ読みで同じ文字列を先に出す。</summary>

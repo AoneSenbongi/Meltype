@@ -1654,7 +1654,7 @@ public sealed class CompositionController
             _converting = true;
             return;
         }
-        if (!preferJapanese && _options.LiveConversion() && _text.Mode == DisplayMode.Auto &&
+        if (!preferJapanese && _options.LiveConversion() && _options.LiveAssistBudgetMs == 0 && _text.Mode == DisplayMode.Auto &&
             _displayedLiveClauses is { Count: > 0 } snapshot && _displayedLiveKey == LiveSnapshotKey())
         {
             _clauses = snapshot;
@@ -2073,21 +2073,55 @@ public sealed class CompositionController
     /// </summary>
     private IReadOnlyList<ConversionClause>? ConvertWithContext(string kana, string context)
     {
-        var withContext = _converter.ConvertClauses(kana, context);
+        var withContext = _converter.ConvertClauses(kana, context, FollowingContext());
         var plain = _converter.ConvertClauses(kana);
         if (withContext is null || plain is null) return withContext ?? plain;
         return withContext.Select(c => c.Reading).SequenceEqual(plain.Select(c => c.Reading)) ? withContext : plain;
     }
 
-    /// <summary>変換エンジンに渡す文脈: キャレットの前の確定済みの文字のうち、同じ文の日本語の部分 (最大 10 文字)。</summary>
+    /// <summary>
+    /// 変換エンジンに渡す文脈: キャレットの前の確定済みの文字のうち、同じ文の日本語の部分 (最大 64 文字)。
+    /// 先頭にある英語の断片は文脈として残さない (日本語の文脈だけを渡す)。
+    /// </summary>
     private string? ConversionContext()
     {
         var text = _precedingText;
         if (string.IsNullOrEmpty(text) || LanguageOf(text) != false) return null;
         var start = text.LastIndexOfAny(_detector.LegacyGoogleConversion ? LegacySentenceEnds : SentenceEnds);
         text = text[(start + 1)..].Trim();
-        return text.Length == 0 ? null : text.Length > 10 ? text[^10..] : text;
+        if (text.Length == 0) return null;
+        if (text.Length > 64) text = text[^64..];
+        var firstJapanese = -1;
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (IsJapaneseTextChar(text[i])) { firstJapanese = i; break; }
+        }
+        if (firstJapanese > 0) text = text[firstJapanese..].TrimStart();
+        return text.Length == 0 ? null : text;
     }
+
+    /// <summary>変換エンジンに渡す右文脈: キャレットの後ろのうち、同じ文の日本語の部分 (最大 24 文字)。先頭が日本語でなければ無し。</summary>
+    private string? FollowingContext()
+    {
+        var text = _followingText;
+        if (string.IsNullOrEmpty(text) || LanguageOfStart(text) != false) return null;
+        var end = text.IndexOfAny(_detector.LegacyGoogleConversion ? LegacySentenceEnds : SentenceEnds);
+        if (end >= 0) text = text[..end];
+        text = text.Trim();
+        if (text.Length == 0) return null;
+        if (text.Length > 24) text = text[..24];
+        // 末尾の英語の断片は文脈として残さない
+        var lastJapanese = -1;
+        for (var i = text.Length - 1; i >= 0; i--)
+        {
+            if (IsJapaneseTextChar(text[i])) { lastJapanese = i; break; }
+        }
+        if (lastJapanese >= 0 && lastJapanese < text.Length - 1) text = text[..(lastJapanese + 1)];
+        return text.Length == 0 ? null : text;
+    }
+
+    private static bool IsJapaneseTextChar(char c) =>
+        c is (>= 'ぁ' and <= 'ゖ') or (>= 'ァ' and <= 'ヺ') or (>= '一' and <= '鿿') or (>= '㐀' and <= '䶿') or (>= '！' and <= '～');
 
     private static readonly char[] SentenceEnds = ['。', '．', '！', '？', '\n', '\r'];
     private static readonly char[] LegacySentenceEnds = ['。', '！', '？', '\n', '\r'];

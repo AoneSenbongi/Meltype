@@ -275,109 +275,94 @@ public sealed class NazunaConverter : IDisposable
     }
 
     /// <summary>
-    /// 全候補を 1 回の decode で評価する (系列ごとに prefix + 候補 を並べ、候補トークンの logits だけを読む)。
+    /// prefix を 1 回だけ評価し、候補ごとに続きだけを評価して KV を切り落とす (公式推奨の Shared-Prefix 方式)。
     /// まとめられなかったときは null (呼び出し側が候補ごとの評価に落とす)。
     /// </summary>
     private unsafe double[]? ScoreAll(int[] prefixTokens, IReadOnlyList<int[]> candTokensList, long deadline)
     {
         if (deadline > 0 && Environment.TickCount64 > deadline) return null;
         int seqCount = candTokensList.Count;
-        if (seqCount == 0) return null;
-        var lengths = new int[seqCount];
-        var total = 0;
-        for (var s = 0; s < seqCount; s++)
-        {
-            lengths[s] = prefixTokens.Length + candTokensList[s].Length;
-            total += lengths[s];
-        }
-        if (total == 0 || total > 1024) return null;
+        if (seqCount == 0 || prefixTokens.Length == 0) return null;
+        var mem = LlamaNative.llama_get_memory(_ctx);
+        LlamaNative.llama_memory_clear(mem, true);
 
-        var tokens = new int[total];
-        var positions = new int[total];
-        var seqOf = new int[total];
-        var logitsFlag = new sbyte[total];
-        // 候補トークンを予測する logits の位置 (バッチ内のトークン位置) とトークンの対応。
-        // llama_get_logits_ith は logits=1 のトークンの順位ではなくバッチ内の位置で引く。
-        var needed = new List<(int BatchIndex, int Token)>[seqCount];
-        var batchIndex = 0;
+        // prefix を評価し、最後の位置の logits を控える (候補の先頭トークンの予測に全候補共通で使う)
+        if (DecodeTokens(prefixTokens, 0, 0, i => i == prefixTokens.Length - 1) != 0)
+        {
+            Diagnostics.Log.Warn("Nazuna のまとめ評価 (prefix) に失敗したため、候補ごとの評価に落とします。");
+            return null;
+        }
+        var prefixLogits = new float[_nVocab];
+        var lp0 = LlamaNative.llama_get_logits_ith(_ctx, prefixTokens.Length - 1);
+        if (lp0 == IntPtr.Zero) return null;
+        Marshal.Copy(lp0, prefixLogits, 0, _nVocab);
+
+        var scores = new double[seqCount];
+        var logits = new float[_nVocab];
         for (var s = 0; s < seqCount; s++)
         {
-            needed[s] = [];
-            var len = lengths[s];
-            for (var p = 0; p < len; p++)
+            if (deadline > 0 && Environment.TickCount64 > deadline) return null;
+            var cand = candTokensList[s];
+            if (cand.Length == 0) return null;
+            double score = LogProb(prefixLogits, cand[0]);
+            if (cand.Length > 1)
             {
-                tokens[batchIndex] = p < prefixTokens.Length ? prefixTokens[p] : candTokensList[s][p - prefixTokens.Length];
-                positions[batchIndex] = p;
-                seqOf[batchIndex] = s;
-                // 次のトークンが候補トークンなら、この位置の logits が要る
-                var needLogits = p + 1 >= prefixTokens.Length && p + 1 < len;
-                logitsFlag[batchIndex] = needLogits ? (sbyte)1 : (sbyte)0;
-                if (needLogits) needed[s].Add((batchIndex, candTokensList[s][p + 1 - prefixTokens.Length]));
-                batchIndex++;
+                // 候補の続きを prefix の後ろに続けて評価する
+                if (DecodeTokens(cand, prefixTokens.Length, 0, i => i < cand.Length - 1) != 0)
+                {
+                    Diagnostics.Log.Warn($"Nazuna のまとめ評価 (候補 {s}) に失敗したため、候補ごとの評価に落とします。");
+                    return null;
+                }
+                for (var j = 0; j < cand.Length - 1; j++)
+                {
+                    var lp = LlamaNative.llama_get_logits_ith(_ctx, j);
+                    if (lp == IntPtr.Zero) return null;
+                    Marshal.Copy(lp, logits, 0, _nVocab);
+                    score += LogProb(logits, cand[j + 1]);
+                }
+                // 候補分の KV を切り落とす (prefix は残す)。次の候補は同じ位置に書き込む。
+                if (s < seqCount - 1) LlamaNative.llama_memory_seq_rm(mem, 0, prefixTokens.Length, -1);
             }
+            if (double.IsNaN(score)) return null;
+            scores[s] = score;
         }
+        return scores;
+    }
 
-        LlamaNative.llama_memory_clear(LlamaNative.llama_get_memory(_ctx), true);
+    /// <summary>tokens を系列 seq・開始位置 posOffset で decode する。logits が要る位置は needLogits で示す。戻り値は llama_decode の戻り値。</summary>
+    private unsafe int DecodeTokens(int[] tokens, int posOffset, int seq, Func<int, bool> needLogits)
+    {
         void* batchMem = NativeMemory.Alloc((nuint)Marshal.SizeOf<LlamaBatch>());
-        void* tokMem = NativeMemory.Alloc((nuint)(total * 4));
-        void* posMem = NativeMemory.Alloc((nuint)(total * 4));
-        void* nseqMem = NativeMemory.Alloc((nuint)(total * 4));
-        void* seqPtrMem = NativeMemory.Alloc((nuint)(total * 8));
-        void* seqIdMem = NativeMemory.Alloc((nuint)(seqCount * 4));
-        void* logitsMem = NativeMemory.Alloc((nuint)total);
+        void* tokMem = NativeMemory.Alloc((nuint)(tokens.Length * 4));
+        void* posMem = NativeMemory.Alloc((nuint)(tokens.Length * 4));
+        void* nseqMem = NativeMemory.Alloc((nuint)(tokens.Length * 4));
+        void* seqPtrMem = NativeMemory.Alloc((nuint)(tokens.Length * 8));
+        void* seqIdMem = NativeMemory.Alloc(4);
+        void* logitsMem = NativeMemory.Alloc((nuint)tokens.Length);
         try
         {
             var tokPtr = (int*)tokMem;
             var posPtr = (int*)posMem;
             var nseqPtr = (int*)nseqMem;
             var seqPtrPtr = (int**)seqPtrMem;
-            var seqIdPtr = (int*)seqIdMem;
             var logitsPtr = (sbyte*)logitsMem;
-            for (var s = 0; s < seqCount; s++) seqIdPtr[s] = s;
-            for (var i = 0; i < total; i++)
+            *(int*)seqIdMem = seq;
+            for (var i = 0; i < tokens.Length; i++)
             {
                 tokPtr[i] = tokens[i];
-                posPtr[i] = positions[i];
+                posPtr[i] = posOffset + i;
                 nseqPtr[i] = 1;
-                seqPtrPtr[i] = seqIdPtr + seqOf[i];
-                logitsPtr[i] = logitsFlag[i];
+                seqPtrPtr[i] = (int*)seqIdMem;
+                logitsPtr[i] = needLogits(i) ? (sbyte)1 : (sbyte)0;
             }
-            *(int*)batchMem = total;
+            *(int*)batchMem = tokens.Length;
             *(IntPtr*)((byte*)batchMem + 8) = (IntPtr)tokMem;
             *(IntPtr*)((byte*)batchMem + 16) = IntPtr.Zero;
             *(IntPtr*)((byte*)batchMem + 24) = (IntPtr)posMem;
             *(IntPtr*)((byte*)batchMem + 32) = (IntPtr)nseqMem;
             *(IntPtr*)((byte*)batchMem + 40) = (IntPtr)seqPtrMem;
             *(IntPtr*)((byte*)batchMem + 48) = (IntPtr)logitsMem;
-            if (LlamaNative.llama_decode(_ctx, (IntPtr)batchMem) != 0)
-            {
-                Diagnostics.Log.Warn("Nazuna のまとめ評価に失敗したため、候補ごとの評価に落とします。");
-                return null;
-            }
-            var scores = new double[seqCount];
-            var logits = new float[_nVocab];
-            for (var s = 0; s < seqCount; s++)
-            {
-                double score = 0;
-                foreach (var (logitsRow, token) in needed[s])
-                {
-                    var lp = LlamaNative.llama_get_logits_ith(_ctx, logitsRow);
-                    if (lp == IntPtr.Zero)
-                    {
-                        Diagnostics.Log.Warn($"Nazuna のまとめ評価で logits が得られませんでした (batch={logitsRow}, seq={s})。");
-                        return null;
-                    }
-                    Marshal.Copy(lp, logits, 0, _nVocab);
-                    score += LogProb(logits, token);
-                }
-                if (double.IsNaN(score))
-                {
-                    Diagnostics.Log.Warn($"Nazuna のまとめ評価で異常なスコアが返りました (seq={s})。");
-                    return null;
-                }
-                scores[s] = score;
-            }
-            return scores;
+            return LlamaNative.llama_decode(_ctx, (IntPtr)batchMem);
         }
         finally
         {

@@ -243,3 +243,11 @@ Native brokerは`MELTYPE_CONTEXT_ENDPOINT`を明示した場合だけ有効。LL
 バックアップはbackups/20261015-073913の11ファイルで、退避ハッシュ11/11が一致した。適用前後で7ファイルは一致し、Googleのhistory.dbは変化した。使用中のboundary.db・cform.db・segment.dbは照合不可。ユーザー辞書、Meltypeのconfig.json・conversions.json・phrases.txtは一致した。入力設定の追加退避はbackups/native-features-preferences-20261015-073910。実アプリの新機能の手入力確認は残る。入力アプリを開き直して新しいDLLを読み込む必要がある。
 
 実アプリでの手入力、複数モニター、テーマ切替、32ビットアプリは未確認。Microsoft辞書への学習書き込みは未対応。直接入力の自動復帰にはTSFから文字位置を取得できる入力欄が必要で、取得できない場合は直接入力を維持する。漢字再変換にはMicrosoft IMEの逆変換を使い、読みを取得できない場合は文字を変更しない。配布物にはMozcヘルパーを含めない。PC適用時は辞書・設定をバックアップし、登録、配置manifest、broker接続準備、辞書・設定の保持を確認する。管理者確認の取消・適用失敗・検証失敗を適用済みと扱わない。
+
+## 2026-12-08 打鍵数と学習データの一本化 (2bafeea1)
+
+- 公式版の打鍵数機能を Fork へ移植した (コミット `2bafeea1`、push 済み)。`Meltype.Core.Input.KeyCounter` (公式版と同じ `keycount.json` の形)、設定 `KeyCount` (Off/Count/CountAndDiscord)、常駐アプリのフックで数え (TSF モードでも物理キーを数える。一時停止中・アプリ別 OFF・パスワード欄・ほかのソフトが送ったキーは数えない)、30 秒毎と終了時に保存。トレイに「打鍵数...」メニューを追加し、合計・今日・日ごと・キーごと・時刻ごとのグラフ、typect 取り込み、0 に戻す機能を持つ画面 `KeyCountForm` を作った。Core テスト 612/612 通過 (新規 KeyCounterTests 6 件含む)。Discord 表示は未対応 (CountAndDiscord でも数えるだけ)。
+- 学習データの保存先を常駐アプリのデータフォルダー (`%LOCALAPPDATA%\Programs\Meltype\data`、ポータブル版) に一本化した。従来はブローカーだけ `%LOCALAPPDATA%\Meltype` を使っており、公式設定アプリ・常駐・ブローカーで学習した語が分かれていた。ブローカーは起動時に `MELTYPE_DATA_DIR` を受け取ってそちらを使う (`native/tsf/NativeBroker.cs` + `tools/native-ime/Host-NativeBroker.ps1`、リポジトリ側とワークスペース側の両方を更新)。
+- 既存データは統合して `data\` へ移した (退避 `.bak-unify-20261208` 付き): `conversions.json` 28 件 (読みごとに最新 Used を採用)、`phrases.txt` 3075 行 (回数は合算)、`keycount.json` 合計 108,607 (= 旧 106,087 + 本日 2,520)、`model.json` と `segment-boundaries.json` をコピー。旧 `%LOCALAPPDATA%\Meltype` 側は残したまま (今後は使われない)。
+- 実機反映済み: 常駐 `Meltype.exe/dll/Core` (Core SHA256 `980E48D2…`) を `Programs\Meltype` へ、ブローカー用に Core と `NativeBroker.cs` をパッケージへ差し替え (管理者コピー、ハッシュ一致)。ブローカーと常駐を再起動し、パイプ 2 本・有効化 `0x00000000` を確認。`keycount.json` の旧項目 (Enabled/DiscordPresence) は移行されて消えたことを確認。起動直後に再接続由来のエラーが 1 秒だけ出た (継続なし)。
+- 確認待ち: 実入力で打鍵数が増えること、トレイ「打鍵数...」が開くこと、候補を選び直した学習が `data\conversions.json` に入ること (公式設定アプリの「学習した語」と同じファイル)。

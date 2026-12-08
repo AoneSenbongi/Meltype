@@ -24,6 +24,20 @@ internal static class NativeInputPreferencesTests
         Assert.Equal("にほんご，にほんご。", text.Display(final: true));
     }
     [Test]
+    public static void NativeInput_CommaPeriodOptionsReachController()
+    {
+        // ブローカーは FullWidthCommaPeriod=true のまま Comma/Period を渡す。
+        // コントローラーが設定値 (， と 。) を合成へ反映することを確認する。
+        var k = new CompositionTests.Keyboard(fullWidthCommaPeriod: true, comma: '，', period: '。');
+        k.Type("nihongo,nihongo.\n");
+        Assert.Equal("にほんご，にほんご。", k.Host.Document, "設定の句読点が合成に反映される");
+
+        // カンマとピリオドは独立に選べる。
+        var japaneseComma = new CompositionTests.Keyboard(fullWidthCommaPeriod: true, comma: '、', period: '。');
+        japaneseComma.Type("nihongo,nihongo.\n");
+        Assert.Equal("にほんご、にほんご。", japaneseComma.Host.Document);
+    }
+    [Test]
     public static void NativeInput_ArrowSequences()
     {
         foreach (var (raw, expected) in new[] { ("zh", "←"), ("zj", "↓"), ("zk", "↑"), ("zl", "→"), ("zhzjzkzl", "←↓↑→") })

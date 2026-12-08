@@ -406,6 +406,10 @@ public sealed class CompositionController
             _romanCorrector = _options.RomajiTypos ?? RomajiTypoCorrector.Load(detector.Romaji);
         }
         _text.FullWidthCommaPeriod = _options.FullWidthCommaPeriod;
+        // ブローカーは FullWidthCommaPeriod を true のまま Comma/Period を渡す。
+        // 設定した句読点が既定値で上書きされないよう、合成側へ必ず反映する。
+        _text.Comma = _options.Comma;
+        _text.Period = _options.Period;
 
         _text.Level = () => _options.Level();
         _text.TypoCorrector = _options.RomajiTypos;

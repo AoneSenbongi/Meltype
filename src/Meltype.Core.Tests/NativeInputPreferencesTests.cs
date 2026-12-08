@@ -19,7 +19,7 @@ internal static class NativeInputPreferencesTests
     public static void NativeInput_CommaPeriodIndependent()
     {
         // カンマとピリオドは独立に選べる (全角カンマ「，」と句点「。」の組み合わせ)。
-        var text = new CompositionText(CompositionDetector.CreateDefault()) { Comma = '，', Period = '。' };
+        var text = new CompositionText(CompositionDetector.CreateDefault()) { Comma = () => '，', Period = () => '。' };
         foreach (var c in "nihongo,nihongo.") text.Append(c);
         Assert.Equal("にほんご，にほんご。", text.Display(final: true));
     }

@@ -1118,7 +1118,7 @@ HRESULT ComRegistration(bool remove, bool machine=false) {
   HKEY root = nullptr, server = nullptr;
   LONG error = RegCreateKeyExW(hive, comKey, 0, nullptr, 0, KEY_WRITE | KEY_WOW64_64KEY, nullptr, &root, nullptr);
   if (error != ERROR_SUCCESS) return HRESULT_FROM_WIN32(error);
-  const WCHAR description[] = L"Meltype";
+  const WCHAR description[] = L"Meltype Fork (Google)";
   error = RegSetValueExW(root, nullptr, 0, REG_SZ, reinterpret_cast<const BYTE*>(description), sizeof(description));
   if (error == ERROR_SUCCESS) error = RegCreateKeyExW(root, L"InprocServer32", 0, nullptr, 0, KEY_WRITE | KEY_WOW64_64KEY, nullptr, &server, nullptr);
   if (error == ERROR_SUCCESS) error = RegSetValueExW(server, nullptr, 0, REG_SZ, reinterpret_cast<const BYTE*>(path), (length + 1) * sizeof(WCHAR));
@@ -1140,7 +1140,7 @@ HRESULT RegisterServer(bool machine) {
     hr = profiles->Register(CLSID_MeltypeNative); registered = SUCCEEDED(hr);
     if (FAILED(hr)) std::fprintf(stderr, "ITfInputProcessorProfiles::Register failed: 0x%08lx\n", static_cast<unsigned long>(hr));
   }
-  const WCHAR description[] = L"Meltype";
+  const WCHAR description[] = L"Meltype Fork (Google)";
   WCHAR path[32768]; DWORD length = GetModuleFileNameW(module, path, 32768);
   if (SUCCEEDED(hr)) hr = profiles->AddLanguageProfile(CLSID_MeltypeNative, 0x0411, GUID_MeltypeNativeProfile, description, static_cast<ULONG>(std::size(description) - 1), path, length, 0);
   Ptr<ITfCategoryMgr> categories;

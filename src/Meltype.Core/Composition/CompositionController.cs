@@ -764,23 +764,6 @@ public sealed class CompositionController
 
         if (!IsComposing)
         {
-            // 英字状態 (確定後・直接入力) でも括弧は変換する (設定が有効なとき)。
-            if (_host.CharFromKey(e, _swallowedShift.Count > 0) is { } bracketChar)
-            {
-                string? converted = bracketChar switch
-                {
-                    '[' when _options.SquareBrackets => "「",
-                    ']' when _options.SquareBrackets => "」",
-                    '(' when _options.FullWidthParentheses => "（",
-                    ')' when _options.FullWidthParentheses => "）",
-                    _ => null
-                };
-                if (converted is not null)
-                {
-                    CommitText(converted, english: false, raw: bracketChar.ToString());
-                    return;
-                }
-            }
             StartWith(e);
             return;
         }

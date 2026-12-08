@@ -66,7 +66,7 @@ public sealed class ContextAssistClient : IContextAssistClient
             using var timeout = new CancellationTokenSource(remaining);
             using var pipe = ConnectWithRetry(timeout, deadline);
             if (pipe is null) return null;
-            using var writer = new BinaryWriter(pipe, Encoding.UTF8, leaveOpen: true);
+            var writer = new BinaryWriter(pipe, Encoding.UTF8, leaveOpen: true);
             writer.Write(ProtocolVersion);
             writer.Write(leftContext ?? "");
             writer.Write((int)style);
@@ -81,6 +81,9 @@ public sealed class ContextAssistClient : IContextAssistClient
                 foreach (var candidate in clause.Candidates) writer.Write(candidate);
             }
             writer.Flush();
+            // 送信バッファはここで流し切る。破棄をスコープの出口に任せると、相手が切断したあとの
+            // 書き込みで例外になり、読み取った答えまで null になってしまうため、ここで握りつぶして閉じる。
+            try { writer.Dispose(); } catch (IOException) { }
 
             using var received = new MemoryStream();
             var buffer = new byte[8192];

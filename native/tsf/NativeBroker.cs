@@ -22,7 +22,11 @@ using System.Linq;
 
 public static class MeltypeNativeBroker
 {
-    private static readonly string DataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Meltype");
+    // 学習データの場所は常駐アプリ (Meltype.exe) とそろえる。起動側 (Host-NativeBroker.ps1) が
+    // MELTYPE_DATA_DIR を常駐アプリのデータフォルダーに設定する。無ければ従来の %LOCALAPPDATA%\Meltype。
+    private static readonly string DataDirectory =
+        Environment.GetEnvironmentVariable("MELTYPE_DATA_DIR") is { Length: > 0 } dataDir ? dataDir
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Meltype");
     private static readonly Lazy<PhraseHistory> Phrases = new(() => new PhraseHistory(Path.Combine(DataDirectory, "phrases.txt")));
     // Exact families observed in Windows 10 SearchApp and Windows 11 SearchHost tokens.
     public static string SearchPackageForBuild(int build) => build >= 22000

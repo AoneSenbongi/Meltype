@@ -32,6 +32,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private readonly ToolStripMenuItem _tsfModeItem;
     private SettingsForm? _settingsForm;
     private LogForm? _logForm;
+    private KeyCountForm? _keyCountForm;
     private UserDictionaryForm? _dictionaryForm;
     private SnippetsForm? _snippetsForm;
     private ReportDialog? _reportDialog;
@@ -120,6 +121,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         menu.Items.Add("ユーザー辞書...", null, (_, _) => ShowUserDictionary());
         menu.Items.Add("定型文...", null, (_, _) => ShowSnippets());
         menu.Items.Add("ログ / 判定理由...", null, (_, _) => ShowLog());
+        menu.Items.Add("打鍵数...", null, (_, _) => ShowKeyCount());
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("データフォルダを開く", null, (_, _) => OpenDataFolder());
         var backup = new ToolStripMenuItem("バックアップ");
@@ -600,6 +602,17 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _logForm.Show();
     }
 
+    private void ShowKeyCount()
+    {
+        if (_keyCountForm is { IsDisposed: false })
+        {
+            _keyCountForm.Activate();
+            return;
+        }
+        _keyCountForm = new KeyCountForm(_engine);
+        _keyCountForm.Show();
+    }
+
     /// <summary>設定・学習データ・ユーザー辞書を 1 つのファイルに書き出す (PC の買い替え・別の PC への移行)。</summary>
     private void CreateBackup()
     {
@@ -740,6 +753,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _composition.Dispose();
         _settingsForm?.Close();
         _logForm?.Close();
+        _keyCountForm?.Close();
         _dictionaryForm?.Close();
         _reportDialog?.Close();
         _learnedForm?.Close();

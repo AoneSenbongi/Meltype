@@ -38,6 +38,8 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
     // Chrome リモート デスクトップ・Parsec で操作されているか (#372)
     private readonly RemoteControl _remote = new();
     private readonly System.Threading.Timer _saveTimer;
+    /// <summary>打鍵数のカウンター (トレイの「打鍵数...」で見る)。公式版と同じ keycount.json を使う。</summary>
+    public KeyCounter KeyCounter { get; }
     private volatile Settings _settings;
     private volatile ImeSnapshot? _imeSnapshot;
     private string? _lastDenyReason;
@@ -64,6 +66,18 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
         Log.RecordText = _settings.LogTypedText;
 
         _userModel = new UserModel(modelPath);
+        KeyCounter = new KeyCounter(AppPaths.KeyCountFile);
+        // 前の版が keycount.json に書いた「数えるかどうか」を設定に移す (公式版と同じ移行)。
+        // 一度移したら次回 Save で keycount.json から旧項目が消えるので、ユーザーが設定を変えたあと上書きされない。
+        if (KeyCounter.LegacyMode(AppPaths.KeyCountFile) is { } legacyKeyCount)
+        {
+            _settings.KeyCount = legacyKeyCount;
+            if (_configPath is not null)
+            {
+                try { _settings.Save(_configPath); }
+                catch (Exception ex) { Log.Warn($"打鍵数の設定を移行して保存できませんでした: {ex.Message}"); }
+            }
+        }
         _scoreEngine = ScoreEngine.CreateDefault(_userModel, () => _settings, userDictionaryDirectory);
         _session = new InputSession(_scoreEngine, () => _settings, this);
         _ime = new ImeController(_imm32, _tsf, () => _settings);
@@ -73,7 +87,7 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
 
         _sessionTimer = new System.Threading.Timer(_ => SafeRun(() => _session.OnTimer(Environment.TickCount64)), null, Timeout.Infinite, Timeout.Infinite);
         _pollTimer = new System.Threading.Timer(_ => PollImeState(), null, Timeout.Infinite, Timeout.Infinite);
-        _saveTimer = new System.Threading.Timer(_ => SafeRun(_userModel.Save), null, Timeout.Infinite, Timeout.Infinite);
+        _saveTimer = new System.Threading.Timer(_ => SafeRun(() => { _userModel.Save(); KeyCounter.Save(); }), null, Timeout.Infinite, Timeout.Infinite);
     }
 
     public Settings Settings => _settings;
@@ -191,6 +205,12 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
         }
     }
 
+    /// <summary>打鍵数に数えるか。設定「打鍵数」が「数えない」とき・Meltype を止めているとき・アプリ別に OFF のとき・パスワード欄では数えない (公式版と同じ)。</summary>
+    private bool CountAllowed(Settings settings, KeyEvent e) =>
+        settings.KeyCount != KeyCountMode.Off && settings.Enabled && !e.Injected
+        && _settings.IsAppEnabled(_foreground.Current.ProcessName)
+        && _composition?.Focus.Current is not { IsPassword: true };
+
     private bool OnKey(KeyEvent e)
     {
         var settings = _settings;
@@ -204,6 +224,8 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
             _injectedHintLogged = true;
             Log.Info("ほかのソフトが送ったキーを、変換せずにそのままアプリに通しました。ULE4JIS などキー配列を変えるソフトや遠隔操作で打っているなら、設定「遠隔操作などの入力も処理する」を ON にしてください。");
         }
+        // 打鍵数を数える (TSF モードでもフックで見た物理キーを数える。条件は CountAllowed)。
+        KeyCounter.Count(e, DateTime.Now, CountAllowed(settings, e));
         // 飲み込んだ切替キーの解放は、入力言語が変わっても対にして処理する。
         if (e.IsUp && !e.Injected)
         {
@@ -986,6 +1008,7 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
         if (_worker.IsAlive) _worker.Join(3000); // Start 前 (起動に失敗したとき) でも Dispose できるように
         FlushAbandoned(_session.Abort());
         _userModel.Save();
+        KeyCounter.Save();
         Log.Info("Meltype を終了しました。");
         Log.FlushFile();
     }

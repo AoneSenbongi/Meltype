@@ -15,6 +15,13 @@ $mutex = [Threading.Mutex]::new($true, ('Local\' + [MeltypeNativeBroker]::PipeNa
 if (-not $created) { $mutex.Dispose(); return }
 $model=$null
 $previousEndpoint=$env:MELTYPE_CONTEXT_ENDPOINT
+$previousDataDir=$env:MELTYPE_DATA_DIR
+# 学習データ (conversions.json 等) は常駐 Meltype.exe と同じフォルダーを使う。
+# 常駐がポータブル版 (Meltype.portable マーカーあり) ならその data フォルダー。
+$residentDir = Join-Path $env:LOCALAPPDATA 'Programs\Meltype'
+if ((Test-Path (Join-Path $residentDir 'Meltype.portable')) -and (Test-Path (Join-Path $residentDir 'Meltype.exe'))) {
+    $env:MELTYPE_DATA_DIR = Join-Path $residentDir 'data'
+}
 try {
     . (Join-Path $PSScriptRoot 'NativeContextModel.ps1')
     $model=Start-NativeContextModel $loadRoot $build
@@ -25,5 +32,6 @@ try {
 } finally {
     Stop-NativeContextModel $model
     $env:MELTYPE_CONTEXT_ENDPOINT=$previousEndpoint
+    $env:MELTYPE_DATA_DIR=$previousDataDir
     $mutex.ReleaseMutex(); $mutex.Dispose()
 }

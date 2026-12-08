@@ -122,6 +122,14 @@ public enum InputMode
     [Description("Meltype IME (入力欄に直接入力)")] Tsf,
 }
 
+/// <summary>打鍵数を数えるかどうか (公式版と同じ名前・値。Discord 表示は本 Fork では未対応で「数える」と同じ扱い)。</summary>
+public enum KeyCountMode
+{
+    [Description("数えない")] Off,
+    [Description("数える")] Count,
+    [Description("数えて Discord に出す")] CountAndDiscord,
+}
+
 [TypeConverter(typeof(ExpandableObjectConverter))]
 public sealed class AppRule
 {
@@ -824,6 +832,10 @@ public sealed class Settings
     [Category("8. ログ"), DisplayName("ログに入力した文字を残す"), Description("確定した文字列・打った英字・読み・直した語をログに残します (不具合を調べるとき用)。OFF なら文字数だけを残します。パスワード欄では入力を扱わないので残りません。")]
     public bool LogTypedText { get; set; }
 
+    [Category("8. ログ"), DisplayName("打鍵数"),
+     Description("打ったキーの数を数えます (合計・日ごと・キーごと)。打った文字そのものは残しません。一時停止中・このアプリで Meltype が OFF のとき・パスワード欄では数えません。数えた結果は keycount.json に保存され、トレイの「打鍵数...」で見られます。Discordへの表示はこの版では未対応です (設定しても「数える」と同じ扱いになります)。")]
+    public KeyCountMode KeyCount { get; set; }
+
     public static List<AppRule> DefaultAppRules() =>
     [
         // キー入力が別のマシン/VM に届くアプリ。保留すると相手側の IME 状態と食い違う。
@@ -904,6 +916,7 @@ public sealed class Settings
         ImeTimeoutMs = Math.Clamp(ImeTimeoutMs, 50, 2000);
         AppRules ??= [];
         AppKinds ??= [];
+        if (!Enum.IsDefined(KeyCount)) KeyCount = KeyCountMode.Off;
         AppRules.RemoveAll(r => r is null || string.IsNullOrWhiteSpace(r.Process));
         // プロファイル: 名前の無いもの・同じ名前のものは除き、使っているプロファイルは必ず一覧にある
         Profiles ??= [];

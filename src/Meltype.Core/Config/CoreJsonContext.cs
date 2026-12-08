@@ -4,6 +4,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Meltype.Composition;
+using Meltype.Input;
 using Meltype.Learning;
 
 namespace Meltype.Config;
@@ -43,3 +44,7 @@ internal sealed partial class IndentedLearningJsonContext : JsonSerializerContex
 [JsonSourceGenerationOptions(WriteIndented = true, ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true)]
 [JsonSerializable(typeof(Dictionary<string, string>), TypeInfoPropertyName = "Snippets")]
 internal sealed partial class SnippetJsonContext : JsonSerializerContext;
+
+/// <summary>打鍵数 (keycount.json) の JSON の読み書き。公式版と同じ形なのでファイルを共有できる。</summary>
+[JsonSerializable(typeof(KeyCounter.Data))]
+internal sealed partial class KeyCountJsonContext : JsonSerializerContext;

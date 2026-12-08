@@ -56,6 +56,7 @@ internal static class AppPaths
     // 独自Windows本体の判定エンジンが引き続き使用する。
     public static string ModelFile => Path.Combine(DataDirectory, "model.json");
     public static string ConversionHistoryFile => Path.Combine(DataDirectory, "conversions.json");
+    public static string KeyCountFile => Path.Combine(DataDirectory, "keycount.json");
     public static string SegmentBoundaryHistoryFile => Path.Combine(DataDirectory, "segment-boundaries.json");
     public static string TranslationHistoryFile => Path.Combine(DataDirectory, "translations.json");
     public static string LanguageMemoryFile => Path.Combine(DataDirectory, "languages.json");

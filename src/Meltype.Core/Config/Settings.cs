@@ -122,7 +122,7 @@ public enum InputMode
     [Description("Meltype IME (入力欄に直接入力)")] Tsf,
 }
 
-/// <summary>打鍵数を数えるかどうか (公式版と同じ名前・値。Discord 表示は本 Fork では未対応で「数える」と同じ扱い)。</summary>
+/// <summary>打鍵数を数えるかどうか (公式版と同じ名前・値)。CountAndDiscord は Discord のステータスにも出す。</summary>
 public enum KeyCountMode
 {
     [Description("数えない")] Off,
@@ -833,7 +833,7 @@ public sealed class Settings
     public bool LogTypedText { get; set; }
 
     [Category("8. ログ"), DisplayName("打鍵数"),
-     Description("打ったキーの数を数えます (合計・日ごと・キーごと)。打った文字そのものは残しません。一時停止中・このアプリで Meltype が OFF のとき・パスワード欄では数えません。数えた結果は keycount.json に保存され、トレイの「打鍵数...」で見られます。Discordへの表示はこの版では未対応です (設定しても「数える」と同じ扱いになります)。")]
+     Description("打ったキーの数を数えます (合計・日ごと・キーごと)。打った文字そのものは残しません。一時停止中・このアプリで Meltype が OFF のとき・パスワード欄では数えません。数えた結果は keycount.json に保存され、トレイの「打鍵数...」で見られます。「数えて Discord に出す」を選ぶと、Discord のステータスに今日・合計の打鍵数が出ます (Discord へ送るのは打鍵数と起動時刻だけで、打った文字は送りません)。")]
     public KeyCountMode KeyCount { get; set; }
 
     public static List<AppRule> DefaultAppRules() =>

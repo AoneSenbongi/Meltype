@@ -40,6 +40,8 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
     private readonly System.Threading.Timer _saveTimer;
     /// <summary>打鍵数のカウンター (トレイの「打鍵数...」で見る)。公式版と同じ keycount.json を使う。</summary>
     public KeyCounter KeyCounter { get; }
+    /// <summary>Discord のステータス (Rich Presence) への表示。設定が「数えて Discord に出す」のときだけ出す。</summary>
+    private readonly DiscordPresence _discordPresence;
     private volatile Settings _settings;
     private volatile ImeSnapshot? _imeSnapshot;
     private string? _lastDenyReason;
@@ -78,6 +80,9 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
                 catch (Exception ex) { Log.Warn($"打鍵数の設定を移行して保存できませんでした: {ex.Message}"); }
             }
         }
+        _discordPresence = new DiscordPresence(
+            () => _settings.KeyCount == KeyCountMode.CountAndDiscord,
+            () => new DiscordPresence.Stats(KeyCounter.OnDay(DateTime.Today), KeyCounter.Total));
         _scoreEngine = ScoreEngine.CreateDefault(_userModel, () => _settings, userDictionaryDirectory);
         _session = new InputSession(_scoreEngine, () => _settings, this);
         _ime = new ImeController(_imm32, _tsf, () => _settings);
@@ -1007,6 +1012,7 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
         _flushQueue.CompleteAdding();
         if (_worker.IsAlive) _worker.Join(3000); // Start 前 (起動に失敗したとき) でも Dispose できるように
         FlushAbandoned(_session.Abort());
+        _discordPresence.Dispose();
         _userModel.Save();
         KeyCounter.Save();
         Log.Info("Meltype を終了しました。");

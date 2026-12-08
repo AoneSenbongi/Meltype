@@ -17,8 +17,6 @@ internal sealed class ContextAssistServer : IDisposable
 {
     private const int ProtocolVersion = 1;
     private const int WaitMs = 150;
-    // 接続してから要求を送ってくるまでの上限 (TSF はすぐ送る)。壊れた相手でスレッドを止めない
-    private const int PipeTimeoutMs = 500;
 
     private readonly Func<Settings> _settings;
     private readonly CancellationTokenSource _stop = new();
@@ -91,8 +89,8 @@ internal sealed class ContextAssistServer : IDisposable
         var deadline = Environment.TickCount64 + WaitMs;
         try
         {
-            pipe.ReadTimeout = PipeTimeoutMs;
-            pipe.WriteTimeout = PipeTimeoutMs;
+            // 非同期パイプでは ReadTimeout/WriteTimeout の設定自体が例外になるため設定しない。
+            // 壊れた相手はクライアント側のタイムアウトで切れるので、読み取りはその切断で終わる。
             using var reader = new BinaryReader(pipe, Encoding.UTF8, leaveOpen: true);
             using var writer = new BinaryWriter(pipe, Encoding.UTF8, leaveOpen: true);
             if (reader.ReadInt32() != ProtocolVersion) { WriteNone(writer); return; }

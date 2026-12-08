@@ -60,7 +60,8 @@ public sealed class ContextAssistClient : IContextAssistClient
         if (remaining <= 0) return null;
         try
         {
-            using var pipe = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
+            // 非同期パイプでは ReadTimeout/WriteTimeout の設定自体が例外になるため、同期パイプでタイムアウトを使う
+            using var pipe = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut);
             pipe.Connect(remaining);
             remaining = RemainingMs(deadline);
             if (remaining <= 0) return null;

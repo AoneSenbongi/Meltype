@@ -21,11 +21,16 @@ internal sealed class ContextAssistServer : IDisposable
     private readonly Func<Settings> _settings;
     private readonly CancellationTokenSource _stop = new();
     private readonly object _gate = new();
+    private readonly AssistLearning _assistLearning;
     private NazunaConverter? _nazuna;
     private ZenzaiHolder? _zenzai;
     private Task? _loop;
 
-    public ContextAssistServer(Func<Settings> settings) => _settings = settings;
+    public ContextAssistServer(Func<Settings> settings)
+    {
+        _settings = settings;
+        _assistLearning = new AssistLearning(Path.Combine(AppPaths.DataDirectory, "assist-learning.jsonl"));
+    }
 
     /// <summary>文脈補助サービスのパイプ名 (ログオンのユーザーごと)。</summary>
     public static string PipeName => "Meltype.ContextAssist." + WindowsIdentity.GetCurrent().User!.Value;
@@ -171,9 +176,12 @@ internal sealed class ContextAssistServer : IDisposable
             var list = candidates[i];
             if (list.Count <= 1) continue;
             var reranked = nazuna.Rerank(left, style, right, list, deadline);
-            if (reranked is null || reranked.Count == 0) continue;
-            texts[i] = reranked[0];
-            lists[i] = reranked;
+            // 選び直しの学習を反映する (モデルが間に合わなくても、学習だけは効かせる)
+            var boosted = _assistLearning.Boost(left, clauses[i].Reading, reranked is { Count: > 0 } ? reranked : list);
+            if (boosted.Count == 0) continue;
+            if (reranked is null && boosted.SequenceEqual(list)) continue;
+            texts[i] = boosted[0];
+            lists[i] = boosted;
             changed = true;
         }
         return changed ? (texts, lists) : None;
@@ -191,8 +199,12 @@ internal sealed class ContextAssistServer : IDisposable
         var changed = false;
         for (var i = 0; i < clauses.Count; i++)
         {
-            if (converted[i] == clauses[i].Text) continue;
-            texts[i] = converted[i];
+            // 学習済みの選び直しは生成結果より優先する
+            var learned = _assistLearning.PickLearned(left, clauses[i].Reading);
+            var chosen = learned is not null && learned != clauses[i].Text ? learned
+                : converted[i] != clauses[i].Text ? converted[i] : null;
+            if (chosen is null) continue;
+            texts[i] = chosen;
             changed = true;
         }
         return changed ? (texts, lists) : None;

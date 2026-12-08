@@ -244,6 +244,9 @@ public sealed record CompositionOptions
     /// <summary>ライブ変換 (打鍵ごとのプレビュー) 中に文脈補助へかける制限 (ms)。0 は補助側の既定の制限を使う。0 より大きい値を設定するとライブ中だけ短く区切る。</summary>
     public int LiveAssistBudgetMs { get; init; }
 
+    /// <summary>学習の対象になった確定変換の通知 (読み・選んだ語・候補・左文脈・右文脈)。補助の学習に使う。</summary>
+    public Action<string, string, IReadOnlyList<string>, string, string>? ConversionLearned { get; init; }
+
     /// <summary>句読点の組み合わせ (設定)。</summary>
     public Func<Config.PunctuationStyle> Punctuation { get; init; } = () => Config.PunctuationStyle.Japanese;
 
@@ -3058,6 +3061,8 @@ public sealed class CompositionController
         }
         LearnConversion();
         if (_options.History is not { } history) return;
+        var learnLeft = ConversionContext() ?? "";
+        var learnRight = FollowingContext() ?? "";
         // 1 文字の読み (き → 記) を覚えると、関係ない変換 (き + ごうとう) まで巻き込むので 2 文字以上だけ。
         // ただし数字・記号の 1 文字 (1 → ①、( → （) は、かなの途中に巻き込まれないので覚える (issue #672)。
         foreach (var clause in _clauses.Where(c => !c.IsEnglish && c.Changed && (c.Reading.Length >= 2 || c.Reading.Length == 1 && c.Reading[0] is < 'ぁ' or > 'ヿ' && !char.IsAsciiLetter(c.Reading[0]))))
@@ -3069,6 +3074,11 @@ public sealed class CompositionController
             if (clause.Translations.Contains(clause.Text)) continue;
             if (IsDateTimeChoice(clause) || IsMathSymbolChoice(clause)) continue;
             history.Remember(clause.Reading, clause.Text);
+            try
+            {
+                _options.ConversionLearned?.Invoke(clause.Reading, clause.Text, clause.Candidates.ToArray(), learnLeft, learnRight);
+            }
+            catch { /* 学習の記録に失敗しても変換は止めない */ }
         }
     }
 

@@ -15,7 +15,7 @@ namespace Meltype.Composition;
 /// 差し替えた候補列は <see cref="Candidates"/> でも返す (候補ウィンドウに反映する)。
 /// ライブ変換中は待たず、裏で計算してキャッシュする (次の表示や確定変換で効く)。
 /// </summary>
-public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, IReadOnlyList<string>> candidateSource, IContextAssistClient client) : IKanjiConverter
+public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, IReadOnlyList<string>> candidateSource, IContextAssistClient client) : IKanjiConverter, ILearningConverter
 {
     // 助詞だけの文節は並べ替えない (文脈で意味が変わらないので、Google の順序のままが自然)
     private static readonly HashSet<string> Particles = new(StringComparer.Ordinal)
@@ -110,6 +110,12 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
             _assistByReading[readingKey] = (Environment.TickCount64, assistedFinal);
         }
         return changedFinal ? assistedFinal : clauses;
+    }
+
+    public void Learn(string? context, IReadOnlyList<ConversionClause> clauses)
+    {
+        // 補助のラッパーを挟んでも主変換 (Google/Mozc) への学習は届かせる
+        if (inner is ILearningConverter learner) learner.Learn(context, clauses);
     }
 
     private ConversionClause[] ApplyChanges(IReadOnlyList<ConversionClause> clauses, IReadOnlyList<string>[] candidates, IReadOnlyList<ContextAssistChange> changes, out bool changed)

@@ -59,6 +59,7 @@ internal sealed class CompositionService : ICompositionHost, IDisposable
             Candidates = options.Candidates ?? CandidateDictionary.Load(userDirectory),
             ContextRules = options.ContextRules ?? ContextRules.Load(userDirectory),
             History = History,
+            ConversionLearned = options.ConversionLearned ?? ((reading, chosen, candidates, left, right) => AssistLearningLog.Append(Path.Combine(Config.AppPaths.DataDirectory, "assist-learning.jsonl"), reading, chosen, candidates, left, right)),
             UserDictionary = UserDictionary,
             MoreCandidates = options.MoreCandidates ?? (reading => _engine() == Config.ConversionEngine.Google ? _assist.Candidates(reading) : _hybrid.Candidates(reading)),
             AutoCorrect = options.AutoCorrect,

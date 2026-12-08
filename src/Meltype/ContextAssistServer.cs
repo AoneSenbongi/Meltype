@@ -192,12 +192,13 @@ internal sealed class ContextAssistServer : IDisposable
     {
         var zenzai = GetZenzai();
         if (zenzai is null) return None;
-        var converted = zenzai.Convert(reading, left, clauses, deadline);
-        if (converted is null || converted.Count != clauses.Count)
+        IReadOnlyList<string> converted = zenzai.Convert(reading, left, clauses, deadline) ?? [];
+        if (converted.Count != clauses.Count)
         {
             // 生成できなくても学習済みの選び直しだけは効かせる
-            converted = new List<string>(clauses.Count);
-            foreach (var clause in clauses) converted.Add(clause.Text);
+            var fallback = new List<string>(clauses.Count);
+            foreach (var clause in clauses) fallback.Add(clause.Text);
+            converted = fallback;
         }
         var texts = new string?[clauses.Count];
         var lists = new IReadOnlyList<string>?[clauses.Count];

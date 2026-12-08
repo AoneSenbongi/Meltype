@@ -27,6 +27,8 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
     private readonly object _gate = new();
     private readonly Dictionary<string, IReadOnlyList<string>> _last = new(StringComparer.Ordinal);
     private readonly Dictionary<string, IReadOnlyList<ConversionClause>> _assistCache = new(StringComparer.Ordinal);
+    // 文脈を変えて同じ変換を二度聞く場合 (文脈付きと無し) の共有用。短い間だけ使い回す。
+    private readonly Dictionary<string, (long At, IReadOnlyList<ConversionClause> Value)> _assistByReading = new(StringComparer.Ordinal);
     private readonly HashSet<string> _assistInflight = new(StringComparer.Ordinal);
 
     public string? Convert(string hiragana) => ConvertClauses(hiragana) is { Count: > 0 } clauses
@@ -50,6 +52,7 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
         var key = (context ?? "") + "\0" + (rightContext ?? "") + "\0" + hiragana + "\0"
             + string.Join("\0", clauses.Select(c => c.Reading + "=" + c.Text))
             + "\0" + string.Join("\0", candidates.SelectMany(c => c));
+        var readingKey = hiragana + "\0" + string.Join("\0", clauses.Select(c => c.Reading + "=" + c.Text));
 
         if (AssistGate.LiveBudgetMs.Value > 0)
         {
@@ -58,6 +61,8 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
             lock (_gate)
             {
                 if (_assistCache.TryGetValue(key, out var hit)) return hit;
+                if (_assistByReading.TryGetValue(readingKey, out var recent) && Environment.TickCount64 - recent.At < 2000
+                    && recent.Value.Select(c => c.Reading).SequenceEqual(clauses.Select(c => c.Reading))) return recent.Value;
                 if (!_assistInflight.Add(key)) return clauses;
             }
             var capturedClauses = clauses;
@@ -73,8 +78,9 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
                         var assisted = ApplyChanges(capturedClauses, capturedCandidates, changes, out _);
                         lock (_gate)
                         {
-                            if (_assistCache.Count > 256) _assistCache.Clear();
+                            if (_assistCache.Count > 256) { _assistCache.Clear(); _assistByReading.Clear(); }
                             _assistCache[key] = assisted;
+                            _assistByReading[readingKey] = (Environment.TickCount64, assisted);
                         }
                     }
                 }
@@ -87,6 +93,8 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
         lock (_gate)
         {
             if (_assistCache.TryGetValue(key, out var hit)) return hit;
+            if (_assistByReading.TryGetValue(readingKey, out var recent) && Environment.TickCount64 - recent.At < 2000
+                && recent.Value.Select(c => c.Reading).SequenceEqual(clauses.Select(c => c.Reading))) return recent.Value;
         }
         var changes = client.Rewrite(context, NazunaStyle.Standard, rightContext ?? "", hiragana, request, Environment.TickCount64 + ContextAssistClient.TimeoutMs);
         if (changes is null || changes.Count != clauses.Count)
@@ -97,8 +105,9 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
         var assistedFinal = ApplyChanges(clauses, candidates, changes, out var changedFinal);
         lock (_gate)
         {
-            if (_assistCache.Count > 256) _assistCache.Clear();
+            if (_assistCache.Count > 256) { _assistCache.Clear(); _assistByReading.Clear(); }
             _assistCache[key] = assistedFinal;
+            _assistByReading[readingKey] = (Environment.TickCount64, assistedFinal);
         }
         return changedFinal ? assistedFinal : clauses;
     }

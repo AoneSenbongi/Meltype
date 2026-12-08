@@ -162,6 +162,8 @@ internal sealed class ContextAssistServer : IDisposable
         var changed = false;
         for (var i = 0; i < clauses.Count; i++)
         {
+            // 期限を過ぎたら残りの文節は並べ替えずに返す (長い文で応答が伸びないようにする)
+            if (Environment.TickCount64 > deadline) break;
             var list = candidates[i];
             if (list.Count <= 1) continue;
             var reranked = nazuna.Rerank(left, style, right, list, deadline);

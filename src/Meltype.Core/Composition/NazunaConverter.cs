@@ -129,13 +129,13 @@ public sealed class NazunaConverter : IDisposable
             var candTokens = new int[evaluated][];
             for (int i = 0; i < evaluated; i++)
             {
+                if (request.Deadline > 0 && Environment.TickCount64 > request.Deadline) return;
                 var candidate = request.Candidates[i];
                 candTokens[i] = request.Left.Length == 0
                     ? TokenizeLeading(candidate + request.Right)
                     : TokenizePlain(candidate + request.Right);
             }
-            // 全候補を 1 回の decode でまとめて評価する (候補ごとに共通の prefix も含めて計算し直すより速い)。
-            // まとめられなかったときは従来の候補ごとの評価に落とす。
+            // prefix を共有して評価する (ScoreAll)。まとめられなかったときは候補ごとの評価に落とす。
             var scores = ScoreAll(prefix, candTokens, request.Deadline);
             var ranked = new List<(string Text, double Score, int Index)>();
             if (scores is not null)
@@ -378,9 +378,12 @@ public sealed class NazunaConverter : IDisposable
 
     private static double LogProb(float[] logits, int token)
     {
-        float max = logits.Max();
+        // 語彙全体の走査が支配的なので、配列を Span で回し float の Exp で数える (順位付けには十分な精度)
+        var span = logits.AsSpan();
+        float max = float.NegativeInfinity;
+        foreach (var v in span) if (v > max) max = v;
         double sum = 0;
-        foreach (var v in logits) sum += Math.Exp(v - max);
+        foreach (var v in span) sum += MathF.Exp(v - max);
         return logits[token] - max - Math.Log(sum);
     }
 

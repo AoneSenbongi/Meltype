@@ -10,7 +10,7 @@ namespace Meltype.Composition;
 
 /// <summary>
 /// 主変換 (Google 日本語入力) の結果を、Meltype.exe の文脈補助で並べ替える。
-/// 主変換が失敗したとき・補助が使えないとき・50ms を超えたときは、主変換の結果をそのまま返す。
+/// 主変換が失敗したとき・補助が使えないとき・150ms を超えたときは、主変換の結果をそのまま返す。
 /// 差し替えた候補列は <see cref="Candidates"/> でも返す (候補ウィンドウに反映する)。
 /// </summary>
 public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, IReadOnlyList<string>> candidateSource, IContextAssistClient client) : IKanjiConverter

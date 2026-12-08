@@ -34,7 +34,7 @@ public interface IContextAssistClient
 public sealed class ContextAssistClient : IContextAssistClient
 {
     /// <summary>補助を待つ時間。変換キーを押してから結果を出すまでをこれ以上遅らせない。</summary>
-    public const int TimeoutMs = 50;
+    public const int TimeoutMs = 150;
 
     private const int ProtocolVersion = 1;
 

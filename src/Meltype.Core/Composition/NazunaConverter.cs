@@ -34,6 +34,8 @@ public sealed class NazunaConverter : IDisposable
     private readonly string _modelPath;
     private readonly int _timeoutMs;
     private readonly object _gate = new();
+    // 推論は 1 件ずつ (同期呼び出しとバックグラウンドワーカーを同時に走らせない)
+    private readonly object _processGate = new();
     private readonly Dictionary<string, IReadOnlyList<string>?> _cache = new(StringComparer.Ordinal);
     private readonly LatestRequestWorker<LiveRequest> _worker;
     private IntPtr _model;
@@ -94,12 +96,26 @@ public sealed class NazunaConverter : IDisposable
             if (_disposed) return null;
         }
         var live = new LiveRequest(key, left, styleTag ?? "", right, candidates);
+        var remaining = Deadline.RemainingMs(deadline);
+        if (remaining is > 0 and <= 250 && _loaded)
+        {
+            // 沈静化待ち (SettleMs) では短い制限 (TSF 経由の応答制限など 250ms 以下) 内に間に合わないため、
+            // モデルの読み込みが済んでいれば呼び出しスレッドでそのまま評価する。読み込み前はワーカーに任せる。
+            ProcessBackground(live);
+            lock (_gate) return _cache.TryGetValue(key, out var answered) ? answered : null;
+        }
         _worker.Submit(live);
-        if (!_worker.Wait(live, Deadline.RemainingMs(deadline))) return null;
+        if (!_worker.Wait(live, remaining)) return null;
         lock (_gate) return _cache.TryGetValue(key, out var answered) ? answered : null;
     }
 
     private void ProcessBackground(LiveRequest request)
+    {
+        // 同期呼び出しとバックグラウンドワーカーで同時に推論しないよう、処理全体を直列化する
+        lock (_processGate) ProcessBackgroundInner(request);
+    }
+
+    private void ProcessBackgroundInner(LiveRequest request)
     {
         try
         {

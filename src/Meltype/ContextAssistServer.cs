@@ -11,12 +11,12 @@ namespace Meltype;
 
 /// <summary>
 /// TSF と Meltype キーボードに、文脈補助 (Nazuna / Zenzai) の答えを返す。モデルは Meltype.exe に 1 つだけ載せる。
-/// 名前付きパイプで 1 要求 1 応答。設定で選ばれている補助だけを読み込み、応答が 50ms を超えたら主変換の結果のまま (状態 0) を返す。
+/// 名前付きパイプで 1 要求 1 応答。設定で選ばれている補助だけを読み込み、応答が 150ms を超えたら主変換の結果のまま (状態 0) を返す。
 /// </summary>
 internal sealed class ContextAssistServer : IDisposable
 {
     private const int ProtocolVersion = 1;
-    private const int WaitMs = 50;
+    private const int WaitMs = 150;
     // 接続してから要求を送ってくるまでの上限 (TSF はすぐ送る)。壊れた相手でスレッドを止めない
     private const int PipeTimeoutMs = 500;
 

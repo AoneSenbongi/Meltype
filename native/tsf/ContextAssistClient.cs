@@ -69,7 +69,9 @@ public sealed class ContextAssistClient : IContextAssistClient
             var writer = new BinaryWriter(pipe, Encoding.UTF8, leaveOpen: true);
             writer.Write(ProtocolVersion);
             writer.Write(leftContext ?? "");
-            writer.Write((int)style);
+            // 第3フィールドは表記スタイルの代わりに残り時間 (ms) を送る (サーバーは設定のスタイルを使う)。
+            // ライブ中の短い制限をサーバー側の計算にも効かせ、切れたあとの無駄な生成を止める。
+            writer.Write(RemainingMs(deadline));
             writer.Write(rightContext ?? "");
             writer.Write(reading);
             writer.Write(clauses.Count);

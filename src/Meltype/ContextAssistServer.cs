@@ -86,7 +86,8 @@ internal sealed class ContextAssistServer : IDisposable
 
     private void Handle(NamedPipeServerStream pipe)
     {
-        var deadline = Environment.TickCount64 + WaitMs;
+        var startedAt = Environment.TickCount64;
+        long deadline;
         try
         {
             // 非同期パイプでは ReadTimeout/WriteTimeout の設定自体が例外になるため設定しない。
@@ -95,7 +96,10 @@ internal sealed class ContextAssistServer : IDisposable
             using var writer = new BinaryWriter(pipe, Encoding.UTF8, leaveOpen: true);
             if (reader.ReadInt32() != ProtocolVersion) { WriteNone(writer); return; }
             var left = reader.ReadString();
-            _ = reader.ReadInt32(); // 表記スタイルは設定 (NazunaStyle) を使う。要求の値は将来のクライアント用に受けるだけ
+            // 第3フィールドは以前は表記スタイルだったが、現在はクライアントの残り時間 (ms)。
+            // 大きすぎる生成を裏で続けさせないよう、クライアントの制限をそのまま期限にする。
+            var budgetMs = reader.ReadInt32();
+            deadline = startedAt + (budgetMs is > 0 and <= 1500 ? budgetMs : WaitMs);
             var right = reader.ReadString();
             var reading = reader.ReadString();
             var count = reader.ReadInt32();

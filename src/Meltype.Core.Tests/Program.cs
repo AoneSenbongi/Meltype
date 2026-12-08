@@ -8,6 +8,7 @@ namespace Meltype.Tests;
 ///   dotnet run --project src/Meltype.Core.Tests                 … すべてのテスト
 ///   dotnet run --project src/Meltype.Core.Tests -- Composition  … 名前に一致するテストだけ
 ///   dotnet run --project src/Meltype.Core.Tests -- --eval       … 品質テストの正解率と外れた例
+///   dotnet run --project src/Meltype.Core.Tests -- --version    … 版 (Meltype.Core)
 ///   dotnet run --project src/Meltype.Core.Tests -- --explain konnichiwa hello … 1 文字ずつの判定理由
 /// Windows では src/Meltype.Tests から実行すると、Windows のスペルチェッカーを使い、Windows 専用のテストもまとめて流す。
 /// </summary>
@@ -17,6 +18,17 @@ internal static class Program
     {
         switch (args.FirstOrDefault())
         {
+            case "--context-clause-run":
+                return ContextClauseReplay.Run(args[1], args[2]);
+            case "--context-length-run":
+                return ContextLengthReplay.Run(args[1], args[2]);
+            case "--context-long-run":
+                return ContextLongRun.Run(args[1], args[2], args[3]);
+            case "--context-bench":
+                return ContextReplay.Run(args[1], args[2], args[3]);
+            case "--version":
+                Console.WriteLine($"Meltype {Meltype.Config.ProjectInfo.CoreVersion}");
+                return 0;
             case "--eval":
                 Quality.Print(Quality.Run());
                 return 0;
@@ -37,6 +49,24 @@ internal static class Program
                 return 0;
             case "--eval-json":
                 Checks.EvalJson(args[1]);
+                return 0;
+            case "--mixed-bench":
+                // --mixed-bench 出力ファイル: 日本語の文の中に英単語を入れて打ち、英単語と日本語に正しく分かれるかを数える (区切りの点数化の試作の比較用)
+                Checks.MixedBench(args[1]);
+                return 0;
+            case "--mozc-compare":
+                // --mozc-compare 入力ファイル 出力ファイル: 今の変換と、文を丸ごと Mozc に渡す変換を比べる (MELTYPE_MOZC が要る)
+                MozcCompare.Run(args[1], args[2]);
+                Henkan.Shutdown();
+                return 0;
+            case "--perf":
+                // --perf 出力ファイル [例文のファイル] [回数]: 変換エンジンの遅延・段階ごとの時間・候補の数・控えの使い回し・メモリ・正解率 (docs/PERFORMANCE.md)
+                Performance.Measure(args[1], args.ElementAtOrDefault(2), args.Length > 3 ? int.Parse(args[3]) : Performance.DefaultSamples);
+                Henkan.Shutdown();
+                return 0;
+            case "--perf-compare":
+                // --perf-compare 前.json 後.json: --perf の結果を 2 つ比べる
+                Performance.Compare(args[1], args[2]);
                 return 0;
             case "--expect":
                 // --expect 入力ファイル 出力ファイル (Pull Request のチェック用)

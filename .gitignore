@@ -35,3 +35,11 @@ backups/
 distributions/
 Meltype-Settings.exe
 gui-preview.png
+
+# Local installer deployment (runtime and user-specific installation files)
+installed/
+native/tip/bin/
+native/tip/obj/
+
+# Python のキャッシュ (tools/*.py を動かすと作られる)
+__pycache__/

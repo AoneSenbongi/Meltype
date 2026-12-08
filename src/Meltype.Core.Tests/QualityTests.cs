@@ -25,6 +25,9 @@ internal static class Quality
     [
         // --- 日本語の文 (テスト用の変換エンジンはかなのまま返す) ---
         new("日本語", "kyouhaiitenkidesune", "きょうはいいてんきですね"),
+        new("日本語", "hosuthingu", "ほすてぃんぐ"),
+        new("日本語", "tsukuenouenoitsumonohon", "つくえのうえのいつものほん"),
+        new("日本語", "matsurinokatsudounoketsuron", "まつりのかつどうのけつろん"),
         new("日本語", "watashihagakuseidesu", "わたしはがくせいです"),
         new("日本語", "arigatougozaimasu", "ありがとうございます"),
         new("日本語", "yoroshikuonegaishimasu", "よろしくおねがいします"),
@@ -102,8 +105,18 @@ internal static class Quality
 
         // --- 日本語の中の英単語 ---
         new("混在", "kyouhagoogledekensaku", "きょうはgoogleでけんさく"),
+        new("混在", "tanaka@example.com", "tanaka@example.com"),
+        new("混在", "yamada.taro@example.co.jp", "yamada.taro@example.co.jp"),
+        new("混在", "foo_bar@example.com", "foo_bar@example.com"),
+        new("混在", "taro+news@example.com", "taro+news@example.com"),
+        new("混在", "yamada-taro@example.com", "yamada-taro@example.com"),
+        new("混在", "reflectsareta", "reflectされた"),
+        new("混在", "selectshita", "selectした"),
+        new("混在", "inviteshimashita", "inviteしました"),
+        new("混在", "invitewookutta", "inviteをおくった"),
         new("混在", "githubnipushshita", "githubにpushした"),
         new("混在", "pythondekaita", "pythonでかいた"),
+        new("混在", "korehathin", "これはthin"),
         new("混在", "zoomdekaigi", "zoomでかいぎ"),
         new("混在", "slackderenraku", "slackでれんらく"),
         new("混在", "amazondekaimono", "amazonでかいもの"),
@@ -150,12 +163,61 @@ internal static class Quality
         new("混在", "pythonnobug", "pythonのbug"),
         new("混在", "GitHub no repo", "GitHub のれぽ"),
         new("混在", "Google to Apple", "Google とApple"),
+        // 助詞「や」+ 英単語 / 英単語 + 助詞「や」(Particles / TrailingParticles に ya)
+        new("混在", "yagithub", "やgithub"),
+        new("混在", "kyouhayagithub", "きょうはやgithub"),
+        new("混在", "hagithub", "はgithub"),
+        new("混在", "githubya", "githubや"),
+        new("混在", "githubni", "githubに"),
+        // 助詞「や」+ 英単語が 1 語にまとまらないこと (IsUnknownEnglishWord / yap|lay の誤分割)
+        new("混在", "yapython", "やpython"),
+        new("混在", "yacursor", "やcursor"),
+        new("混在", "yaslack", "やslack"),
+        new("混在", "yastack", "やstack"),
+        new("混在", "yaplay", "やplay"),
+        new("混在", "yasync", "やsync"),
+        // 全体で 1 語の英単語は、助詞 + 英単語に分けない (de|light、mo|rally)
+        new("英語", "delight", "delight"),
+        new("英語", "devote", "devote"),
+        new("英語", "morally", "morally"),
+        new("混在", "kokodevote", "ここでvote"),
+        new("混在", "githubdevote", "githubでvote"),
+        // 英字のあいだの と は、chotto の っと や、英単語の途中 (stories) では助詞にしない
+        new("混在", "chottodehijacked", "ちょっとでhijacked"),
+        new("混在", "korekarastories", "これからstories"),
+        new("混在", "devtoprod", "devとprod"),
+        new("混在", "edittopub", "editとpub"),
+        new("混在", "dottonet", "dotとnet"),
+        new("混在", "rdstoredshift", "rdsとredshift"),
+        new("混在", "mottopython", "もっとpython"),
+        new("混在", "uikittoswiftui", "uikitとswiftui"),
+        // 英単語の最後の t + s は つ にしないが、つ まで読むと日本語の語になるなら つ (しゅつ・おちつ)
+        new("日本語", "teishutsushita", "ていしゅつした"),
+        new("日本語", "ochitsuite", "おちついて"),
+        new("混在", "kyoucommitsuru", "きょうcommitする"),
+        new("混在", "shutsita", "shutした"),
+        // -pedia / -pedias (ローマ字だと ぺぢあ。#207)
+        // site (=して) のあと英字が続いても、確定し直しで site に戻さない
+        new("混在", "sitePR", "してPR"),
+        new("混在", "site PR", "して PR"),
+        // -pedia (ローマ字だと ぺぢあ。#207)
+        new("混在", "pedia", "pedia"),
+        new("混在", "protopedia", "protopedia"),
+        new("混在", "conservapedia", "conservapedia"),
+        new("混在", "wikipedia", "wikipedia"),
+        new("混在", "wikipedias", "wikipedias"),
+        new("混在", "protopedias", "protopedias"),
+        new("混在", "Protopedia", "Protopedia"),
+        new("混在", "Protopedias", "Protopedias"),
+        new("混在", "worldpedia", "worldpedia"),
+        new("英語", "yahoo", "yahoo"),
 
         // --- 英語の後の短い語 (助詞と同じ形) ---
         new("短い語", "no", "の", Before: "GitHub"),
         new("短い語", "de", "で", Before: "Chrome"),
         new("短い語", "ni", "に", Before: "今日は GitHub "),
         new("短い語", "ga", "が", Before: "Python"),
+        new("短い語", "ya", "や", Before: "GitHub"),
         new("短い語", "to", "to", Before: "I want "),
         new("短い語", "is", "is", Before: "this "),
         new("短い語", "at", "at", Before: "look "),
@@ -178,6 +240,9 @@ internal static class Quality
         new("綴り", "la", "ぁ"),
         new("綴り", "mala", "まぁ"),
         new("綴り", "ltu", "っ"),
+        new("綴り", "moraltute", "もらって"),
+        new("綴り", "moraltsute", "もらって"),
+        new("綴り", "kyouhamoraltute", "きょうはもらって"),
         new("綴り", "thi", "てぃ"),
         new("綴り", "fa", "ふぁ"),
         new("綴り", "je", "じぇ"),
@@ -190,6 +255,16 @@ internal static class Quality
         new("大文字", "I", "I"),
         new("大文字", "W", "W"),
         new("大文字", "kaW", "かW"),
+        new("大文字", "AInituite", "AIについて"),
+        new("大文字", "AIdekiru", "AIできる"),
+        new("大文字", "McAfeeto", "McAfeeと"),
+
+        // --- #406 ---
+        new("英語", "overcute", "overcute"),
+        // --- #434 数字挟み略語 ---
+        new("英語", "i18n", "i18n"),
+        new("英語", "l10n", "l10n"),
+        new("英語", "h2o", "h2o"),
     ];
 
     /// <summary>コードの行のキャレット位置 (コメント・文字列の中か)。</summary>
@@ -261,7 +336,7 @@ internal static class Quality
         ("Windows PowerShell", false),
     ];
 
-    /// <summary>よく使う英単語 (IME 自動切替で日本語と誤判定しないか)。</summary>
+    /// <summary>よく使う英単語 (英数状態の検知で日本語と誤判定しないか)。</summary>
     private static readonly string[] CommonEnglish =
     [
         "the", "this", "that", "with", "from", "have", "what", "when", "where", "which", "there", "their", "would", "could", "should",
@@ -346,18 +421,18 @@ Dictionary<string, (int Pass, int Total)> ByCategory, List<string> Failures, Lis
             Score("文章ファイル", actual == expected, $"「{title}」→ {actual} (期待: {expected})");
         }
 
-        // IME 自動切替 (打ち始めの数文字で Microsoft IME を ON にするか): 日本語の辞書の語は英語と決めつけない、よく使う英単語は日本語にしない。
+        // 英数状態の検知 (打ち始めの数文字がローマ字なら日本語入力に戻すか): 日本語の辞書の語は英語と決めつけない、よく使う英単語は日本語にしない。
         var scoreEngine = TestSupport.CreateEngine();
         var japaneseWords = DictionarySource.Load("japanese.txt", null).Where(w => w.Length >= 4).Distinct().ToList();
         foreach (var word in japaneseWords)
         {
             var result = TestSupport.Classify(scoreEngine, word);
-            Score("自動切替: 日本語", result.Verdict != Verdict.English, $"{word} → {result.Verdict} ({result.Summary})");
+            Score("英数状態の検知: 日本語", result.Verdict != Verdict.English, $"{word} → {result.Verdict} ({result.Summary})");
         }
         foreach (var word in CommonEnglish)
         {
             var result = TestSupport.Classify(scoreEngine, word);
-            Score("自動切替: 英語", result.Verdict != Verdict.Japanese, $"{word} → {result.Verdict} ({result.Summary})");
+            Score("英数状態の検知: 英語", result.Verdict != Verdict.Japanese, $"{word} → {result.Verdict} ({result.Summary})");
         }
 
         // 絵文字・顔文字の候補

@@ -3,37 +3,46 @@
 
 using System.ComponentModel;
 using System.Reflection;
+using System.Text;
+using Meltype.Composition;
 using Meltype.Config;
 
 namespace Meltype.UI;
 
 /// <summary>
 /// 設定画面。Settings の各項目を種類に合わせた部品で並べる:
-///   ON/OFF → プルダウン、選択肢 (列挙型) → 日本語名のプルダウン、数値 → 数値入力、アプリ別設定 → 表 (ON/OFF はプルダウン)。
+///   ON/OFF → スイッチ (ToggleSwitch)、選択肢 (列挙型) → 日本語名のプルダウン、数値 → 数値入力、アプリ別設定 → 表 (ON/OFF はスイッチ)。
 /// 項目名・分類・説明は Settings の属性 (DisplayName / Category / Description) から取る。
 /// 下の「判定テスト」欄では、打った英字が IME 自動切替でどう判定されるかと理由を確認できる。
 /// </summary>
-internal sealed class SettingsForm : Form
+internal sealed class SettingsForm : Form, IMessageFilter
 {
     private const string On = "ON";
     private const string Off = "OFF";
 
     private readonly MeltypeEngine _engine;
     private readonly List<Binding> _bindings = [];
-    private readonly Label _help = new() { Dock = DockStyle.Fill, ForeColor = SystemColors.GrayText, Padding = new Padding(8, 4, 8, 4) };
-    // 説明の欄。長い説明でも見切れないよう、説明の長さに合わせて高さを変える
-    private readonly Panel _helpPanel = new() { Dock = DockStyle.Bottom, Height = HelpMinHeight, BorderStyle = BorderStyle.FixedSingle };
-    private const int HelpMinHeight = 46;
-    private const int HelpMaxHeight = 150;
+    private readonly TableLayoutPanel _body = new() { Dock = DockStyle.Fill, ColumnCount = 1, AutoScroll = true, Padding = new Padding(8, 8, SystemInformation.VerticalScrollBarWidth + 4, 8) };
+    private readonly Label _help = new() { Dock = DockStyle.Fill, ForeColor = SystemColors.GrayText, Padding = new Padding(8, 4, 8, 4), AutoEllipsis = true };
+    // 説明の欄。出している説明に合わせて高さを変えると、カーソルを動かすたびに設定の一覧の高さが変わり、
+    // 文字が一瞬上に飛んだり、スクロールバーのつまみの大きさが変わったりするので、高さを 4 行ぶんに固定する。
+    // 4 行に収まらない説明は末尾を「…」にする (全文はツールチップで見られる)
+    private readonly Panel _helpPanel = new() { Dock = DockStyle.Bottom, BorderStyle = BorderStyle.FixedSingle };
+    private const int HelpLines = 4;
     private readonly TextBox _testInput = new() { Dock = DockStyle.Top, ImeMode = ImeMode.Disable };
     private readonly TextBox _testResult = new() { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical };
     private readonly ToolTip _toolTip = new() { AutoPopDelay = 20000 };
     // プロファイル (仕事用・趣味用・SNS 用など) を選ぶ欄
     private readonly ComboBox _profiles = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 200, Anchor = AnchorStyles.Left };
     private bool _loadingProfiles;
+    private readonly ToggleSwitch _showHelp = new() { Text = "下部に説明を表示" };
+    private readonly ToggleSwitch _wheelChangesValue = new() { Text = "マウスホイールで値を変更" };
 
     /// <summary>画面の部品に出していない値 (プロファイルの一覧・使っているプロファイル など) を持つ設定。</summary>
     private Settings _draft;
+
+    /// <summary>開いた時点の画面の値。閉じるときに比べて、画面で変えた項目だけを今の設定に重ねる (開いている間にトレイで変えた設定を戻さない)。</summary>
+    private readonly Settings _opened = null!;
 
     /// <summary>1 項目分の部品と、設定値との受け渡し。</summary>
     private sealed record Binding(PropertyInfo Property, Control Control, Action<Settings> Load, Action<Settings> Store);
@@ -44,33 +53,29 @@ internal sealed class SettingsForm : Form
         _draft = engine.Settings.Clone().Normalize();
         Text = "Meltype 設定";
         StartPosition = FormStartPosition.CenterScreen;
-        // 画面に収まる高さにする (中身はスクロールできる)。
+        // 上のプロファイルの欄のボタンが 1 段に並ぶ幅にし、高さも幅と同じにする。
+        // 文字は画面の拡大率に合わせて大きくなるので、窓の大きさも拡大率に合わせる。
+        // 画面に収まらないときは画面に合わせる (中身はスクロールできる)。
         var area = Screen.FromPoint(Cursor.Position).WorkingArea;
-        Size = new Size(Math.Min(640, area.Width - 40), Math.Min(640, area.Height - 60));
+        var size = LogicalToDeviceUnits(740);
+        Size = new Size(Math.Min(size, area.Width - 40), Math.Min(size, area.Height - 60));
         MinimumSize = new Size(480, 400);
         Font = new Font("Yu Gothic UI", 9.5F);
 
         // 1 列の表に分類ごとの枠を縦に並べる (どの枠も画面の幅いっぱいにそろう)。
-        var body = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            ColumnCount = 1,
-            AutoScroll = true,
-            Padding = new Padding(8, 8, SystemInformation.VerticalScrollBarWidth + 4, 8),
-        };
-        body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        _body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         foreach (var group in BuildGroups())
         {
             group.Dock = DockStyle.Fill;
-            body.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            body.Controls.Add(group);
+            _body.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            _body.Controls.Add(group);
         }
         // 自動スクロールの表は、最後の行の下の余白を含めないことがあり、一番下の枠が少し見切れる。空の行で余白を取る
-        body.RowStyles.Add(new RowStyle(SizeType.Absolute, 16));
-        body.Controls.Add(new Panel { Height = 16, Margin = Padding.Empty });
+        _body.RowStyles.Add(new RowStyle(SizeType.Absolute, 16));
+        _body.Controls.Add(new Panel { Height = 16, Margin = Padding.Empty });
 
         _helpPanel.Controls.Add(_help);
-        _helpPanel.Resize += (_, _) => FitHelp();
+        _helpPanel.Height = TextRenderer.MeasureText("あ", Font).Height * HelpLines + _help.Padding.Vertical + 6;
 
         var testLabel = new Label { Text = "判定テスト (IME 自動切替の判定。英字で入力):", Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(0, 6, 0, 2) };
         _testInput.TextChanged += (_, _) => RunTest();
@@ -79,9 +84,9 @@ internal sealed class SettingsForm : Form
         testPanel.Controls.Add(_testInput);
         testPanel.Controls.Add(testLabel);
 
-        var ok = new Button { Text = "OK", Width = 90 };
-        var cancel = new Button { Text = "キャンセル", Width = 90, DialogResult = DialogResult.Cancel };
-        var defaults = new Button { Text = "既定値に戻す", Width = 110 };
+        var ok = new Button { Text = "OK", AutoSize = true, Padding = new Padding(13, 4, 13, 4) };
+        var cancel = new Button { Text = "キャンセル", AutoSize = true, DialogResult = DialogResult.Cancel, Padding = new Padding(13, 4, 13, 4) };
+        var defaults = new Button { Text = "既定値に戻す", AutoSize = true, Padding = new Padding(13, 4, 13, 4) };
         // OK と × (閉じる) は保存する。変更を捨てるのは キャンセル だけ。
         var discard = false;
         ok.Click += (_, _) => Close();
@@ -93,7 +98,7 @@ internal sealed class SettingsForm : Form
         FormClosing += (_, _) =>
         {
             if (discard) return;
-            var next = Collect();
+            var next = Settings.MergeEdits(_opened, Collect(), _engine.Settings);
             if (next.ToJson() != _engine.Settings.Clone().Normalize().ToJson()) _engine.ApplySettings(next);
         };
         defaults.Click += (_, _) =>
@@ -101,10 +106,11 @@ internal sealed class SettingsForm : Form
             LoadFrom(new Settings());
             RunTest();
         };
-        var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, Height = 42, Padding = new Padding(6) };
-        buttons.Controls.AddRange([cancel, ok, defaults]);
+        var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Padding = new Padding(6) };
+        buttons.Controls.AddRange(cancel, ok, defaults);
 
-        Controls.Add(body);
+        Controls.Add(_body);
+        Controls.Add(BuildViewOptions());
         Controls.Add(BuildProfileBar());
         Controls.Add(_helpPanel);
         Controls.Add(testPanel);
@@ -114,6 +120,49 @@ internal sealed class SettingsForm : Form
 
         LoadFrom(_draft);
         RefreshProfiles();
+        _opened = Collect();
+    }
+
+    /// <summary>プロファイルの欄の下: 説明の欄を出すか、ホイールで値を変えるか。</summary>
+    private Control BuildViewOptions()
+    {
+        var bar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true, Padding = new Padding(8, 4, 8, 0) };
+        _showHelp.Checked = _draft.SettingsShowHelp;
+        _helpPanel.Visible = _showHelp.Checked;
+        _showHelp.CheckedChanged += (_, _) => _helpPanel.Visible = _showHelp.Checked;
+        _wheelChangesValue.Checked = _draft.SettingsWheelChangesValue;
+        _toolTip.SetToolTip(_wheelChangesValue, WrapToolTip("OFF にすると、プルダウンや数値の上でホイールを回しても値を変えず、設定の一覧をスクロールします。"));
+        bar.Controls.AddRange([_showHelp, _wheelChangesValue]);
+        return bar;
+    }
+
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        Application.AddMessageFilter(this);
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        Application.RemoveMessageFilter(this);
+        base.OnFormClosed(e);
+    }
+
+    /// <summary>「マウスホイールで値を変更」が OFF のとき、プルダウン・数値の上で回したホイールを設定の一覧のスクロールに回す。</summary>
+    public bool PreFilterMessage(ref Message m)
+    {
+        if (m.Msg != Native.WM_MOUSEWHEEL || _wheelChangesValue.Checked || !_body.IsHandleCreated) return false;
+        // 数値の入力欄は NumericUpDown の中の部品なので、親をたどって見る
+        for (var control = FromChildHandle(m.HWnd); control is not null; control = control.Parent)
+        {
+            if (control is ComboBox { DroppedDown: true }) return false; // 開いた一覧はホイールで選べるままにする
+            if (control is ComboBox or NumericUpDown && _body.Contains(control))
+            {
+                Native.SendMessage(_body.Handle, m.Msg, m.WParam, m.LParam);
+                return true;
+            }
+        }
+        return false;
     }
 
     /// <summary>上のプロファイルの欄: 選ぶと、そのプロファイルの値を画面に読み込む。新規は今の値を写して作る。</summary>
@@ -252,6 +301,8 @@ internal sealed class SettingsForm : Form
                 var name = property.GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? property.Name;
                 var description = property.GetCustomAttribute<DescriptionAttribute>()?.Description ?? "";
                 var label = new Label { Text = name, AutoSize = true, Anchor = AnchorStyles.Left, Padding = new Padding(0, 6, 0, 6) };
+                // スイッチには見出しの文字が無いので、ナレーターには項目名で読ませる
+                binding.Control.AccessibleName = name;
                 // 表 (アプリ別設定は表 + ボタンの枠) は、右の列だと狭くて列が見切れるので、名前の下に幅いっぱいで出す
                 var fullRow = binding.Control is DataGridView or Panel;
                 if (fullRow)
@@ -282,18 +333,64 @@ internal sealed class SettingsForm : Form
         var type = property.PropertyType;
         if (type == typeof(bool))
         {
-            var combo = DropDown([On, Off]);
-            return new Binding(property, combo,
-                s => combo.SelectedItem = (bool)property.GetValue(s)! ? On : Off,
-                s => property.SetValue(s, Equals(combo.SelectedItem, On)));
+            var toggle = Toggle();
+            return new Binding(property, toggle,
+                s => toggle.Checked = (bool)property.GetValue(s)!,
+                s => property.SetValue(s, toggle.Checked));
         }
         if (type.IsEnum)
         {
             var values = Enum.GetValues(type).Cast<object>().ToList();
             var combo = DropDown(values.Select(v => EnumName(type, v)).ToArray());
+            // Meltype IME を使えない (ARM64 の Windows・登録されていない・キーボードの一覧に無い) なら、灰色にして選ばせない
+            if (property.Name == nameof(Settings.Mode) && _engine.Settings.Mode != InputMode.Tsf && !Tip.TipServer.IsUsable)
+                DisableChoice(combo, values.IndexOf(InputMode.Tsf));
             return new Binding(property, combo,
                 s => combo.SelectedIndex = values.IndexOf(property.GetValue(s)!),
                 s => property.SetValue(s, values[Math.Max(0, combo.SelectedIndex)]));
+        }
+        if (type == typeof(string) && property.Name == nameof(Settings.CompositionFont))
+        {
+            // この PC のフォントから選ぶ。先頭は既定 (空)
+            using var installed = new System.Drawing.Text.InstalledFontCollection();
+            var families = installed.Families.Select(f => f.Name).Where(n => n.Length > 0 && !n.StartsWith('@')).Distinct().OrderBy(n => n, StringComparer.CurrentCulture).ToList();
+            var combo = DropDown([DefaultFontChoice, .. families]);
+            return new Binding(property, combo,
+                s =>
+                {
+                    var name = (string?)property.GetValue(s) ?? "";
+                    if (name.Length > 0 && !combo.Items.Contains(name)) combo.Items.Add(name); // 今は無いフォントでも選んだままにする
+                    combo.SelectedItem = name.Length == 0 ? DefaultFontChoice : name;
+                },
+                s => property.SetValue(s, combo.SelectedItem is string name && name != DefaultFontChoice ? name : ""));
+        }
+        if (type == typeof(string) && property.Name is nameof(Settings.TextInputApps) or nameof(Settings.PasteApps) or nameof(Settings.NoPasteApps))
+        {
+            var panel = AppListEditor(out var text);
+            return new Binding(property, panel,
+                s => text.Text = (string?)property.GetValue(s) ?? "",
+                s => property.SetValue(s, text.Text.Trim()));
+        }
+        if (type == typeof(string) && property.Name is nameof(Settings.ModeIndicatorJapaneseColor) or nameof(Settings.ModeIndicatorDirectColor) or nameof(Settings.ModeIndicatorTextColor))
+        {
+            var fallback = property.Name switch
+            {
+                nameof(Settings.ModeIndicatorJapaneseColor) => ModeIndicatorWindow.DefaultJapaneseColor,
+                nameof(Settings.ModeIndicatorDirectColor) => ModeIndicatorWindow.DefaultDirectColor,
+                _ => Color.White,
+            };
+            var panel = ColorEditor(fallback, out var text);
+            return new Binding(property, panel,
+                s => text.Text = (string?)property.GetValue(s) ?? "",
+                s => property.SetValue(s, text.Text.Trim()));
+        }
+        if (type == typeof(string))
+        {
+            // 入力モードの表示の色・定型文を出す記号など
+            var box = new TextBox { Width = 120, Anchor = AnchorStyles.Left };
+            return new Binding(property, box,
+                s => box.Text = (string?)property.GetValue(s) ?? "",
+                s => property.SetValue(s, box.Text));
         }
         if (type == typeof(int))
         {
@@ -312,7 +409,7 @@ internal sealed class SettingsForm : Form
             var remove = new Button { Text = "選んだ行を削除", AutoSize = true };
             remove.Click += (_, _) =>
             {
-                foreach (var row in grid.SelectedCells.Cast<DataGridViewCell>().Select(c => c.OwningRow).Distinct().Where(r => !r.IsNewRow).ToList()) grid.Rows.Remove(row);
+                foreach (var row in grid.SelectedCells.Cast<DataGridViewCell>().Select(c => c.OwningRow).OfType<DataGridViewRow>().Distinct().Where(r => !r.IsNewRow).ToList()) grid.Rows.Remove(row);
             };
             var actions = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, WrapContents = false, Margin = Padding.Empty };
             actions.Controls.AddRange([add, remove]);
@@ -327,7 +424,7 @@ internal sealed class SettingsForm : Form
                     foreach (var rule in (List<AppRule>)property.GetValue(s)!)
                     {
                         var kind = rule.Kind is { Length: > 0 } name && s.AppKinds.Any(k => k.Name == name) ? name : EnumName(typeof(AppProfile), rule.Profile);
-                        grid.Rows.Add(rule.Process, rule.Enabled ? On : Off, kind);
+                        grid.Rows.Add(rule.Process, rule.Enabled, kind);
                     }
                 },
                 s => property.SetValue(s, grid.Rows.Cast<DataGridViewRow>()
@@ -340,7 +437,7 @@ internal sealed class SettingsForm : Form
                         return new AppRule
                         {
                             Process = r.Process,
-                            Enabled = !Equals(r.Value, Off),
+                            Enabled = r.Value is not false, // 新しい行の空の値は ON
                             Profile = builtIn ?? AppProfile.General,
                             Kind = builtIn is null && r.Kind.Length > 0 ? r.Kind : null,
                         };
@@ -359,7 +456,7 @@ internal sealed class SettingsForm : Form
                         grid.Rows.Add(kind.Name, EnumName(typeof(AppProfile), kind.Base),
                             kind.DetectionLevel is { } level ? EnumName(typeof(DetectionLevel), level) : SameAsGlobal,
                             kind.LiveConversion is { } live ? (live ? On : Off) : SameAsGlobal,
-                            kind.StartInEnglish ? On : Off);
+                            kind.StartInEnglish);
                     }
                 },
                 s => property.SetValue(s, ReadKinds(grid)));
@@ -374,11 +471,11 @@ internal sealed class SettingsForm : Form
         .Where(r => !r.IsNewRow && (r.Cells[0].Value as string ?? "").Trim().Length > 0)
         .Select(r => new AppKind
         {
-            Name = ((string)r.Cells[0].Value).Trim(),
+            Name = (r.Cells[0].Value as string ?? "").Trim(),
             Base = Equals(r.Cells[1].Value, EnumName(typeof(AppProfile), AppProfile.Code)) ? AppProfile.Code : AppProfile.General,
             DetectionLevel = Enum.GetValues<DetectionLevel>().Where(l => Equals(r.Cells[2].Value, EnumName(typeof(DetectionLevel), l))).Cast<DetectionLevel?>().FirstOrDefault(),
             LiveConversion = Equals(r.Cells[3].Value, On) ? true : Equals(r.Cells[3].Value, Off) ? false : null,
-            StartInEnglish = Equals(r.Cells[4].Value, On),
+            StartInEnglish = r.Cells[4].Value is true,
         })
         .GroupBy(k => k.Name).Select(g => g.First())
         .ToList();
@@ -413,14 +510,15 @@ internal sealed class SettingsForm : Form
         grid.Columns.Add(Choices("元にする種類", 18, Enum.GetValues<AppProfile>().Select(p => EnumName(typeof(AppProfile), p))));
         grid.Columns.Add(Choices("判定の強さ", 20, [SameAsGlobal, .. Enum.GetValues<DetectionLevel>().Select(l => EnumName(typeof(DetectionLevel), l))]));
         grid.Columns.Add(Choices("ライブ変換", 18, [SameAsGlobal, On, Off]));
-        grid.Columns.Add(Choices("最初は英数", 18, [Off, On]));
+        grid.Columns.Add(new ToggleSwitchColumn("最初は英数", 18));
         grid.DefaultValuesNeeded += (_, e) =>
         {
             e.Row.Cells[1].Value = EnumName(typeof(AppProfile), AppProfile.General);
             e.Row.Cells[2].Value = SameAsGlobal;
             e.Row.Cells[3].Value = SameAsGlobal;
-            e.Row.Cells[4].Value = Off;
+            e.Row.Cells[4].Value = false;
         };
+        CommitSwitchesImmediately(grid);
         // 種類を足したり名前を変えたりしたら、アプリ別設定の「種類」の選択肢にすぐ出す。
         void Changed() => RefreshKindChoices(ReadKinds(grid).Select(k => k.Name));
         grid.CellValueChanged += (_, _) => Changed();
@@ -436,6 +534,8 @@ internal sealed class SettingsForm : Form
         }
     }
 
+    private const string DefaultFontChoice = "既定 (Yu Gothic UI)";
+
     private ComboBox DropDown(string[] items)
     {
         var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 250, Anchor = AnchorStyles.Left };
@@ -444,8 +544,47 @@ internal sealed class SettingsForm : Form
         return combo;
     }
 
+    /// <summary>ON/OFF の項目のスイッチ。切り替えたら下の判定テストをやり直す (プルダウンと同じ)。</summary>
+    private ToggleSwitch Toggle()
+    {
+        var toggle = new ToggleSwitch { Anchor = AnchorStyles.Left };
+        toggle.CheckedChanged += (_, _) => RunTest();
+        return toggle;
+    }
+
+    /// <summary>プルダウンの 1 項目を灰色で出し、選んだら前の項目に戻す。</summary>
+    private static void DisableChoice(ComboBox combo, int disabled)
+    {
+        combo.DrawMode = DrawMode.OwnerDrawFixed;
+        combo.DrawItem += (_, e) =>
+        {
+            if (e.Index < 0) return;
+            e.DrawBackground();
+            var color = e.Index == disabled ? SystemColors.GrayText : e.ForeColor;
+            TextRenderer.DrawText(e.Graphics, combo.GetItemText(combo.Items[e.Index]), e.Font, e.Bounds, color, TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+            e.DrawFocusRectangle();
+        };
+        var previous = disabled == 0 ? 1 : 0;
+        combo.SelectedIndexChanged += (_, _) =>
+        {
+            if (combo.SelectedIndex == disabled) combo.SelectedIndex = previous;
+            else previous = combo.SelectedIndex;
+        };
+    }
+
     /// <summary>窓を開いている実行中のアプリの一覧を出し、選んだものをアプリ別設定の表に足す (既に表にあれば、その行を選ぶ)。</summary>
-    private static void ShowRunningApps(DataGridView grid, Control anchor)
+    private static void ShowRunningApps(DataGridView grid, Control anchor) => ShowRunningApps(anchor, name =>
+    {
+        var existing = grid.Rows.Cast<DataGridViewRow>().FirstOrDefault(r => !r.IsNewRow && string.Equals(r.Cells[0].Value as string, name, StringComparison.OrdinalIgnoreCase));
+        var row = existing ?? grid.Rows[grid.Rows.Add(name, true, EnumName(typeof(AppProfile), AppProfile.General))];
+        grid.ClearSelection();
+        row.Selected = true;
+        grid.FirstDisplayedScrollingRowIndex = row.Index;
+        grid.CurrentCell = row.Cells[2];
+    });
+
+    /// <summary>窓を開いている実行中のアプリ (プロセス名) を一覧で出し、選んだものを渡す。</summary>
+    private static void ShowRunningApps(Control anchor, Action<string> picked)
     {
         var names = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var process in System.Diagnostics.Process.GetProcesses())
@@ -464,20 +603,55 @@ internal sealed class SettingsForm : Form
             }
         }
         var menu = new ContextMenuStrip();
-        foreach (var name in names)
-        {
-            menu.Items.Add(name, null, (_, _) =>
-            {
-                var existing = grid.Rows.Cast<DataGridViewRow>().FirstOrDefault(r => !r.IsNewRow && string.Equals(r.Cells[0].Value as string, name, StringComparison.OrdinalIgnoreCase));
-                var row = existing ?? grid.Rows[grid.Rows.Add(name, On, EnumName(typeof(AppProfile), AppProfile.General))];
-                grid.ClearSelection();
-                row.Selected = true;
-                grid.FirstDisplayedScrollingRowIndex = row.Index;
-                grid.CurrentCell = row.Cells[2];
-            });
-        }
+        foreach (var name in names) menu.Items.Add(name, null, (_, _) => picked(name));
         if (menu.Items.Count == 0) menu.Items.Add("(窓を開いているアプリがありません)").Enabled = false;
         menu.Show(anchor, new Point(0, anchor.Height));
+    }
+
+    /// <summary>
+    /// アプリの一覧 (プロセス名、カンマ区切り) の設定 (入力欄とみなすアプリ・貼り付けで入力するアプリなど) の部品。
+    /// 手で書くほか、実行中のアプリから選んで足せる (issue #223)。
+    /// </summary>
+    private static Panel AppListEditor(out TextBox text)
+    {
+        var box = text = new TextBox { Dock = DockStyle.Fill, PlaceholderText = "例: Adobe Premiere Pro.exe, foo.exe" };
+        var add = new Button { Text = "実行中のアプリから選ぶ…", AutoSize = true, Dock = DockStyle.Right };
+        add.Click += (_, _) => ShowRunningApps(add, name =>
+        {
+            var apps = box.Text.Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+            if (apps.Contains(name, StringComparer.OrdinalIgnoreCase)) return;
+            apps.Add(name);
+            box.Text = string.Join(", ", apps);
+        });
+        var panel = new Panel { Height = Math.Max(box.PreferredHeight, add.PreferredSize.Height) + 4, Dock = DockStyle.Fill };
+        panel.Controls.Add(box);
+        panel.Controls.Add(add);
+        return panel;
+    }
+
+    /// <summary>
+    /// 色の設定 (#RRGGBB) の部品。手で書くほか、Windows の色の選択画面で選べる。
+    /// 横の見本は今の色で、空・読めない値なら既定の色 (fallback) を出す。
+    /// </summary>
+    private static Control ColorEditor(Color fallback, out TextBox text)
+    {
+        var box = text = new TextBox { Dock = DockStyle.Fill, PlaceholderText = "空なら既定の色" };
+        var swatch = new Panel { Width = 28, Dock = DockStyle.Right, BorderStyle = BorderStyle.FixedSingle };
+        var pick = new Button { Text = "選ぶ…", AutoSize = true, Dock = DockStyle.Right };
+        Color Current() => Settings.ParseColor(box.Text) is var (r, g, b) ? Color.FromArgb(r, g, b) : fallback;
+        box.TextChanged += (_, _) => swatch.BackColor = Current();
+        swatch.BackColor = fallback;
+        pick.Click += (_, _) =>
+        {
+            using var dialog = new ColorDialog { Color = Current(), FullOpen = true };
+            if (dialog.ShowDialog(pick.FindForm()) == DialogResult.OK) box.Text = $"#{dialog.Color.R:X2}{dialog.Color.G:X2}{dialog.Color.B:X2}";
+        };
+        // Panel だと表と同じく名前の下に幅いっぱいで出るので、ほかの項目と同じ右の列に置く UserControl にする
+        var panel = new UserControl { Height = Math.Max(box.PreferredHeight, pick.PreferredSize.Height) + 4, Dock = DockStyle.Fill };
+        panel.Controls.Add(box);
+        panel.Controls.Add(swatch);
+        panel.Controls.Add(pick);
+        return panel;
     }
 
     private static DataGridView AppRulesGrid()
@@ -493,20 +667,31 @@ internal sealed class SettingsForm : Form
             AllowUserToDeleteRows = true,
         };
         grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "プロセス名 (例: code.exe)", FillWeight = 55 });
-        var enabled = new DataGridViewComboBoxColumn { HeaderText = "自動切替", FillWeight = 22, FlatStyle = FlatStyle.Flat };
-        enabled.Items.AddRange(On, Off);
-        grid.Columns.Add(enabled);
+        grid.Columns.Add(new ToggleSwitchColumn("自動切替", 22));
         // 種類: 一般 / コード (コメント・文字列の中だけ日本語)
         var profile = new DataGridViewComboBoxColumn { HeaderText = "種類", FillWeight = 23, FlatStyle = FlatStyle.Flat };
         profile.Items.AddRange(Enum.GetValues<AppProfile>().Select(p => (object)EnumName(typeof(AppProfile), p)).ToArray());
         grid.Columns.Add(profile);
         grid.DefaultValuesNeeded += (_, e) =>
         {
-            e.Row.Cells[1].Value = On;
+            e.Row.Cells[1].Value = true;
             e.Row.Cells[2].Value = EnumName(typeof(AppProfile), AppProfile.General);
         };
         grid.DataError += (_, e) => e.ThrowException = false;
+        CommitSwitchesImmediately(grid);
         return grid;
+    }
+
+    /// <summary>
+    /// スイッチのセルは、クリックした時点で値を確定する (チェックボックスの列は、ほかのセルに移るまで値が変わらないので、
+    /// 切り替えてすぐ OK を押したときや、独自の種類の名前の一覧を出し直すときに、前の値が読まれる)。
+    /// </summary>
+    private static void CommitSwitchesImmediately(DataGridView grid)
+    {
+        grid.CurrentCellDirtyStateChanged += (_, _) =>
+        {
+            if (grid.IsCurrentCellDirty && grid.CurrentCell is ToggleSwitchCell) grid.CommitEdit(DataGridViewDataErrorContexts.Commit);
+        };
     }
 
     private static string EnumName(Type type, object value) =>
@@ -521,23 +706,81 @@ internal sealed class SettingsForm : Form
 
     private void ShowHelpFor(Control control, string name, string description)
     {
-        if (description.Length > 0) _toolTip.SetToolTip(control, description);
-        void Show(object? sender, EventArgs e)
-        {
-            _help.Text = description.Length > 0 ? $"{name}: {description}" : name;
-            FitHelp();
-        }
+        if (description.Length > 0) _toolTip.SetToolTip(control, WrapToolTip(description));
+        var text = description.Length > 0 ? $"{name}: {description}" : name;
+        void Show(object? sender, EventArgs e) => _help.Text = text;
         control.Enter += Show;
         control.MouseEnter += Show;
     }
 
-    /// <summary>説明の欄の高さを、説明が全部見える高さにする (上限を超える分はツールチップで見られる)。</summary>
-    private void FitHelp()
+    /// <summary>
+    /// ツールチップの説明を、文 (「。」) ごとに改行し、長い文は半角 80 字 (全角 40 字) くらいで折り返す。
+    /// ツールチップは画面の幅まで 1 行で出るので、そのままだと横に長くて読みにくい。
+    /// 英単語の途中では折り返さず、閉じ括弧・句読点は行頭に、開き括弧は行末に置かない。
+    /// </summary>
+    internal static string WrapToolTip(string text, int maxWidth = 80)
     {
-        var width = Math.Max(100, _helpPanel.ClientSize.Width - _help.Padding.Horizontal);
-        var size = TextRenderer.MeasureText(_help.Text, _help.Font, new Size(width, int.MaxValue), TextFormatFlags.WordBreak);
-        var height = Math.Clamp(size.Height + _help.Padding.Vertical + 6, HelpMinHeight, HelpMaxHeight);
-        if (_helpPanel.Height != height) _helpPanel.Height = height;
+        const string opening = "(（「『[";
+        const string closing = ")）」』]、。,.・";
+        var lines = new List<string>();
+        foreach (var sentence in Sentences(text))
+        {
+            var line = new StringBuilder();
+            var width = 0;
+            foreach (var token in Tokens(sentence))
+            {
+                var tokenWidth = token.Sum(c => c < 0x80 ? 1 : 2);
+                if (width > 0 && width + tokenWidth > maxWidth && !string.IsNullOrWhiteSpace(token))
+                {
+                    lines.Add(line.ToString().TrimEnd());
+                    line.Clear();
+                    width = 0;
+                }
+                if (width == 0 && string.IsNullOrWhiteSpace(token)) continue;
+                line.Append(token);
+                width += tokenWidth;
+            }
+            if (line.Length > 0) lines.Add(line.ToString().TrimEnd());
+        }
+        return string.Join("\n", lines);
+
+        static IEnumerable<string> Sentences(string text)
+        {
+            var start = 0;
+            for (var i = 0; i < text.Length; i++)
+            {
+                if (text[i] != '。') continue;
+                var end = i + 1;
+                while (end < text.Length && ")）」』".Contains(text[end])) end++;
+                yield return text[start..end].Trim();
+                start = end;
+                i = end - 1;
+            }
+            if (text[start..].Trim() is { Length: > 0 } rest) yield return rest;
+        }
+
+        // 折り返してよい単位: 英数字の語 1 つ、または全角の 1 字 (前の開き括弧・後ろの閉じ括弧と句読点を含める)
+        static IEnumerable<string> Tokens(string sentence)
+        {
+            var i = 0;
+            while (i < sentence.Length)
+            {
+                var start = i;
+                while (i < sentence.Length && opening.Contains(sentence[i])) i++;
+                if (i < sentence.Length && IsWordChar(sentence[i]))
+                {
+                    while (i < sentence.Length && IsWordChar(sentence[i])) i++;
+                }
+                else if (i < sentence.Length)
+                {
+                    i++;
+                }
+                while (i < sentence.Length && closing.Contains(sentence[i])) i++;
+                yield return sentence[start..i];
+            }
+        }
+
+        static bool IsWordChar(char c) => c is > ' ' and < (char)0x80 && !opening.Contains(c) && !closing.Contains(c);
     }
 
     private void LoadFrom(Settings settings)
@@ -550,6 +793,8 @@ internal sealed class SettingsForm : Form
     {
         var settings = _draft.Clone();
         foreach (var binding in _bindings) binding.Store(settings);
+        settings.SettingsShowHelp = _showHelp.Checked;
+        settings.SettingsWheelChangesValue = _wheelChangesValue.Checked;
         return settings.Normalize();
     }
 

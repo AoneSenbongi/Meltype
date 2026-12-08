@@ -8,8 +8,8 @@ $app = Join-Path $loadRoot 'Meltype.dll'
 [Reflection.Assembly]::LoadFrom($core) | Out-Null
 [Reflection.Assembly]::LoadFrom($app) | Out-Null
 $references = @($core, $app) + @(Get-ChildItem (Join-Path $PSHOME 'ref') -Filter '*.dll' | ForEach-Object FullName)
-$brokerSource = if ($PackageRoot) { Join-Path $PackageRoot 'NativeBroker.cs' } else { Join-Path $workspace 'native/tsf/NativeBroker.cs' }
-Add-Type -Path $brokerSource -ReferencedAssemblies $references
+$brokerSources = @('NativeBroker.cs', 'ContextAssistClient.cs', 'ContextAssistConverter.cs') | ForEach-Object { if ($PackageRoot) { Join-Path $PackageRoot $_ } else { Join-Path $workspace "native/tsf/$_" } }
+Add-Type -Path $brokerSources -ReferencedAssemblies $references -IgnoreWarnings
 $created = $false
 $mutex = [Threading.Mutex]::new($true, ('Local\' + [MeltypeNativeBroker]::PipeName + '.Mutex'), [ref]$created)
 if (-not $created) { $mutex.Dispose(); return }

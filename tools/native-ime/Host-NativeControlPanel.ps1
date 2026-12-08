@@ -1,4 +1,4 @@
-﻿param([switch]$Tray, [string]$RenderTo, [switch]$RenderInputBottom)
+param([switch]$Tray, [string]$RenderTo, [switch]$RenderInputBottom)
 $ErrorActionPreference = 'Stop'
 $workspace = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 . (Join-Path $PSScriptRoot 'NativeGuiCommon.ps1')
@@ -21,7 +21,7 @@ $mutex = [Threading.Mutex]::new($false, ('Local\Meltype.NativePanel.' + $sid), [
 $showEvent = [Threading.EventWaitHandle]::new($false, [Threading.EventResetMode]::AutoReset, ('Local\Meltype.NativePanel.Show.' + $sid))
 if (-not $created -and -not $RenderTo) { $showEvent.Set() | Out-Null; $mutex.Dispose(); $showEvent.Dispose(); return }
 $form = [Windows.Forms.Form]::new()
-$form.Text = 'Meltype 2.0.0 · Windows IME'
+$form.Text = 'Meltype 2.1.0-rc.1 · Windows IME'
 $form.ClientSize = [Drawing.Size]::new(1180, 766)
 $form.MinimumSize = [Drawing.Size]::new(1196, 765)
 $form.StartPosition = 'CenterScreen'
@@ -49,10 +49,11 @@ $title.Font = [Drawing.Font]::new('Yu Gothic UI',18,[Drawing.FontStyle]::Bold)
 $status = Add-Label '状態を確認しています…' 1 40
 $engineRow = [Windows.Forms.FlowLayoutPanel]::new(); $engineRow.Dock='Fill'
 $layout.Controls.Add($engineRow,0,2); $layout.SetColumnSpan($engineRow,2)
-$layout.RowStyles.Add([Windows.Forms.RowStyle]::new([Windows.Forms.SizeType]::Absolute,40)) | Out-Null
+# 変換エンジンと変換補助を横に並べるが、幅が足りなければ2行に折り返すため高さを確保する
+$layout.RowStyles.Add([Windows.Forms.RowStyle]::new([Windows.Forms.SizeType]::Absolute,80)) | Out-Null
 $engineLabel = [Windows.Forms.Label]::new(); $engineLabel.Text='変換エンジン'; $engineLabel.AutoSize=$true; $engineLabel.Margin=[Windows.Forms.Padding]::new(4,7,4,4)
 $engineRow.Controls.Add($engineLabel)
-$engineChoice = [Windows.Forms.ComboBox]::new(); $engineChoice.DropDownStyle='DropDownList'; $engineChoice.Width=220
+$engineChoice = [Windows.Forms.ComboBox]::new(); $engineChoice.DropDownStyle='DropDownList'; $engineChoice.Width=170
 $engineChoice.Items.AddRange([object[]]@('Google日本語入力','Microsoft IME'))
 $engineChoice.SelectedIndex = if ((Get-NativeInputPreferences).ConversionEngine -eq 'Microsoft') { 1 } else { 0 }
 $engineChoice.Add_SelectionChangeCommitted({
@@ -64,6 +65,38 @@ $engineChoice.Add_SelectionChangeCommitted({
     } catch { Show-NativeGuiError ($_ | Out-String) }
 })
 $engineRow.Controls.Add($engineChoice)
+$assistLabel = [Windows.Forms.Label]::new(); $assistLabel.Text='変換補助'; $assistLabel.AutoSize=$true
+$assistLabel.Margin=[Windows.Forms.Padding]::new(12,7,4,4)
+$engineRow.Controls.Add($assistLabel)
+$assistChoice = [Windows.Forms.ComboBox]::new(); $assistChoice.DropDownStyle='DropDownList'; $assistChoice.Width=130
+$assistChoice.Items.AddRange([object[]]@('なし','Zenzai','Nazuna'))
+$assistChoice.SelectedIndex = switch ((Get-NativeInputPreferences).ContextAssist) { 'Zenzai' { 1 } 'Nazuna' { 2 } default { 0 } }
+function Sync-NativeAssistToConfig([string]$Mode) {
+    # 補助の選択は常駐 Meltype.exe の config.json が決める (input-preferences だけではサーバー側に届かない)
+    $residentDir = Join-Path $env:LOCALAPPDATA 'Programs\Meltype'
+    $config = if ((Test-Path (Join-Path $residentDir 'Meltype.portable')) -and (Test-Path (Join-Path $residentDir 'data\config.json'))) { Join-Path $residentDir 'data\config.json' } else { Join-Path $env:LOCALAPPDATA 'Meltype\config.json' }
+    if (-not (Test-Path $config)) { return }
+    $text = [IO.File]::ReadAllText($config)
+    $updated = $text -replace '"ContextAssist"\s*:\s*"[^"]*"', ('"ContextAssist": "' + $Mode + '"')
+    if ($updated -ne $text) {
+        [IO.File]::WriteAllText($config, $updated)
+        # 常駐は起動中の設定をメモリに持つため、config.json の書き換えだけでは効かない。常駐を再起動する。
+        $residentExe = Join-Path $residentDir 'Meltype.exe'
+        Get-CimInstance Win32_Process -Filter "Name='Meltype.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.ExecutablePath -eq $residentExe } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+        Start-Sleep -Milliseconds 500
+        if (Test-Path $residentExe) { Start-Process -FilePath $residentExe -WindowStyle Hidden }
+    }
+}
+$assistChoice.Add_SelectionChangeCommitted({
+    try {
+        $current = Get-NativeInputPreferences
+        $selectedAssist = switch ($assistChoice.SelectedIndex) { 1 { 'Zenzai' } 2 { 'Nazuna' } default { 'None' } }
+        Save-NativeInputPreferences $current.Comma $current.Period $current.LearningEnabled -ContextAssist $selectedAssist
+        Sync-NativeAssistToConfig $selectedAssist
+        $message.Text='変換補助の設定を保存しました。入力先へ戻ると反映します。'
+    } catch { Show-NativeGuiError ($_ | Out-String) }
+})
+$engineRow.Controls.Add($assistChoice)
 $buttons = @{}
 $script:actionProcess = $null; $script:resultFile = $null; $script:quitting = $false
 function Show-NativeGuiError([string]$Details) {

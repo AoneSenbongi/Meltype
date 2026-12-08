@@ -63,17 +63,9 @@ public sealed class ContextAssistClient : IContextAssistClient
         {
             // ReadTimeout/WriteTimeout の設定はこの実行環境では例外になるため、非同期読み取りを
             // キャンセルトークンで打ち切る (期限までしか待たない)。サーバーは応答後に切断するので、読み切りで終わる。
-            using var pipe = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
             using var timeout = new CancellationTokenSource(remaining);
-            // サーバーは1接続ずつ受け付けるため、直前の接続の片付けと重なると一瞬見つからないことがある
-            for (var attempt = 0; ; attempt++)
-            {
-                try { pipe.ConnectAsync(timeout.Token).GetAwaiter().GetResult(); break; }
-                catch (IOException) when (attempt < 2 && RemainingMs(deadline) > 30)
-                {
-                    Thread.Sleep(15);
-                }
-            }
+            using var pipe = ConnectWithRetry(timeout, deadline);
+            if (pipe is null) return null;
             using var writer = new BinaryWriter(pipe, Encoding.UTF8, leaveOpen: true);
             writer.Write(ProtocolVersion);
             writer.Write(leftContext ?? "");
@@ -119,6 +111,33 @@ public sealed class ContextAssistClient : IContextAssistClient
         catch (Exception ex) when (ex is TimeoutException or IOException or OperationCanceledException or UnauthorizedAccessException or InvalidOperationException)
         {
             return null;
+        }
+    }
+
+    /// <summary>
+    /// サーバーは1接続ずつ受け付けるため、直前の接続の片付けと重なると一瞬見つからないことがある。
+    /// 失敗したストリームは使い回せないので、試行ごとに作り直す。
+    /// </summary>
+    private static NamedPipeClientStream? ConnectWithRetry(CancellationTokenSource timeout, long deadline)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            var pipe = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
+            try
+            {
+                pipe.ConnectAsync(timeout.Token).GetAwaiter().GetResult();
+                return pipe;
+            }
+            catch (IOException) when (attempt < 4 && RemainingMs(deadline) > 30)
+            {
+                pipe.Dispose();
+                Thread.Sleep(15);
+            }
+            catch
+            {
+                pipe.Dispose();
+                throw;
+            }
         }
     }
 }

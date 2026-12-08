@@ -95,13 +95,16 @@ public sealed class NazunaConverter : IDisposable
             if (_cache.TryGetValue(key, out var cached)) return cached;
             if (_disposed) return null;
         }
-        var live = new LiveRequest(key, left, styleTag ?? "", right, candidates);
+        var live = new LiveRequest(key, left, styleTag ?? "", right, candidates, deadline);
         var remaining = Deadline.RemainingMs(deadline);
         if (remaining is > 0 and <= 250 && _loaded)
         {
             // 沈静化待ち (SettleMs) では短い制限 (TSF 経由の応答制限など 250ms 以下) 内に間に合わないため、
             // モデルの読み込みが済んでいれば呼び出しスレッドでそのまま評価する。読み込み前はワーカーに任せる。
-            ProcessBackground(live);
+            // 別の評価が走っているときは待たずに元の順序で返す (打鍵のたびのライブ変換で直列化して重くしない)。
+            if (!Monitor.TryEnter(_processGate)) return null;
+            try { ProcessBackgroundInner(live); }
+            finally { Monitor.Exit(_processGate); }
             lock (_gate) return _cache.TryGetValue(key, out var answered) ? answered : null;
         }
         _worker.Submit(live);
@@ -126,6 +129,8 @@ public sealed class NazunaConverter : IDisposable
             int evaluated = Math.Min(MaxCandidates, request.Candidates.Count);
             for (int i = 0; i < evaluated; i++)
             {
+                // 期限を過ぎた要求は途中で捨てる (古いライブ変換の評価で CPU を使い続けない)
+                if (request.Deadline > 0 && Environment.TickCount64 > request.Deadline) return;
                 var candidate = request.Candidates[i];
                 var candTokens = request.Left.Length == 0
                     ? TokenizeLeading(candidate + request.Right)
@@ -158,7 +163,7 @@ public sealed class NazunaConverter : IDisposable
         }
     }
 
-    private readonly record struct LiveRequest(string Key, string Left, string StyleTag, string Right, IReadOnlyList<string> Candidates)
+    private readonly record struct LiveRequest(string Key, string Left, string StyleTag, string Right, IReadOnlyList<string> Candidates, long Deadline = 0)
     {
         // LatestRequestWorker の同一性はキー文字列で比べる (候補リストは毎回新しいインスタンスのため)
         public bool Equals(LiveRequest other) => string.Equals(Key, other.Key, StringComparison.Ordinal);

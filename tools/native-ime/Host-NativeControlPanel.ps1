@@ -30,9 +30,21 @@ $form.Font = [Drawing.Font]::new('Yu Gothic UI', 10)
 $iconDll = Join-Path $workspace 'experimental-build/native-ime-package/MeltypeNative64.dll'
 if (-not (Test-Path -LiteralPath $iconDll)) { $iconDll = Join-Path $workspace 'experimental-build/MeltypeNative64.dll' }
 $largeIcon=[IntPtr]::Zero; $smallIcon=[IntPtr]::Zero
-if ([NativeBrandIcon]::ExtractIconExW($iconDll,0,[ref]$largeIcon,[ref]$smallIcon,1) -eq 0 -or $largeIcon -eq [IntPtr]::Zero) { throw 'Meltypeのアイコンを読み込めません。' }
-try { $form.Icon = [Drawing.Icon]::FromHandle($largeIcon).Clone() }
-finally { [NativeBrandIcon]::DestroyIcon($largeIcon) | Out-Null; [NativeBrandIcon]::DestroyIcon($smallIcon) | Out-Null }
+$iconLoaded=$false
+if (Test-Path -LiteralPath $iconDll) {
+    try {
+        if ([NativeBrandIcon]::ExtractIconExW($iconDll,0,[ref]$largeIcon,[ref]$smallIcon,1) -ne 0 -and $largeIcon -ne [IntPtr]::Zero) {
+            $form.Icon = [Drawing.Icon]::FromHandle($largeIcon).Clone()
+            $iconLoaded=$true
+        }
+    } catch { $iconLoaded=$false }
+    finally { if ($largeIcon -ne [IntPtr]::Zero) { [NativeBrandIcon]::DestroyIcon($largeIcon) | Out-Null }; if ($smallIcon -ne [IntPtr]::Zero) { [NativeBrandIcon]::DestroyIcon($smallIcon) | Out-Null } }
+}
+if (-not $iconLoaded) {
+    $icoFile = Join-Path $workspace 'native/tip/meltype.ico'
+    if (Test-Path -LiteralPath $icoFile) { try { $form.Icon = [Drawing.Icon]::new($icoFile); $iconLoaded=$true } catch { } }
+}
+if (-not $iconLoaded) { throw 'Meltypeのアイコンを読み込めません。' }
 $layout = [Windows.Forms.TableLayoutPanel]::new()
 $layout.Dock = 'Fill'; $layout.Padding = [Windows.Forms.Padding]::new(24)
 $layout.ColumnCount = 2; $layout.RowCount = 13

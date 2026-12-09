@@ -37,7 +37,15 @@ try {
     # Compile the real broker against an isolated data directory for the transport test.
     $store.Set('sig',"googleで検索`n署名")|Out-Null
     $source=[IO.File]::ReadAllText((Join-Path $root 'native/tsf/NativeBroker.cs'))
-    $original='private static readonly string DataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Meltype");'
+    $original=@'
+private static readonly string DataDirectory =
+        Environment.GetEnvironmentVariable("MELTYPE_DATA_DIR") is { Length: > 0 } dataDir ? dataDir
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Meltype");
+'@.Trim()
+    if(-not $source.Contains($original)){
+        $nl=if($source.Contains("`r`n")){"`r`n"}else{"`n"}
+        $original=$original.Replace("`n",$nl)
+    }
     if(-not $source.Contains($original)){throw 'Broker fixture data-directory substitution no longer matches source'}
     $source=$source.Replace($original,('private static readonly string DataDirectory = @"'+$fixture.Replace('"','""')+'";'))
     $broker=Join-Path $fixture 'NativeBroker.cs';[IO.File]::WriteAllText($broker,$source)

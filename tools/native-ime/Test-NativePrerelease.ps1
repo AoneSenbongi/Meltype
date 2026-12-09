@@ -7,7 +7,15 @@ $build=Join-Path $root 'experimental-build'
 $fixture=Join-Path $build ('pre2-fixture-'+[Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory $fixture|Out-Null
 $source=[IO.File]::ReadAllText((Join-Path $root 'native/tsf/NativeBroker.cs'))
-$original='private static readonly string DataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Meltype");'
+$original=@'
+private static readonly string DataDirectory =
+        Environment.GetEnvironmentVariable("MELTYPE_DATA_DIR") is { Length: > 0 } dataDir ? dataDir
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Meltype");
+'@.Trim()
+if(-not $source.Contains($original)){
+    $nl=if($source.Contains("`r`n")){"`r`n"}else{"`n"}
+    $original=$original.Replace("`n",$nl)
+}
 if(-not $source.Contains($original)){throw 'Broker fixture substitution no longer matches'}
 $source=$source.Replace($original,('private static readonly string DataDirectory = @"'+$fixture.Replace('"','""')+'";'))
 $source=$source.Replace('Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MeltypeNativeGoogle", "input-preferences.json"',('@"'+$fixture.Replace('"','""')+'", "input-preferences.json"'))

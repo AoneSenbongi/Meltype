@@ -252,13 +252,11 @@ public sealed class NazunaConverter : IDisposable
             int rc = LlamaNative.llama_decode(_ctx, (IntPtr)batchMem);
             if (rc != 0) return double.NaN;
             double score = 0;
-            var logits = new float[_nVocab];
             for (int i = prefixTokens.Length; i < n; i++)
             {
                 var lp = LlamaNative.llama_get_logits_ith(_ctx, i - 1);
                 if (lp == IntPtr.Zero) return double.NaN;
-                Marshal.Copy(lp, logits, 0, _nVocab);
-                score += LogProb(logits, tokens[i]);
+                score += LogProb(lp, tokens[i], _nVocab);
             }
             return score;
         }
@@ -292,19 +290,21 @@ public sealed class NazunaConverter : IDisposable
             Diagnostics.Log.Warn("Nazuna のまとめ評価 (prefix) に失敗したため、候補ごとの評価に落とします。");
             return null;
         }
-        var prefixLogits = new float[_nVocab];
         var lp0 = LlamaNative.llama_get_logits_ith(_ctx, prefixTokens.Length - 1);
         if (lp0 == IntPtr.Zero) return null;
-        Marshal.Copy(lp0, prefixLogits, 0, _nVocab);
-
         var scores = new double[seqCount];
-        var logits = new float[_nVocab];
         for (var s = 0; s < seqCount; s++)
         {
             if (deadline > 0 && Environment.TickCount64 > deadline) return null;
             var cand = candTokensList[s];
             if (cand.Length == 0) return null;
-            double score = LogProb(prefixLogits, cand[0]);
+            scores[s] = LogProb(lp0, cand[0], _nVocab);
+        }
+        for (var s = 0; s < seqCount; s++)
+        {
+            if (deadline > 0 && Environment.TickCount64 > deadline) return null;
+            var cand = candTokensList[s];
+            double score = scores[s];
             if (cand.Length > 1)
             {
                 // 候補の続きを prefix の後ろに続けて評価する
@@ -317,8 +317,7 @@ public sealed class NazunaConverter : IDisposable
                 {
                     var lp = LlamaNative.llama_get_logits_ith(_ctx, j);
                     if (lp == IntPtr.Zero) return null;
-                    Marshal.Copy(lp, logits, 0, _nVocab);
-                    score += LogProb(logits, cand[j + 1]);
+                    score += LogProb(lp, cand[j + 1], _nVocab);
                 }
                 // 候補分の KV を切り落とす (prefix は残す)。次の候補は同じ位置に書き込む。
                 if (s < seqCount - 1) LlamaNative.llama_memory_seq_rm(mem, 0, prefixTokens.Length, -1);
@@ -376,15 +375,16 @@ public sealed class NazunaConverter : IDisposable
         }
     }
 
-    private static double LogProb(float[] logits, int token)
+    private static unsafe double LogProb(IntPtr logits, int token, int vocabSize)
     {
-        // 語彙全体の走査が支配的なので、配列を Span で回し float の Exp で数える (順位付けには十分な精度)
-        var span = logits.AsSpan();
+        // llama.cpp の logits を直接走査し、語彙分の配列コピーと配列割り当てを避ける。
+        if (logits == IntPtr.Zero || (uint)token >= (uint)vocabSize) return double.NaN;
+        var values = (float*)logits;
         float max = float.NegativeInfinity;
-        foreach (var v in span) if (v > max) max = v;
+        for (var i = 0; i < vocabSize; i++) if (values[i] > max) max = values[i];
         double sum = 0;
-        foreach (var v in span) sum += MathF.Exp(v - max);
-        return logits[token] - max - Math.Log(sum);
+        for (var i = 0; i < vocabSize; i++) sum += MathF.Exp(values[i] - max);
+        return values[token] - max - Math.Log(sum);
     }
 
     private bool EnsureLoaded()
@@ -457,12 +457,16 @@ public sealed class NazunaConverter : IDisposable
     public void Dispose()
     {
         _worker.Dispose();
-        lock (_gate)
+        // 推論中の llama context/model を解放しないよう、処理ロックを先に取る。
+        lock (_processGate)
         {
-            _disposed = true;
-            if (_ctx != IntPtr.Zero) { LlamaNative.llama_free(_ctx); _ctx = IntPtr.Zero; }
-            if (_model != IntPtr.Zero) { LlamaNative.llama_model_free(_model); _model = IntPtr.Zero; }
-            _loaded = false;
+            lock (_gate)
+            {
+                _disposed = true;
+                if (_ctx != IntPtr.Zero) { LlamaNative.llama_free(_ctx); _ctx = IntPtr.Zero; }
+                if (_model != IntPtr.Zero) { LlamaNative.llama_model_free(_model); _model = IntPtr.Zero; }
+                _loaded = false;
+            }
         }
     }
 }

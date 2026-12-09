@@ -1657,7 +1657,7 @@ public sealed class CompositionController
             _converting = true;
             return;
         }
-        if (!preferJapanese && _options.LiveConversion() && _options.LiveAssistBudgetMs == 0 && _text.Mode == DisplayMode.Auto &&
+        if (!preferJapanese && _options.LiveConversion() && _text.Mode == DisplayMode.Auto &&
             _displayedLiveClauses is { Count: > 0 } snapshot && _displayedLiveKey == LiveSnapshotKey())
         {
             _clauses = snapshot;

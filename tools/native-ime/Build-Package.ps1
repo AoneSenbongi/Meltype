@@ -48,9 +48,11 @@ $stage = Join-Path $build 'native-ime-package'
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
 $files = @('MeltypeNative64.dll', 'native-ime-control.exe', 'Meltype.Core.dll', 'Meltype.dll')
 foreach ($name in $files) { Copy-Item -LiteralPath (Join-Path $build $name) -Destination (Join-Path $stage $name) -Force }
-Copy-Item -LiteralPath (Join-Path $workspace 'native/tsf/NativeBroker.cs') -Destination (Join-Path $stage 'NativeBroker.cs') -Force
+foreach ($name in @('NativeBroker.cs', 'ContextAssistClient.cs', 'ContextAssistConverter.cs')) {
+    Copy-Item -LiteralPath (Join-Path $workspace "native/tsf/$name") -Destination (Join-Path $stage $name) -Force
+}
 Copy-Item -LiteralPath (Join-Path $workspace 'LICENSE') -Destination (Join-Path $stage 'LICENSE') -Force
-$files += @('NativeBroker.cs', 'LICENSE')
+$files += @('NativeBroker.cs', 'ContextAssistClient.cs', 'ContextAssistConverter.cs', 'LICENSE')
 if(Test-Path (Join-Path $workspace 'native/tsf/context-model.json')){
     Copy-Item (Join-Path $workspace 'native/tsf/context-model.json') (Join-Path $stage 'context-model.json') -Force
     $files += 'context-model.json'

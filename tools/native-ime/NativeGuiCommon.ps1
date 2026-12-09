@@ -196,7 +196,7 @@ function Receive-NativeGuiActionCompletion([ref]$Process, [ref]$ResultFile) {
 }
 function Assert-NativeUpdatePackage([string]$Stage,[string]$ManifestJson) {
     $manifest = $(if($ManifestJson){$ManifestJson}else{Get-Content (Join-Path $Stage 'manifest.json') -Raw}) | ConvertFrom-Json
-    foreach ($name in @('Meltype.Core.dll','Meltype.dll','NativeBroker.cs')) {
+    foreach ($name in @('Meltype.Core.dll','Meltype.dll','NativeBroker.cs','ContextAssistClient.cs','ContextAssistConverter.cs')) {
         if ($name -notin $manifest.Files.Name) { throw ('Required update file is missing: '+$name) }
     }
     foreach ($file in $manifest.Files) {

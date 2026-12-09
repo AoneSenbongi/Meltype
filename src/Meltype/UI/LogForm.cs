@@ -37,9 +37,11 @@ internal sealed class LogForm : Form
         _decisionsOnly.CheckedChanged += (_, _) => { _shownVersion = -1; RefreshLog(); };
         var copy = new Button { Text = "コピー", AutoSize = true };
         copy.Click += (_, _) => { if (_text.TextLength > 0) Clipboard.SetText(_text.Text); };
+        var nazuna = new Button { Text = "Nazunaの変換診断", AutoSize = true };
+        nazuna.Click += (_, _) => new NazunaDiagnosticsForm().Show(this);
 
         var top = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 34, Padding = new Padding(6, 4, 6, 0) };
-        top.Controls.AddRange([_imeState, _decisionsOnly, copy]);
+        top.Controls.AddRange([_imeState, _decisionsOnly, copy, nazuna]);
 
         Controls.Add(_text);
         Controls.Add(top);

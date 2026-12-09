@@ -88,4 +88,22 @@ internal static class ContextAssistConverterTests
         Assert.Equal("箸|橋", string.Join("|", assist.Candidates("はし")), "元の第一候補も候補に残す");
         Assert.Equal("箸を", assist.Convert("はしを"), "全体の変換は文節を連結する");
     }
+
+    [Test]
+    public static void CacheHit_KeepsRankedCandidates()
+    {
+        var inner = new FakeConverter(
+            [new ConversionClause("はし", "橋"), new ConversionClause("を", "を")],
+            new() { ["はし"] = ["橋", "箸"], ["を"] = ["を"] });
+        var client = new FakeClient([new ContextAssistChange("箸", ["箸", "橋"]), new ContextAssistChange("", null)]);
+        var assist = new ContextAssistConverter(inner, inner.Candidates, client);
+
+        var first = assist.ConvertClauses("はしを")!;
+        var second = assist.ConvertClauses("はしを")!;
+
+        Assert.Equal("箸を", string.Concat(first.Select(c => c.Text)), "初回は Nazuna 結果を適用する");
+        Assert.Equal("箸を", string.Concat(second.Select(c => c.Text)), "2回目はキャッシュから適用する");
+        Assert.Equal("箸|橋", string.Join("|", assist.Candidates("はし")), "キャッシュ適用時も並べ替えた候補一覧を維持する");
+        Assert.Equal(1, client.Calls, "キャッシュヒット時はサーバーへ再問い合わせしない");
+    }
 }

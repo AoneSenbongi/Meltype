@@ -208,7 +208,7 @@ public static class MeltypeNativeBroker
             }
             using var converter = new NativeEngineConverter(engine, learning, () => !host.Private && preferences.Current.LearningEnabled);
             // 主変換の結果を、Meltype.exe の文脈補助 (Nazuna / Zenzai) で並べ替える。使えないときは主変換のまま
-            var assist = new ContextAssistConverter(converter, converter.Candidates, new ContextAssistClient());
+            var assist = new ContextAssistConverter(converter, converter.Candidates, new ContextAssistClient(), () => !host.Private);
             var endpoint = Environment.GetEnvironmentVariable("MELTYPE_CONTEXT_ENDPOINT");
             using var evaluator = string.IsNullOrEmpty(endpoint) ? null : new ZenzContextEvaluator(new Uri(endpoint));
             var userDictionary = new UserDictionary(Path.Combine(DataDirectory, "userdict.txt"));

@@ -277,7 +277,7 @@ Native brokerは`MELTYPE_CONTEXT_ENDPOINT`を明示した場合だけ有効。LL
 ## 2026-12-09 長い文で重くなる問題への対策
 
 - 長い文ほど重くなる要因は、文節ごとにスコア計算が積み上がること (語彙全体を走査する LogProb が支配的)、文脈付き/無しの二重の補助呼び出し、期限超過後もサーバー側の生成が続くことだった。対策: LogProb を float の Exp で計算し、トークナイズ前と文節ループで期限切れを打ち切り、文脈なしでも直近 2 秒の結果を文節列が一致すれば使い回す (コミット `a398f26e`)。実測 (Nazuna 側、ウォーム): 候補 8 件 91ms。
-- 追加レビュー: `NazunaConverter` の LogProb が各トークンで語彙全体の logits を managed 配列へコピーしていたため、llama.cpp のポインターを直接走査する形へ変更。既存の 91ms は変更前の実測で、新しい時間は未計測。破棄中にバックグラウンド推論が残るとネイティブ context/model と競合するため、破棄を推論ロックの後ろに直列化した。ビルド・実機計測は .NET SDK がこの環境で見つからず未実施。
+- 追加レビュー: `NazunaConverter` の LogProb が各トークンで語彙全体の logits を managed 配列へコピーしていたため、llama.cpp のポインターを直接走査する形へ変更。既存の 91ms は変更前の実測で、新しい時間は未計測。破棄中にバックグラウンド推論が残るとネイティブ context/model と競合するため、破棄を推論ロックの後ろに直列化した。コミット `3def34fb` は GitHub `google-native-ime` へ push 済み。ユーザー領域と Program Files の `Meltype.Core.dll` を適用し、manifest の SHA256 も一致確認。バックアップ: `E:\MeltypeInstallBackups\nazuna-20261209-215222`。常駐 Meltype と NativeBroker を再起動し、Nazuna 設定、両パイプ、ブローカーの learning=True を確認。SDK `10.0.401` の Release ビルドは警告0・エラー0。テスト、変更後の速度計測、実入力での候補順は未確認。
 - クライアントの残り時間をプロトコルでサーバーに伝え、ライブ中の短い制限がサーバー側の生成にも効くようにした (コミット `6d823e68`)。これで切れたあとの無駄な生成が止まる。
 - Zenzai の複数文節の実測: 初回は制限内に収まらず Google のまま (約 170ms)、2 回目は生成結果ありで約 155ms。確定変換で毎回この待ちが乗るため、Zenzai の体感は依然重め。ライブ中は裏で計算してキャッシュが効く経路になっている。
 
@@ -288,3 +288,9 @@ Native brokerは`MELTYPE_CONTEXT_ENDPOINT`を明示した場合だけ有効。LL
 - Nazunaへの反映: サーバーが記録を読み、文脈一致の選び直しを先頭へ、読みだけの繰り返しを先頭/1つ上へ寄せる。モデルが制限内に間に合わなくても学習だけは効かせる。
 - Zenzaiへの反映: 生成結果より学習済みの選び直しを優先する。生成に失敗しても学習だけは効かせる。モデル自体の再学習 (プロファイル等への投入) はしていない。
 - 実機で確認: 学習エントリを 1 件だけ入れてパイプで問い合わせた際、学習どおり候補が先頭になった (検証後にエントリは除去済み)。実入力での学習の蓄積は利用者確認待ち。
+
+## 2026-12-09 Nazuna 変換診断と 2.1.0-rc.1
+
+- `ContextAssistConverter` に診断記録 (`NazunaDiagnostics`) を追加し、変換ごとの Nazuna 応答有無・順位変更前後・キャッシュ適用・確定時の選択を `nazuna-diagnostics.jsonl` へ記録できるようにした。TSF のプライベート欄 (`host.Private`) では記録しない。詳細は [NAZUNA_DIAGNOSTICS.md](NAZUNA_DIAGNOSTICS.md)。
+- 「ログ / 判定理由...」(`LogForm`) に「Nazunaの変換診断」ボタン (`NazunaDiagnosticsForm`) を追加。
+- 開発版 `2.1.0-rc.1` として配布対象 (`Build-Package.ps1` / `NativeGuiCommon.ps1` 等) に `ContextAssistConverter.cs` の整合チェックを含めた。実機ではポータブル版 Meltype 共存時の `data\nazuna-diagnostics.jsonl` に「Nazunaの順位計算完了（次回変換で適用）」等の実記録を確認済み。

@@ -19,6 +19,9 @@
 - `Meltype.Core.Tests`: 624 / 624 通過
 - Native package tests の主要部分を個別確認。
 - `Test-NativeVersion.ps1 -ExpectedVersion 2.1.0` 相当の版数確認は通過。
+- ローカル配布物 `Meltype-Native-Google-2.1.0-Setup.exe` を生成。SHA-256 は同梱 `.sha256` を参照。
+  - 1検査を一時的に外したローカルパッケージ生成経路を使用したため、**通常の `Build-Package.ps1` 全通過は未確認**。
+  - Inno Setup は `MAX_PATH` 回避のため短い一時パスでビルドし、生成物を回収した。
 
 ### 未解決の検査
 

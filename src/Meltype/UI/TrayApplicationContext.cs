@@ -121,7 +121,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         menu.Items.Add("ユーザー辞書...", null, (_, _) => ShowUserDictionary());
         menu.Items.Add("定型文...", null, (_, _) => ShowSnippets());
         menu.Items.Add("ログ / 判定理由...", null, (_, _) => ShowLog());
-        menu.Items.Add("打鍵数...", null, (_, _) => ShowKeyCount());
+        menu.Items.Add("打鍵数...", null, (_, _) => _invoker.BeginInvoke(ShowKeyCount));
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("データフォルダを開く", null, (_, _) => OpenDataFolder());
         var backup = new ToolStripMenuItem("バックアップ");
@@ -604,13 +604,20 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
     private void ShowKeyCount()
     {
-        if (_keyCountForm is { IsDisposed: false })
+        // トレイメニューを閉じてから表示し、開いている画面が最小化されていたら戻す。
+        var form = _keyCountForm;
+        if (form is null || form.IsDisposed)
         {
-            _keyCountForm.Activate();
-            return;
+            form = new KeyCountForm(_engine);
+            _keyCountForm = form;
         }
-        _keyCountForm = new KeyCountForm(_engine);
-        _keyCountForm.Show();
+
+        if (form.WindowState == FormWindowState.Minimized)
+            form.WindowState = FormWindowState.Normal;
+        if (!form.Visible)
+            form.Show();
+        form.Activate();
+        Diagnostics.Log.Info("打鍵数の画面を表示しました。");
     }
 
     /// <summary>設定・学習データ・ユーザー辞書を 1 つのファイルに書き出す (PC の買い替え・別の PC への移行)。</summary>

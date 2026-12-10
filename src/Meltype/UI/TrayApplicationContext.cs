@@ -617,7 +617,17 @@ internal sealed class TrayApplicationContext : ApplicationContext
         if (!form.Visible)
             form.Show();
         form.Activate();
-        Diagnostics.Log.Info("打鍵数の画面を表示しました。");
+        // 非表示指定で起動した常駐プロセスでは、最初の Show が Windows に隠されることがある。
+        if (!Native.IsWindowVisible(form.Handle))
+        {
+            const int show = 5; // SW_SHOW
+            Native.ShowWindow(form.Handle, show);
+            form.Activate();
+        }
+        if (Native.IsWindowVisible(form.Handle))
+            Diagnostics.Log.Info("打鍵数の画面を表示しました。");
+        else
+            Diagnostics.Log.Warn("打鍵数の画面が Windows 上で非表示のままです。");
     }
 
     /// <summary>設定・学習データ・ユーザー辞書を 1 つのファイルに書き出す (PC の買い替え・別の PC への移行)。</summary>

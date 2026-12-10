@@ -1,5 +1,12 @@
 # 現在の状態
 
+## Windows IME 2.1.1 の公開準備（2026-12-10）
+
+- Nazuna診断に失敗理由、往復・サーバー処理時間、文節・候補数を追加した。候補順の前後と学習だけによる変更も確認できる。
+- Setup単体で動作するよう、TSFブローカーに変換補助サービスを追加した。Windows IMEの管理画面で診断を開ける。文節の分割方式は現行のまま。
+- LINEの起動中プロセスが旧版DLLを保持していた。LINE再起動後の候補ウィンドウは未確認。
+- 公開先は AoneSenbongi/Meltype の `native-google-2.1.1`。pushは事前確認不要。GitHub Releaseは公開物の確認後に公開する。
+
 ## 現在タスク: Windowsのzenz誤字補正を2.0.0 Setupへ統合（公開準備中）
 
 2026年10月20日、利用者から前回モデル同梱Setupの別PC導入成功の報告と、Windowsのzenz誤字検出・修正変換のSetup化・説明追記・公開の依頼を受けた。元のtypo-monitor-windowsは別チャットで進行中のため変更せず、同じ9af8545基点の13ファイルをハッシュ付きでスナップショットして配布用作業先へ取り込んだ。仕様docs/ROMAN_TYPO_MONITOR.md。既存のTXT化・図・標準モデル同梱を保持する。版番号は2.0.0、本家基準1.3.0。
@@ -294,3 +301,9 @@ Native brokerは`MELTYPE_CONTEXT_ENDPOINT`を明示した場合だけ有効。LL
 - `ContextAssistConverter` に診断記録 (`NazunaDiagnostics`) を追加し、変換ごとの Nazuna 応答有無・順位変更前後・キャッシュ適用・確定時の選択を `nazuna-diagnostics.jsonl` へ記録できるようにした。TSF のプライベート欄 (`host.Private`) では記録しない。詳細は [NAZUNA_DIAGNOSTICS.md](NAZUNA_DIAGNOSTICS.md)。
 - 「ログ / 判定理由...」(`LogForm`) に「Nazunaの変換診断」ボタン (`NazunaDiagnosticsForm`) を追加。
 - 開発版 `2.1.0-rc.1` として配布対象 (`Build-Package.ps1` / `NativeGuiCommon.ps1` 等) に `ContextAssistConverter.cs` の整合チェックを含めた。実機ではポータブル版 Meltype 共存時の `data\nazuna-diagnostics.jsonl` に「Nazunaの順位計算完了（次回変換で適用）」等の実記録を確認済み。
+# 2026-12-10 Nazuna原因・応答時間診断（実装完了・未適用）
+
+- 依頼: Nazunaが候補を並べ替えなかった原因を特定できるようにし、診断画面で応答時間を確認する。LINEの候補ポップアップ不調はDLLの読み込み状態を確認する。Nazuna向けに文節を短くする案は、計測根拠を得てから判断する。
+- 実機確認: LINE PID 28616 (開始 2026-12-07 20:02:21) が `C:\Program Files\MeltypeNativeGoogle\package-b28d577a393e4727a96b5106b2d86f98\MeltypeNative64-v2.dll` を保持。更新登録済みのDLLに切り替わっていない。LINEの再起動後に再確認が必要。
+- 実装: 文脈補助パイプをプロトコル v2 にし、接続・応答の失敗コード、往復時間、サーバー時間、対象文節/候補数、処理/変更数を診断画面へ表示する。文節分割ロジックは未変更。
+- 検証: Meltype Releaseビルド成功 (警告0/エラー0)。テストプロジェクトのビルド成功 (既存nullable警告5件)。テスト実行なし。実機への適用とNazunaログの実測、LINE再起動後のポップアップは未確認。

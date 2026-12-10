@@ -9,6 +9,7 @@ public sealed record InputPreferences
     public string Period { get; init; } = "．";
     public bool LearningEnabled { get; init; } = true;
     public string ConversionEngine { get; init; } = "Google";
+    public string ContextAssist { get; init; } = "None";
     public bool DirectModeAutoDetect { get; init; } = true;
     public bool TabConversion { get; init; } = true;
     public bool CalculatorCandidates { get; init; } = true;
@@ -28,7 +29,8 @@ public sealed record InputPreferences
     {
         Comma = Comma is "、" or "，" or "," ? Comma : "，",
         Period = Period is "。" or "．" or "." ? Period : "．",
-        ConversionEngine = ConversionEngine is "Google" or "Microsoft" ? ConversionEngine : "Google"
+        ConversionEngine = ConversionEngine is "Google" or "Microsoft" ? ConversionEngine : "Google",
+        ContextAssist = ContextAssist is "Nazuna" or "Zenzai" ? ContextAssist : "None"
     };
 }
 

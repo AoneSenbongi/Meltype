@@ -15,7 +15,7 @@ namespace Meltype.Composition;
 /// 差し替えた候補列は <see cref="Candidates"/> でも返す (候補ウィンドウに反映する)。
 /// ライブ変換中は待たず、裏で計算してキャッシュする (次の表示や確定変換で効く)。
 /// </summary>
-public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, IReadOnlyList<string>> candidateSource, IContextAssistClient client, Func<bool>? diagnosticsAllowed = null) : IKanjiConverter, ILearningConverter
+public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, IReadOnlyList<string>> candidateSource, IContextAssistClient client, Func<bool>? diagnosticsAllowed = null, Func<string>? assistMode = null) : IKanjiConverter, ILearningConverter
 {
     private readonly Func<bool> _diagnosticsAllowed = diagnosticsAllowed ?? (() => false);
     // 助詞だけの文節は並べ替えない (文脈で意味が変わらないので、Google の順序のままが自然)
@@ -46,6 +46,12 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
     {
         var clauses = inner.ConvertClauses(hiragana, context, rightContext);
         if (clauses is null || clauses.Count == 0) return clauses;
+        var mode = assistMode?.Invoke();
+        if (mode == "None")
+        {
+            lock (_gate) _last.Clear();
+            return clauses;
+        }
         var recordDiagnostics = _diagnosticsAllowed();
         var candidates = new IReadOnlyList<string>[clauses.Count];
         var request = new ContextAssistClause[clauses.Count];
@@ -56,10 +62,10 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
             var send = candidates[i].Count > 1 && !Particles.Contains(clauses[i].Reading) ? candidates[i] : [];
             request[i] = new ContextAssistClause(clauses[i].Reading, clauses[i].Text, send);
         }
-        var key = (context ?? "") + "\0" + (rightContext ?? "") + "\0" + hiragana + "\0"
+        var key = mode + "\0" + (context ?? "") + "\0" + (rightContext ?? "") + "\0" + hiragana + "\0"
             + string.Join("\0", clauses.Select(c => c.Reading + "=" + c.Text))
             + "\0" + string.Join("\0", candidates.SelectMany(c => c));
-        var readingKey = hiragana + "\0" + string.Join("\0", clauses.Select(c => c.Reading + "=" + c.Text));
+        var readingKey = mode + "\0" + hiragana + "\0" + string.Join("\0", clauses.Select(c => c.Reading + "=" + c.Text));
 
         if (AssistGate.LiveBudgetMs.Value > 0)
         {
@@ -80,12 +86,13 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
             {
                 try
                 {
-                    var changes = client.Rewrite(context, NazunaStyle.Standard, rightContext ?? "", hiragana, capturedRequest, Environment.TickCount64 + ContextAssistClient.TimeoutMs);
-                    if (changes is not null && changes.Count == capturedClauses.Count)
+                    var response = client.Rewrite(context, NazunaStyle.Standard, rightContext ?? "", hiragana, capturedRequest, Environment.TickCount64 + ContextAssistClient.TimeoutMs);
+                    if (response.Changes is { } changes && changes.Count == capturedClauses.Count)
                     {
                         var assisted = ApplyChanges(capturedClauses, capturedCandidates, changes, out _, out var ranked, out var rankedPairs);
                         var details = BuildDetails(capturedClauses, capturedCandidates, ranked);
-                        RecordApplied(details, "Nazunaの順位計算完了（次回変換で適用）", recordDiagnostics);
+                        RecordApplied(details, response.Outcome.StartsWith("learning_", StringComparison.Ordinal)
+                            ? "学習による候補順変更（次回変換で適用）" : "Nazunaの順位計算完了（次回変換で適用）", recordDiagnostics, response);
                         var entry = new CachedAssist(assisted, rankedPairs, details);
                         lock (_gate)
                         {
@@ -94,7 +101,7 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
                             _assistByReading[readingKey] = (Environment.TickCount64, entry);
                         }
                     }
-                    else RecordDiagnostic("Nazuna応答なし。Google候補を維持", allow: recordDiagnostics);
+                    else RecordDiagnostic("Nazuna候補を維持", allow: recordDiagnostics, result: response);
                 }
                 catch { RecordDiagnostic("Nazuna処理エラー。Google候補を維持", allow: recordDiagnostics); }
                 finally { lock (_gate) _assistInflight.Remove(key); }
@@ -106,11 +113,11 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
         string? cachedStatus;
         lock (_gate) TryGetCachedAssist(key, readingKey, clauses, out cachedResult, out cachedStatus);
         if (cachedResult is not null) { RecordDiagnostic(cachedStatus!, cachedResult.Details, allow: recordDiagnostics); return cachedResult.Clauses; }
-        var changes = client.Rewrite(context, NazunaStyle.Standard, rightContext ?? "", hiragana, request, Environment.TickCount64 + ContextAssistClient.TimeoutMs);
-        if (changes is null || changes.Count != clauses.Count)
+        var response = client.Rewrite(context, NazunaStyle.Standard, rightContext ?? "", hiragana, request, Environment.TickCount64 + ContextAssistClient.TimeoutMs);
+        if (response.Changes is not { } changes || changes.Count != clauses.Count)
         {
             lock (_gate) _last.Clear();
-            RecordDiagnostic("Nazuna応答なし。Google候補を維持", allow: recordDiagnostics);
+            RecordDiagnostic("Nazuna候補を維持", allow: recordDiagnostics, result: response);
             return clauses;
         }
         var assistedFinal = ApplyChanges(clauses, candidates, changes, out var changedFinal, out var rankedFinal, out var rankedPairsFinal);
@@ -122,8 +129,9 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
             _assistCache[key] = entryFinal;
             _assistByReading[readingKey] = (Environment.TickCount64, entryFinal);
         }
-        if (changedFinal) RecordApplied(detailsFinal, "Nazunaの並べ替えを適用", recordDiagnostics);
-        else RecordDiagnostic("Nazuna応答あり。候補順の変更なし", allow: recordDiagnostics);
+        if (changedFinal) RecordApplied(detailsFinal, response.Outcome.StartsWith("learning_", StringComparison.Ordinal)
+            ? "学習による候補順変更を適用" : "Nazunaの並べ替えを適用", recordDiagnostics, response);
+        else RecordDiagnostic("Nazuna応答あり。候補順の変更なし", allow: recordDiagnostics, result: response);
         return changedFinal ? assistedFinal : clauses;
     }
 
@@ -197,7 +205,7 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
                 {
                     _last[clauses[i].Reading] = list;
                     pairs.Add((clauses[i].Reading, list));
-                    changed = true;
+                    changed |= text != clauses[i].Text || !list.SequenceEqual(candidates[i]);
                 }
                 rankedCandidates[i] = list ?? candidates[i];
                 result[i] = new ConversionClause(clauses[i].Reading, text);
@@ -220,14 +228,16 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
         return details.ToArray();
     }
 
-    private void RecordApplied(NazunaClauseDiagnostic[] details, string status, bool allow)
+    private void RecordApplied(NazunaClauseDiagnostic[] details, string status, bool allow, ContextAssistResult? result = null)
     {
-        RecordDiagnostic(details.Length == 0 ? "Nazuna応答あり。候補順の変更なし" : status, details, allow);
+        RecordDiagnostic(details.Length == 0 ? "Nazuna応答あり。候補順の変更なし" : status, details, allow, result);
     }
 
-    private void RecordDiagnostic(string status, IReadOnlyList<Meltype.Composition.NazunaClauseDiagnostic>? details = null, bool allow = true)
+    private void RecordDiagnostic(string status, IReadOnlyList<Meltype.Composition.NazunaClauseDiagnostic>? details = null, bool allow = true, ContextAssistResult? result = null)
     {
-        if (allow && _diagnosticsAllowed()) Meltype.Composition.NazunaDiagnostics.Record(status, details);
+        if (allow && _diagnosticsAllowed()) Meltype.Composition.NazunaDiagnostics.Record(status, details,
+            result?.Outcome, result?.ElapsedMs, result?.ServerElapsedMs, result?.ClauseCount, result?.CandidateCount,
+            result?.EligibleClauseCount, result?.ProcessedClauseCount, result?.ChangedClauseCount);
     }
 
     /// <summary>文節の候補一覧。補助が並べ替えたならその順、そうでなければ主変換の候補。</summary>

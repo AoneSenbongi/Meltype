@@ -208,7 +208,7 @@ public static class MeltypeNativeBroker
             }
             using var converter = new NativeEngineConverter(engine, learning, () => !host.Private && preferences.Current.LearningEnabled);
             // 主変換の結果を、Meltype.exe の文脈補助 (Nazuna / Zenzai) で並べ替える。使えないときは主変換のまま
-            var assist = new ContextAssistConverter(converter, converter.Candidates, new ContextAssistClient(), () => !host.Private);
+            var assist = new ContextAssistConverter(converter, converter.Candidates, new ContextAssistClient(nativeBroker: true), () => !host.Private && preferences.Current.ContextAssist == "Nazuna", () => preferences.Current.ContextAssist);
             var endpoint = Environment.GetEnvironmentVariable("MELTYPE_CONTEXT_ENDPOINT");
             using var evaluator = string.IsNullOrEmpty(endpoint) ? null : new ZenzContextEvaluator(new Uri(endpoint));
             var userDictionary = new UserDictionary(Path.Combine(DataDirectory, "userdict.txt"));
@@ -357,6 +357,20 @@ public static class MeltypeNativeBroker
     }
     public static void Run(bool learning)
     {
+        var preferences = new InputPreferenceStore(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MeltypeNativeGoogle", "input-preferences.json"));
+        using var assist = new Meltype.ContextAssistServer(() =>
+        {
+            var settings = Settings.Load(Path.Combine(DataDirectory, "config.json"));
+            settings.ContextAssist = preferences.Current.ContextAssist switch
+            {
+                "Nazuna" => ContextAssist.Nazuna,
+                "Zenzai" => ContextAssist.Zenzai,
+                _ => ContextAssist.None,
+            };
+            return settings;
+        }, nativeBroker: true);
+        assist.Start();
         using var stopEvent = new EventWaitHandle(false, EventResetMode.ManualReset, "Local\\" + PipeName + ".Stop");
         stopEvent.Reset();
         using var cancellation = new CancellationTokenSource();

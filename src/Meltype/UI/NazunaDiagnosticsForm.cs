@@ -6,7 +6,7 @@ using Meltype.Composition;
 
 namespace Meltype.UI;
 
-internal sealed class NazunaDiagnosticsForm : Form
+public sealed class NazunaDiagnosticsForm : Form
 {
     private readonly TextBox _text;
     private readonly System.Windows.Forms.Timer _timer;
@@ -48,7 +48,16 @@ internal sealed class NazunaDiagnosticsForm : Form
         var builder = new StringBuilder();
         foreach (var entry in NazunaDiagnostics.ReadRecent())
         {
-            builder.Append(entry.Time.ToString("yyyy-MM-dd HH:mm:ss.fff")).Append("  ").AppendLine(entry.Status);
+            builder.Append(entry.Time.ToString("yyyy-MM-dd HH:mm:ss.fff")).Append("  ").Append(entry.Status);
+            if (entry.ElapsedMs is { } elapsed) builder.Append("  client=").Append(elapsed).Append("ms");
+            if (entry.ServerElapsedMs is { } server) builder.Append("  server=").Append(server).Append("ms");
+            if (entry.Outcome is { Length: > 0 } outcome) builder.Append("  outcome=").Append(outcome);
+            if (entry.ClauseCount is { } clauses) builder.Append("  clauses=").Append(clauses);
+            if (entry.CandidateCount is { } candidates) builder.Append("  candidates=").Append(candidates);
+            if (entry.EligibleClauseCount is { } eligible) builder.Append("  eligible=").Append(eligible);
+            if (entry.ProcessedClauseCount is { } processed) builder.Append("  processed=").Append(processed);
+            if (entry.ChangedClauseCount is { } changed) builder.Append("  changed=").Append(changed);
+            builder.AppendLine();
             foreach (var clause in entry.Clauses)
             {
                 builder.Append("  読み: ").AppendLine(clause.Reading);

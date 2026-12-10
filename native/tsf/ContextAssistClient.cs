@@ -8,6 +8,7 @@ using System.IO.Pipes;
 using System.Security.Principal;
 using System.Text;
 using System.Threading;
+using System.Diagnostics;
 using Meltype.Config;
 
 namespace Meltype.Composition;
@@ -18,12 +19,16 @@ public readonly record struct ContextAssistClause(string Reading, string Text, I
 /// <summary>文脈補助が返した文節の変更。Text が空なら第一候補はそのまま。Candidates が null なら候補一覧もそのまま。</summary>
 public readonly record struct ContextAssistChange(string Text, IReadOnlyList<string>? Candidates);
 
+public sealed record ContextAssistResult(IReadOnlyList<ContextAssistChange>? Changes, string Outcome,
+    long ElapsedMs, long ServerElapsedMs = 0, int ClauseCount = 0, int CandidateCount = 0,
+    int EligibleClauseCount = 0, int ProcessedClauseCount = 0, int ChangedClauseCount = 0);
+
 /// <summary>
 /// 文脈補助サービスへの問い合わせ。テストでは偽の相手に差し替える。
 /// </summary>
 public interface IContextAssistClient
 {
-    IReadOnlyList<ContextAssistChange>? Rewrite(string? leftContext, NazunaStyle style, string? rightContext, string reading,
+    ContextAssistResult Rewrite(string? leftContext, NazunaStyle style, string? rightContext, string reading,
         IReadOnlyList<ContextAssistClause> clauses, long deadline);
 }
 
@@ -32,12 +37,12 @@ public interface IContextAssistClient
 /// Meltype.exe が動いていない・応答しないときは null (主変換の結果をそのまま使う)。
 /// 待つのは最大 <see cref="TimeoutMs"/> ミリ秒。モデルは Meltype.exe 側に 1 つだけ載せる。
 /// </summary>
-public sealed class ContextAssistClient : IContextAssistClient
+public sealed class ContextAssistClient(bool nativeBroker = false) : IContextAssistClient
 {
     /// <summary>補助を待つ時間。変換キーを押してから結果を出すまでをこれ以上遅らせない。</summary>
     public const int TimeoutMs = 150;
 
-    private const int ProtocolVersion = 1;
+    private const int ProtocolVersion = 2;
 
     /// <summary>文脈補助サービスのパイプ名 (ログオンのユーザーごと)。</summary>
     public static string PipeName => "Meltype.ContextAssist." + WindowsIdentity.GetCurrent().User!.Value;
@@ -54,19 +59,22 @@ public sealed class ContextAssistClient : IContextAssistClient
     /// 文節を文脈で補助する。補助が無い・使えない・時間切れなら null。
     /// 返す列は clauses と同じ長さで、変更が無い文節は Text が空・Candidates が null。
     /// </summary>
-    public IReadOnlyList<ContextAssistChange>? Rewrite(string? leftContext, NazunaStyle style, string? rightContext, string reading,
+    public ContextAssistResult Rewrite(string? leftContext, NazunaStyle style, string? rightContext, string reading,
         IReadOnlyList<ContextAssistClause> clauses, long deadline)
     {
+        var timer = Stopwatch.StartNew();
+        var stage = "connect";
         var remaining = RemainingMs(deadline);
-        if (remaining <= 0) return null;
+        if (remaining <= 0) return new(null, "client_deadline_before_connect", timer.ElapsedMilliseconds, ClauseCount: clauses.Count);
         try
         {
             // ReadTimeout/WriteTimeout の設定はこの実行環境では例外になるため、非同期読み取りを
             // キャンセルトークンで打ち切る (期限までしか待たない)。サーバーは応答後に切断するので、読み切りで終わる。
             using var timeout = new CancellationTokenSource(remaining);
             using var pipe = ConnectWithRetry(timeout, deadline);
-            if (pipe is null) return null;
+
             var writer = new BinaryWriter(pipe, Encoding.UTF8, leaveOpen: true);
+            stage = "write";
             writer.Write(ProtocolVersion);
             writer.Write(leftContext ?? "");
             // 第3フィールドは表記スタイルの代わりに残り時間 (ms) を送る (サーバーは設定のスタイルを使う)。
@@ -83,6 +91,7 @@ public sealed class ContextAssistClient : IContextAssistClient
                 foreach (var candidate in clause.Candidates) writer.Write(candidate);
             }
             writer.Flush();
+            stage = "response";
             // 送信バッファはここで流し切る。破棄をスコープの出口に任せると、相手が切断したあとの
             // 書き込みで例外になり、読み取った答えまで null になってしまうため、ここで握りつぶして閉じる。
             try { writer.Dispose(); } catch (IOException) { }
@@ -94,28 +103,45 @@ public sealed class ContextAssistClient : IContextAssistClient
                 var read = pipe.ReadAsync(buffer, timeout.Token).AsTask().GetAwaiter().GetResult();
                 if (read == 0) break;
                 received.Write(buffer, 0, read);
-                if (received.Length > 1024 * 1024) return null;
+                if (received.Length > 1024 * 1024) return new(null, "response_too_large", timer.ElapsedMilliseconds, ClauseCount: clauses.Count);
             }
             received.Position = 0;
             using var reader = new BinaryReader(received, Encoding.UTF8);
-            if (reader.ReadInt32() == 0) return null;
+            var hasChanges = reader.ReadInt32() != 0;
+            var outcome = reader.ReadString();
+            var serverMs = reader.ReadInt32();
+            var clauseCount = reader.ReadInt32();
+            var totalCandidateCount = reader.ReadInt32();
+            var eligibleCount = reader.ReadInt32();
+            var processedCount = reader.ReadInt32();
+            var changedCount = reader.ReadInt32();
+            if (!hasChanges) return new(null, outcome, timer.ElapsedMilliseconds, serverMs, clauseCount, totalCandidateCount, eligibleCount, processedCount, changedCount);
             var count = reader.ReadInt32();
-            if (count < 0 || count > 100) return null;
+            if (count < 0 || count > 100) return new(null, "invalid_response_clause_count", timer.ElapsedMilliseconds, serverMs, clauseCount, totalCandidateCount, eligibleCount, processedCount, changedCount);
             var changes = new ContextAssistChange[count];
             for (var i = 0; i < count; i++)
             {
                 var text = reader.ReadString();
-                var candidateCount = reader.ReadInt32();
-                if (candidateCount < 0 || candidateCount > 1000) return null;
-                string[]? candidates = candidateCount == 0 ? null : new string[candidateCount];
-                for (var j = 0; j < candidateCount; j++) candidates![j] = reader.ReadString();
+                var responseCandidateCount = reader.ReadInt32();
+                if (responseCandidateCount < 0 || responseCandidateCount > 1000) return new(null, "invalid_response_candidate_count", timer.ElapsedMilliseconds, serverMs, clauseCount, totalCandidateCount, eligibleCount, processedCount, changedCount);
+                string[]? candidates = responseCandidateCount == 0 ? null : new string[responseCandidateCount];
+                for (var j = 0; j < responseCandidateCount; j++) candidates![j] = reader.ReadString();
                 changes[i] = new ContextAssistChange(text, candidates);
             }
-            return changes;
+            return new(changes, outcome, timer.ElapsedMilliseconds, serverMs, clauseCount, totalCandidateCount, eligibleCount, processedCount, changedCount);
         }
         catch (Exception ex) when (ex is TimeoutException or IOException or OperationCanceledException or UnauthorizedAccessException or InvalidOperationException)
         {
-            return null;
+            var outcome = ex switch
+            {
+                OperationCanceledException or TimeoutException => stage == "connect" ? "client_connect_timeout" : "client_response_timeout",
+                UnauthorizedAccessException => "client_pipe_access_denied",
+                InvalidOperationException => "client_pipe_unavailable",
+                EndOfStreamException => "server_disconnected_before_response",
+                IOException => stage == "connect" ? "client_pipe_unavailable" : stage == "write" ? "client_request_write_failed" : "server_disconnected_before_response",
+                _ => "client_error",
+            };
+            return new(null, outcome, timer.ElapsedMilliseconds, ClauseCount: clauses.Count);
         }
     }
 
@@ -123,11 +149,11 @@ public sealed class ContextAssistClient : IContextAssistClient
     /// サーバーは1接続ずつ受け付けるため、直前の接続の片付けと重なると一瞬見つからないことがある。
     /// 失敗したストリームは使い回せないので、試行ごとに作り直す。
     /// </summary>
-    private static NamedPipeClientStream? ConnectWithRetry(CancellationTokenSource timeout, long deadline)
+    private NamedPipeClientStream ConnectWithRetry(CancellationTokenSource timeout, long deadline)
     {
         for (var attempt = 0; ; attempt++)
         {
-            var pipe = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
+            var pipe = new NamedPipeClientStream(".", nativeBroker ? PipeName + ".Native" : PipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
             try
             {
                 pipe.ConnectAsync(timeout.Token).GetAwaiter().GetResult();

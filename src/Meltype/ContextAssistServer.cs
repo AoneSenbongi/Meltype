@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Yukishiro
 
 using System.IO.Pipes;
+using System.Diagnostics;
 using System.Security.Principal;
 using System.Text;
 using Meltype.Composition;
@@ -13,12 +14,13 @@ namespace Meltype;
 /// TSF と Meltype キーボードに、文脈補助 (Nazuna / Zenzai) の答えを返す。モデルは Meltype.exe に 1 つだけ載せる。
 /// 名前付きパイプで 1 要求 1 応答。設定で選ばれている補助だけを読み込み、応答が 150ms を超えたら主変換の結果のまま (状態 0) を返す。
 /// </summary>
-internal sealed class ContextAssistServer : IDisposable
+public sealed class ContextAssistServer : IDisposable
 {
-    private const int ProtocolVersion = 1;
+    private const int ProtocolVersion = 2;
     private const int WaitMs = 150;
 
     private readonly Func<Settings> _settings;
+    private readonly string _pipeName;
     private readonly CancellationTokenSource _stop = new();
     private readonly object _gate = new();
     private readonly AssistLearning _assistLearning;
@@ -26,9 +28,10 @@ internal sealed class ContextAssistServer : IDisposable
     private ZenzaiHolder? _zenzai;
     private Task? _loop;
 
-    public ContextAssistServer(Func<Settings> settings)
+    public ContextAssistServer(Func<Settings> settings, bool nativeBroker = false)
     {
         _settings = settings;
+        _pipeName = nativeBroker ? PipeName + ".Native" : PipeName;
         _assistLearning = new AssistLearning(Path.Combine(AppPaths.DataDirectory, "assist-learning.jsonl"));
     }
 
@@ -65,7 +68,7 @@ internal sealed class ContextAssistServer : IDisposable
             NamedPipeServerStream? pipe = null;
             try
             {
-                pipe = new NamedPipeServerStream(PipeName, PipeDirection.InOut, 1, PipeTransmissionMode.Byte,
+                pipe = new NamedPipeServerStream(_pipeName, PipeDirection.InOut, 1, PipeTransmissionMode.Byte,
                     PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
                 await pipe.WaitForConnectionAsync(_stop.Token);
                 var connected = pipe;
@@ -91,15 +94,18 @@ internal sealed class ContextAssistServer : IDisposable
 
     private void Handle(NamedPipeServerStream pipe)
     {
+        var timer = Stopwatch.StartNew();
         var startedAt = Environment.TickCount64;
         long deadline;
+        int clauseCount = 0, eligibleCount = 0, processedCount = 0, changedCount = 0;
+        var outcome = "invalid_request";
         try
         {
             // 非同期パイプでは ReadTimeout/WriteTimeout の設定自体が例外になるため設定しない。
             // 壊れた相手はクライアント側のタイムアウトで切れるので、読み取りはその切断で終わる。
             using var reader = new BinaryReader(pipe, Encoding.UTF8, leaveOpen: true);
             using var writer = new BinaryWriter(pipe, Encoding.UTF8, leaveOpen: true);
-            if (reader.ReadInt32() != ProtocolVersion) { WriteNone(writer); return; }
+            if (reader.ReadInt32() != ProtocolVersion) { WriteResponse(writer, false, "protocol_version_mismatch", timer, 0, 0, 0, 0, 0); return; }
             var left = reader.ReadString();
             // 第3フィールドは以前は表記スタイルだったが、現在はクライアントの残り時間 (ms)。
             // 大きすぎる生成を裏で続けさせないよう、クライアントの制限をそのまま期限にする。
@@ -108,30 +114,35 @@ internal sealed class ContextAssistServer : IDisposable
             var right = reader.ReadString();
             var reading = reader.ReadString();
             var count = reader.ReadInt32();
-            if (count < 0 || count > 100) { WriteNone(writer); return; }
+            if (count < 0 || count > 100) { WriteResponse(writer, false, "invalid_clause_count", timer, 0, 0, 0, 0, 0); return; }
+            clauseCount = count;
+            var totalCandidates = 0;
             var clauses = new ConversionClause[count];
             var candidates = new IReadOnlyList<string>[count];
             for (var i = 0; i < count; i++)
             {
                 var clauseReading = reader.ReadString();
                 var text = reader.ReadString();
-                var candidateCount = reader.ReadInt32();
-                if (candidateCount < 0 || candidateCount > 1000) { WriteNone(writer); return; }
-                var list = new string[candidateCount];
-                for (var j = 0; j < candidateCount; j++) list[j] = reader.ReadString();
+                var itemCandidateCount = reader.ReadInt32();
+                if (itemCandidateCount < 0 || itemCandidateCount > 1000) { WriteResponse(writer, false, "invalid_candidate_count", timer, clauseCount, totalCandidates, eligibleCount, processedCount, changedCount); return; }
+                var list = new string[itemCandidateCount];
+                for (var j = 0; j < itemCandidateCount; j++) list[j] = reader.ReadString();
                 clauses[i] = new ConversionClause(clauseReading, text);
                 candidates[i] = list;
+                totalCandidates += list.Length;
+                if (list.Length > 1) eligibleCount++;
             }
 
             var settings = _settings();
-            var (texts, lists) = settings.ContextAssist switch
+            (string?[] Texts, IReadOnlyList<string>?[] Lists) result = settings.ContextAssist switch
             {
-                ContextAssist.Nazuna => Rerank(settings, left, right, clauses, candidates, deadline),
+                ContextAssist.Nazuna => Rerank(settings, left, right, clauses, candidates, deadline, out outcome, out processedCount, out changedCount),
                 ContextAssist.Zenzai => Generate(left, reading, clauses, deadline),
                 _ => None,
             };
-            if (texts.Length == 0) { WriteNone(writer); return; }
-            writer.Write(1);
+            var (texts, lists) = result;
+            if (texts.Length == 0) { WriteResponse(writer, false, outcome == "invalid_request" ? "no_result" : outcome, timer, clauseCount, totalCandidates, eligibleCount, processedCount, changedCount); return; }
+            WriteResponse(writer, true, outcome == "invalid_request" ? "applied" : outcome, timer, clauseCount, totalCandidates, eligibleCount, processedCount, changedCount);
             writer.Write(texts.Length);
             for (var i = 0; i < texts.Length; i++)
             {
@@ -152,38 +163,63 @@ internal sealed class ContextAssistServer : IDisposable
         }
     }
 
-    private static void WriteNone(BinaryWriter writer)
+    private static void WriteResponse(BinaryWriter writer, bool hasChanges, string outcome, Stopwatch timer,
+        int clauses, int candidates, int eligible, int processed, int changed)
     {
-        writer.Write(0);
+        writer.Write(hasChanges ? 1 : 0);
+        writer.Write(outcome);
+        writer.Write((int)Math.Min(int.MaxValue, timer.ElapsedMilliseconds));
+        writer.Write(clauses);
+        writer.Write(candidates);
+        writer.Write(eligible);
+        writer.Write(processed);
+        writer.Write(changed);
         writer.Flush();
     }
 
     private static (string?[] Texts, IReadOnlyList<string>?[] Lists) None => ([], []);
 
     private (string?[] Texts, IReadOnlyList<string>?[] Lists) Rerank(Settings settings, string left, string right,
-        IReadOnlyList<ConversionClause> clauses, IReadOnlyList<IReadOnlyList<string>> candidates, long deadline)
+        IReadOnlyList<ConversionClause> clauses, IReadOnlyList<IReadOnlyList<string>> candidates, long deadline,
+        out string outcome, out int processed, out int changedClauses)
     {
+        processed = 0;
+        changedClauses = 0;
         var nazuna = GetNazuna();
-        if (nazuna is null) return None;
+        if (nazuna is null) { outcome = "nazuna_model_unavailable"; return None; }
         var style = NazunaConverter.StyleTag(settings.NazunaStyle);
         var texts = new string?[clauses.Count];
         var lists = new IReadOnlyList<string>?[clauses.Count];
         var changed = false;
+        var modelAnswered = 0;
+        var nazunaChanged = 0;
+        var learningChanged = 0;
         for (var i = 0; i < clauses.Count; i++)
         {
             // 期限を過ぎたら残りの文節は並べ替えずに返す (長い文で応答が伸びないようにする)
-            if (Environment.TickCount64 > deadline) break;
+            if (Environment.TickCount64 > deadline) { outcome = "server_deadline_exceeded"; break; }
             var list = candidates[i];
             if (list.Count <= 1) continue;
+            processed++;
             var reranked = nazuna.Rerank(left, style, right, list, deadline);
+            if (reranked is { Count: > 0 }) modelAnswered++;
+
             // 選び直しの学習を反映する (モデルが間に合わなくても、学習だけは効かせる)
             var boosted = _assistLearning.Boost(left, clauses[i].Reading, reranked is { Count: > 0 } ? reranked : list);
             if (boosted.Count == 0) continue;
-            if (reranked is null && boosted.SequenceEqual(list)) continue;
+            if (boosted.SequenceEqual(list) && boosted[0] == clauses[i].Text) continue;
+            if (reranked is { Count: > 0 } && !reranked.SequenceEqual(list)) nazunaChanged++;
+            if (!boosted.SequenceEqual(reranked ?? list)) learningChanged++;
             texts[i] = boosted[0];
             lists[i] = boosted;
             changed = true;
+            changedClauses++;
         }
+        if (changed) outcome = nazunaChanged > 0 ? "nazuna_rerank_applied"
+            : learningChanged > 0 ? "learning_applied_without_nazuna_order_change" : "applied";
+        else if (Environment.TickCount64 > deadline) outcome = "server_deadline_exceeded";
+        else if (processed == 0) outcome = "no_eligible_clauses";
+        else outcome = modelAnswered == 0 ? "nazuna_no_candidate_scores" : "no_candidate_order_change";
         return changed ? (texts, lists) : None;
     }
 

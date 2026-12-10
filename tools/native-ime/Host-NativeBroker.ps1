@@ -1,4 +1,4 @@
-﻿param([switch]$Learning, [string]$PackageRoot)
+param([switch]$Learning, [string]$PackageRoot)
 $ErrorActionPreference = 'Stop'
 $workspace = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $build = Join-Path $workspace 'experimental-build'
@@ -23,6 +23,16 @@ if ((Test-Path (Join-Path $residentDir 'Meltype.portable')) -and (Test-Path (Joi
     $env:MELTYPE_DATA_DIR = Join-Path $residentDir 'data'
 }
 try {
+    $nazuna = Join-Path $build 'nazuna'
+    $zenzai = Join-Path $build 'zenzai'
+    if (Test-Path -LiteralPath (Join-Path $nazuna 'llama.dll')) {
+        $env:MELTYPE_NAZUNA_LIBRARY = Join-Path $nazuna 'llama.dll'
+        $env:MELTYPE_NAZUNA_MODEL = (Get-ChildItem -LiteralPath $nazuna -Filter '*.gguf' -File | Select-Object -First 1).FullName
+    }
+    if (Test-Path -LiteralPath (Join-Path $zenzai 'llama-server.exe')) {
+        $env:MELTYPE_ZENZAI_SERVER = Join-Path $zenzai 'llama-server.exe'
+        $env:MELTYPE_ZENZAI_MODEL = (Get-ChildItem -LiteralPath $zenzai -Filter '*.gguf' -File | Select-Object -First 1).FullName
+    }
     . (Join-Path $PSScriptRoot 'NativeContextModel.ps1')
     $model=Start-NativeContextModel $loadRoot $build
     if($model){$env:MELTYPE_CONTEXT_ENDPOINT=$model.Endpoint}

@@ -1,4 +1,4 @@
-﻿param([Parameter(Mandatory)][string]$Runtime,[Parameter(Mandatory)][string]$ModelAssets)
+param([Parameter(Mandatory)][string]$Runtime,[Parameter(Mandatory)][string]$ModelAssets)
 $ErrorActionPreference = 'Stop'
 $workspace = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $Runtime = (Resolve-Path -LiteralPath $Runtime).Path
@@ -47,6 +47,14 @@ $stageDocs=Join-Path $stage 'docs'
 New-Item -ItemType Directory -Path $stageDocs -Force|Out-Null
 Copy-Item -LiteralPath (Join-Path $workspace 'docs/NATIVE_SEARCH.md') -Destination (Join-Path $stageDocs 'NATIVE_SEARCH.md')
 Copy-Item -LiteralPath (Join-Path $workspace 'docs/NATIVE_RELEASE_UPDATE.md') -Destination (Join-Path $stageDocs 'NATIVE_RELEASE_UPDATE.md')
+Copy-Item -LiteralPath (Join-Path $workspace 'docs/NAZUNA_DIAGNOSTICS.md') -Destination $stageDocs
+foreach ($model in @('nazuna','zenzai')) {
+    $assets = Join-Path $workspace "native/$model/bin"
+    if (-not (Get-ChildItem -LiteralPath $assets -Filter '*.gguf' -File -ErrorAction SilentlyContinue)) {
+        throw "Missing bundled model: $model"
+    }
+    Copy-Item -LiteralPath $assets -Destination (Join-Path $stage "experimental-build/$model") -Recurse
+}
 # Ship the plain-text guide, separate model explanation, and referenced illustrations.
 $readme = (Get-Content -LiteralPath (Join-Path $workspace 'README.txt') -Raw) + "`n" +
     (Get-Content -LiteralPath (Join-Path $workspace 'docs/ZENZ.txt') -Raw)

@@ -81,15 +81,23 @@ try {
     }
     $context.State | Add-Member NoteProperty BaseVersion '1.3.0' -Force
     $context.State | Add-Member NoteProperty SearchPackage (Get-NativeSearchPackageName) -Force
-    $context.State | Add-Member NoteProperty NativeVersion '2.1.0-rc.1' -Force
+    $context.State | Add-Member NoteProperty NativeVersion '2.1.1' -Force
     $context.State | ConvertTo-Json | Set-Content (Join-Path $context.Root 'experimental-build/native-ime-install.json') -Encoding UTF8
     if ($autoEnabled) { & (Join-Path $PSScriptRoot 'Set-InstalledNativeAutoStart.ps1') }
     & (Join-Path $PSScriptRoot 'Set-NativeShortcuts.ps1') -WorkspaceRoot $context.Root
+    foreach ($model in @('nazuna','zenzai')) {
+        $sourceModel = Join-Path $workspace "experimental-build/$model"
+        $targetModel = Join-Path $context.Root "experimental-build/$model"
+        if ($sourceModel -ne $targetModel -and (Test-Path -LiteralPath $sourceModel)) {
+            New-Item -ItemType Directory -Path $targetModel -Force | Out-Null
+            Copy-Item -Path (Join-Path $sourceModel '*') -Destination $targetModel -Force
+        }
+    }
     & (Join-Path $scripts 'Start-NativeIme.ps1')
     # Shortcuts reopen the installed root. Its update source must now be this release,
     # rather than the old extracted payload that would offer a downgrade.
     Sync-NativeInstalledUpdateSource $workspace $context.Root
-    Write-Output 'Updated to Meltype Native Google 2.1.0-rc.1. Google dictionaries and learning data were preserved. Reopen input applications to load the new native DLL.'
+    Write-Output 'Updated to Meltype Native Google 2.1.1. Google dictionaries and learning data were preserved. Reopen input applications to load the new native DLL.'
 } catch {
     $failure = $_
     if($failure.Exception.Data['NativeRegistrationMayHaveChanged']){$registrationChanged=$true}

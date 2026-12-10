@@ -21,12 +21,12 @@ internal static class ContextAssistConverterTests
         public IReadOnlyList<ContextAssistClause>? Sent { get; private set; }
         public int Calls { get; private set; }
 
-        public IReadOnlyList<ContextAssistChange>? Rewrite(string? leftContext, NazunaStyle style, string? rightContext, string reading,
+        public ContextAssistResult Rewrite(string? leftContext, NazunaStyle style, string? rightContext, string reading,
             IReadOnlyList<ContextAssistClause> clauses, long deadline)
         {
             Calls++;
             Sent = clauses;
-            return changes;
+            return new ContextAssistResult(changes, changes is null ? "no_result" : "applied", 0);
         }
     }
 

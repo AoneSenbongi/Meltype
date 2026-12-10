@@ -21,7 +21,7 @@ $mutex = [Threading.Mutex]::new($false, ('Local\Meltype.NativePanel.' + $sid), [
 $showEvent = [Threading.EventWaitHandle]::new($false, [Threading.EventResetMode]::AutoReset, ('Local\Meltype.NativePanel.Show.' + $sid))
 if (-not $created -and -not $RenderTo) { $showEvent.Set() | Out-Null; $mutex.Dispose(); $showEvent.Dispose(); return }
 $form = [Windows.Forms.Form]::new()
-$form.Text = 'Meltype 2.1.0-rc.1 · Windows IME'
+$form.Text = 'Meltype 2.1.1 · Windows IME'
 $form.ClientSize = [Drawing.Size]::new(1180, 766)
 $form.MinimumSize = [Drawing.Size]::new(1196, 765)
 $form.StartPosition = 'CenterScreen'
@@ -109,6 +109,25 @@ $assistChoice.Add_SelectionChangeCommitted({
     } catch { Show-NativeGuiError ($_ | Out-String) }
 })
 $engineRow.Controls.Add($assistChoice)
+$diagnosticsButton = [Windows.Forms.Button]::new()
+$diagnosticsButton.Text = 'Nazunaの変換診断'
+$diagnosticsButton.AutoSize = $true
+$diagnosticsButton.Add_Click({
+    try {
+        $context = Get-NativeGuiContext $workspace
+        if (-not $context.Installed) { throw 'Windows IMEをインストールしてください。' }
+        $residentDir = Join-Path $env:LOCALAPPDATA 'Programs\Meltype'
+        if ((Test-Path (Join-Path $residentDir 'Meltype.portable')) -and (Test-Path (Join-Path $residentDir 'Meltype.exe'))) {
+            $env:MELTYPE_DATA_DIR = Join-Path $residentDir 'data'
+        }
+        $package = $context.State.PackageRoot
+        [Reflection.Assembly]::LoadFrom((Join-Path $package 'Meltype.Core.dll')) | Out-Null
+        $app = [Reflection.Assembly]::LoadFrom((Join-Path $package 'Meltype.dll'))
+        $dialog = [Activator]::CreateInstance($app.GetType('Meltype.UI.NazunaDiagnosticsForm', $true))
+        $dialog.Show($form)
+    } catch { Show-NativeGuiError ($_ | Out-String) }
+})
+$engineRow.Controls.Add($diagnosticsButton)
 $buttons = @{}
 $script:actionProcess = $null; $script:resultFile = $null; $script:quitting = $false
 function Show-NativeGuiError([string]$Details) {

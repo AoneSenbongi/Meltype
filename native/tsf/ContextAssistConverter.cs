@@ -15,7 +15,7 @@ namespace Meltype.Composition;
 /// 差し替えた候補列は <see cref="Candidates"/> でも返す (候補ウィンドウに反映する)。
 /// ライブ変換中は待たず、裏で計算してキャッシュする (次の表示や確定変換で効く)。
 /// </summary>
-public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, IReadOnlyList<string>> candidateSource, IContextAssistClient client, Func<bool>? diagnosticsAllowed = null, Func<string>? assistMode = null) : IKanjiConverter, ILearningConverter
+public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, IReadOnlyList<string>> candidateSource, IContextAssistClient client, Func<bool>? diagnosticsAllowed = null, Func<string>? assistMode = null, Func<bool>? deferAssist = null) : IKanjiConverter, ILearningConverter
 {
     private readonly Func<bool> _diagnosticsAllowed = diagnosticsAllowed ?? (() => false);
     // 助詞だけの文節は並べ替えない (文脈で意味が変わらないので、Google の順序のままが自然)
@@ -67,7 +67,8 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
             + "\0" + string.Join("\0", candidates.SelectMany(c => c));
         var readingKey = mode + "\0" + hiragana + "\0" + string.Join("\0", clauses.Select(c => c.Reading + "=" + c.Text));
 
-        if (AssistGate.LiveBudgetMs.Value > 0)
+        var defer = deferAssist?.Invoke() == true;
+        if (defer || AssistGate.LiveBudgetMs.Value > 0)
         {
             // ライブ変換: キャッシュがあればそれを使い、無ければ裏で計算しながら主変換をそのまま返す (打鍵を止めない)。
             // 答えが揃えば次の表示や確定変換でキャッシュから効く。
@@ -75,8 +76,12 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
             string? cacheStatus;
             lock (_gate)
             {
-                if (!TryGetCachedAssist(key, readingKey, clauses, out cached, out cacheStatus) && !_assistInflight.Add(key))
-                    return clauses;
+                if (!TryGetCachedAssist(key, readingKey, clauses, out cached, out cacheStatus))
+                {
+                    _last.Clear();
+                    if ((defer && _assistInflight.Count > 0) || !_assistInflight.Add(key))
+                        return clauses;
+                }
             }
             if (cached is not null) { RecordDiagnostic(cacheStatus!, cached.Details, allow: recordDiagnostics); return cached.Clauses; }
             var capturedClauses = clauses;
@@ -89,7 +94,7 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
                     var response = client.Rewrite(context, NazunaStyle.Standard, rightContext ?? "", hiragana, capturedRequest, Environment.TickCount64 + ContextAssistClient.TimeoutMs);
                     if (response.Changes is { } changes && changes.Count == capturedClauses.Count)
                     {
-                        var assisted = ApplyChanges(capturedClauses, capturedCandidates, changes, out _, out var ranked, out var rankedPairs);
+                        var assisted = ApplyChanges(capturedClauses, capturedCandidates, changes, out _, out var ranked, out var rankedPairs, publishCandidates: false);
                         var details = BuildDetails(capturedClauses, capturedCandidates, ranked);
                         RecordApplied(details, response.Outcome.StartsWith("learning_", StringComparison.Ordinal)
                             ? "学習による候補順変更（次回変換で適用）" : "Nazunaの順位計算完了（次回変換で適用）", recordDiagnostics, response);
@@ -177,7 +182,7 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
     }
 
     private ConversionClause[] ApplyChanges(IReadOnlyList<ConversionClause> clauses, IReadOnlyList<string>[] candidates, IReadOnlyList<ContextAssistChange> changes,
-        out bool changed, out IReadOnlyList<string>[] rankedCandidates, out (string Reading, IReadOnlyList<string> Candidates)[] rankedPairs)
+        out bool changed, out IReadOnlyList<string>[] rankedCandidates, out (string Reading, IReadOnlyList<string> Candidates)[] rankedPairs, bool publishCandidates = true)
     {
         var result = new ConversionClause[clauses.Count];
         rankedCandidates = new IReadOnlyList<string>[clauses.Count];
@@ -185,7 +190,7 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
         changed = false;
         lock (_gate)
         {
-            _last.Clear();
+            if (publishCandidates) _last.Clear();
             for (var i = 0; i < clauses.Count; i++)
             {
                 var text = clauses[i].Text;
@@ -203,7 +208,7 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
                 }
                 if (list is not null)
                 {
-                    _last[clauses[i].Reading] = list;
+                    if (publishCandidates) _last[clauses[i].Reading] = list;
                     pairs.Add((clauses[i].Reading, list));
                     changed |= text != clauses[i].Text || !list.SequenceEqual(candidates[i]);
                 }

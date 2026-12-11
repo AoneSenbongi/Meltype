@@ -140,6 +140,19 @@ public static class MeltypeNativeBroker
         } catch(Win32Exception) {return false;}
         finally {if(token!=IntPtr.Zero)CloseHandle(token);if(process!=IntPtr.Zero)CloseHandle(process);}
     }
+    private static bool IsChromeClient(NamedPipeServerStream pipe)
+    {
+        if (!GetNamedPipeClientProcessId(pipe.SafePipeHandle, out var pid)) return false;
+        try
+        {
+            using var process = System.Diagnostics.Process.GetProcessById((int)pid);
+            return string.Equals(process.ProcessName, "chrome", StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Win32Exception)
+        {
+            return false;
+        }
+    }
     public static string PipeName => "Meltype.NativeComposition." + WindowsIdentity.GetCurrent().User.Value;
     public static NamedPipeServerStream CreateListener(string name, bool first)
         => new NamedPipeServerStream(name, PipeDirection.InOut, 32, PipeTransmissionMode.Byte,
@@ -189,6 +202,7 @@ public static class MeltypeNativeBroker
         using (pipe)
         {
             if(!IsTrustedClient(pipe,packageSid)) return;
+            var deferAssist = IsChromeClient(pipe);
             var host = new Host();
             var gate = new CaptureGate(() => { });
 
@@ -214,7 +228,7 @@ public static class MeltypeNativeBroker
             using var converter = new NativeEngineConverter(engine, learning,
                 () => !host.Private && preferences.Current.LearningEnabled, FineClauses);
             // 主変換の結果を、Meltype.exe の文脈補助 (Nazuna / Zenzai) で並べ替える。使えないときは主変換のまま
-            var assist = new ContextAssistConverter(converter, converter.Candidates, new ContextAssistClient(nativeBroker: true), () => !host.Private && preferences.Current.ContextAssist == "Nazuna", () => preferences.Current.ContextAssist);
+            var assist = new ContextAssistConverter(converter, converter.Candidates, new ContextAssistClient(nativeBroker: true), () => !host.Private && preferences.Current.ContextAssist == "Nazuna", () => preferences.Current.ContextAssist, () => deferAssist);
             var endpoint = Environment.GetEnvironmentVariable("MELTYPE_CONTEXT_ENDPOINT");
             using var evaluator = string.IsNullOrEmpty(endpoint) ? null : new ZenzContextEvaluator(new Uri(endpoint));
             var userDictionary = new UserDictionary(Path.Combine(DataDirectory, "userdict.txt"));

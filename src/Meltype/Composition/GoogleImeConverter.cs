@@ -13,6 +13,7 @@ public sealed class GoogleImeConverter : IKanjiConverter, ILearningConverter
     private readonly Func<byte[], byte[]> _transport;
     private readonly bool _learning;
     public Func<bool> LearningEnabled { get; init; } = () => true;
+    public Func<bool> FineClauses { get; init; } = () => false;
     private bool CanLearn => _learning && LearningEnabled();
     private readonly object _gate = new();
     private readonly Dictionary<string, IReadOnlyList<string>> _candidates = new(StringComparer.Ordinal);
@@ -47,7 +48,12 @@ public sealed class GoogleImeConverter : IKanjiConverter, ILearningConverter
         if (hiragana.Length is 0 or > 512 || hiragana.Any(char.IsControl)) return null;
         lock (_gate)
         {
-            if (hiragana.Length <= 100) return ConvertCore(hiragana, context);
+            if (hiragana.Length <= 100)
+            {
+                if (FineClauses() && ConvertCore(hiragana, context, fineClauses: true) is { } refined)
+                    return refined;
+                return ConvertCore(hiragana, context);
+            }
             var result = new List<ConversionClause>();
             var offset = 0;
             var deadline = Stopwatch.StartNew();
@@ -68,7 +74,7 @@ public sealed class GoogleImeConverter : IKanjiConverter, ILearningConverter
         }
     }
 
-    private IReadOnlyList<ConversionClause>? ConvertCore(string hiragana, string? context, Stopwatch? operationDeadline = null, bool singleClause = false)
+    private IReadOnlyList<ConversionClause>? ConvertCore(string hiragana, string? context, Stopwatch? operationDeadline = null, bool singleClause = false, bool fineClauses = false)
     {
         if (hiragana.Length is 0 or > 100 || hiragana.Any(char.IsControl)) return null;
         ulong session = 0;
@@ -115,20 +121,48 @@ public sealed class GoogleImeConverter : IKanjiConverter, ILearningConverter
                 if (clauses.Count != 1) return null;
             }
             var offset = 0;
+            var resizeBudget = fineClauses ? 4 : 0;
+            var originalText = fineClauses ? string.Concat(clauses.Select(c => c.Text)) : null;
+            for (var index = 0; index < clauses.Count; index++)
+            {
+                if (index > 0) output = Call(3, Proto.Blob(3, Proto.Number(3, 7))); // RIGHT
+                while (resizeBudget > 0 && clauses[index].Reading.Length > 8)
+                {
+                    resizeBudget--;
+                    // SHIFT+LEFT shortens the focused clause and reconverts the remainder.
+                    var resized = Call(3, Proto.Blob(3, Proto.Number(3, 6).Concat(Proto.Number(4, 4)).ToArray()));
+                    var revised = resized.Message(5).Groups(2)
+                        .Select(p => new ConversionClause(p.Text(6), p.Text(4))).ToList();
+                    if (revised.Count <= index || revised.Any(c => c.Reading.Length == 0) ||
+                        !SameReading(string.Concat(revised.Select(c => c.Reading)), hiragana) ||
+                        !revised.Take(index).SequenceEqual(clauses.Take(index)))
+                        return null;
+                    output = resized;
+                    if (revised[index].Reading.Length >= clauses[index].Reading.Length)
+                    {
+                        if (!revised.SequenceEqual(clauses)) return null;
+                        break;
+                    }
+                    clauses = revised;
+                }
+                var original = hiragana.Substring(offset, clauses[index].Reading.Length);
+                offset += original.Length;
+                var text = RestoreSymbolWidth(clauses[index].Text, original);
+                var words = output.Message(14).Messages(2).Select(p => p.Text(4)).Where(t => t.Length > 0).ToList();
+                if (words.Count == 0) words = output.Message(6).Groups(3).Select(p => p.Text(5)).Where(t => t.Length > 0).ToList();
+                _candidates[original] = words.Select(w => RestoreSymbolWidth(w, original)).Prepend(text).Distinct().ToArray();
+                if (_contextCandidates.Count > 256) _contextCandidates.Clear();
+                _contextCandidates[original] = _candidates[original];
+            }
+            if (fineClauses && string.Concat(clauses.Select(c => c.Text)) != originalText)
+                return null;
+
+            offset = 0;
             for (var i = 0; i < clauses.Count; i++)
             {
                 var original = hiragana.Substring(offset, clauses[i].Reading.Length);
                 clauses[i] = new ConversionClause(original, RestoreSymbolWidth(clauses[i].Text, original));
                 offset += original.Length;
-            }
-            for (var index = 0; index < clauses.Count; index++)
-            {
-                if (index > 0) output = Call(3, Proto.Blob(3, Proto.Number(3, 7))); // RIGHT: focus next clause
-                var words = output.Message(14).Messages(2).Select(p => p.Text(4)).Where(t => t.Length > 0).ToList();
-                if (words.Count == 0) words = output.Message(6).Groups(3).Select(p => p.Text(5)).Where(t => t.Length > 0).ToList();
-                _candidates[clauses[index].Reading] = words.Select(w => RestoreSymbolWidth(w, clauses[index].Reading)).Prepend(clauses[index].Text).Distinct().ToArray();
-                if (_contextCandidates.Count > 256) _contextCandidates.Clear();
-                _contextCandidates[clauses[index].Reading] = _candidates[clauses[index].Reading];
             }
             return clauses;
         }

@@ -21,7 +21,7 @@ $mutex = [Threading.Mutex]::new($false, ('Local\Meltype.NativePanel.' + $sid), [
 $showEvent = [Threading.EventWaitHandle]::new($false, [Threading.EventResetMode]::AutoReset, ('Local\Meltype.NativePanel.Show.' + $sid))
 if (-not $created -and -not $RenderTo) { $showEvent.Set() | Out-Null; $mutex.Dispose(); $showEvent.Dispose(); return }
 $form = [Windows.Forms.Form]::new()
-$form.Text = 'Meltype 2.1.1 · Windows IME'
+$form.Text = 'Meltype 2.1.2-rc.1 · Windows IME'
 $form.ClientSize = [Drawing.Size]::new(1180, 766)
 $form.MinimumSize = [Drawing.Size]::new(1196, 765)
 $form.StartPosition = 'CenterScreen'
@@ -109,8 +109,20 @@ $assistChoice.Add_SelectionChangeCommitted({
     } catch { Show-NativeGuiError ($_ | Out-String) }
 })
 $engineRow.Controls.Add($assistChoice)
+$fineClausesChoice = [Windows.Forms.CheckBox]::new()
+$fineClausesChoice.Text = 'Nazunaの文節を細かくする'
+$fineClausesChoice.AutoSize = $true
+$fineClausesChoice.Margin = [Windows.Forms.Padding]::new(8,7,4,4)
+$fineClausesChoice.Checked = (Get-NativeInputPreferences).NazunaFineClauses
+$fineClausesChoice.Add_CheckedChanged({
+    try {
+        $current = Get-NativeInputPreferences
+        Save-NativeInputPreferences $current.Comma $current.Period $current.LearningEnabled -Options @{NazunaFineClauses=$fineClausesChoice.Checked}
+    } catch { Show-NativeGuiError ($_ | Out-String) }
+})
+$engineRow.Controls.Add($fineClausesChoice)
 $diagnosticsButton = [Windows.Forms.Button]::new()
-$diagnosticsButton.Text = 'Nazunaの変換診断'
+$diagnosticsButton.Text = 'Nazuna判定ログ'
 $diagnosticsButton.AutoSize = $true
 $diagnosticsButton.Add_Click({
     try {
@@ -124,7 +136,7 @@ $diagnosticsButton.Add_Click({
         [Reflection.Assembly]::LoadFrom((Join-Path $package 'Meltype.Core.dll')) | Out-Null
         $app = [Reflection.Assembly]::LoadFrom((Join-Path $package 'Meltype.dll'))
         $dialog = [Activator]::CreateInstance($app.GetType('Meltype.UI.NazunaDiagnosticsForm', $true))
-        $dialog.Show($form)
+        try { $null = $dialog.ShowDialog($form) } finally { $dialog.Dispose() }
     } catch { Show-NativeGuiError ($_ | Out-String) }
 })
 $engineRow.Controls.Add($diagnosticsButton)

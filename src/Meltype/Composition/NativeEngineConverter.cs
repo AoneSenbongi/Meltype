@@ -13,11 +13,11 @@ public sealed class NativeEngineConverter : IKanjiConverter, ILearningConverter,
     private MsImeKanjiConverter? _microsoft;
     private WinRtCandidates? _candidates;
 
-    public NativeEngineConverter(string engine, bool learning, Func<bool> learningEnabled)
+    public NativeEngineConverter(string engine, bool learning, Func<bool> learningEnabled, Func<bool>? fineClauses = null)
     {
         if (engine != "Microsoft")
         {
-            _google = new GoogleImeConverter(learning) { LearningEnabled = learningEnabled };
+            _google = new GoogleImeConverter(learning) { LearningEnabled = learningEnabled, FineClauses = fineClauses ?? (() => false) };
             return;
         }
         EnsureMicrosoft();

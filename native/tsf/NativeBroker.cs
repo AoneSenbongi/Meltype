@@ -206,7 +206,13 @@ public static class MeltypeNativeBroker
                     return final ? Verdict.English : Verdict.Undecided;
                 return verdict;
             }
-            using var converter = new NativeEngineConverter(engine, learning, () => !host.Private && preferences.Current.LearningEnabled);
+            bool FineClauses()
+            {
+                var current = preferences.Current;
+                return current.ContextAssist == "Nazuna" && current.NazunaFineClauses;
+            }
+            using var converter = new NativeEngineConverter(engine, learning,
+                () => !host.Private && preferences.Current.LearningEnabled, FineClauses);
             // 主変換の結果を、Meltype.exe の文脈補助 (Nazuna / Zenzai) で並べ替える。使えないときは主変換のまま
             var assist = new ContextAssistConverter(converter, converter.Candidates, new ContextAssistClient(nativeBroker: true), () => !host.Private && preferences.Current.ContextAssist == "Nazuna", () => preferences.Current.ContextAssist);
             var endpoint = Environment.GetEnvironmentVariable("MELTYPE_CONTEXT_ENDPOINT");

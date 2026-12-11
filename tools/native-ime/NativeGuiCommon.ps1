@@ -1,4 +1,4 @@
-﻿function Test-NativeBrokerRunning([string]$UserSid) {
+function Test-NativeBrokerRunning([string]$UserSid) {
     $mutex = $null
     try {
         $mutex = [Threading.Mutex]::OpenExisting(('Local\Meltype.NativeComposition.' + $UserSid + '.Mutex'))
@@ -42,7 +42,7 @@ function Get-NativeInputPreferencesPath {
 }
 function Get-NativeInputOptionDefaults {
     return @{
-        CalculatorCandidates=$true; EscStepsBack=$false; EscRevertsSelectedClause=$false
+        NazunaFineClauses=$false; CalculatorCandidates=$true; EscStepsBack=$false; EscRevertsSelectedClause=$false
         EnterCommitsAsShown=$false; AlphanumericKeyStartsAsTyped=$false; FunctionKeysAffectSelectedClause=$true
         ShiftSpaceHalfWidth=$false; FullWidthParentheses=$false; FullWidthSlash=$false; SquareBrackets=$false
         CursorIntoBrackets=$false; EnglishFirstInput=$false; ControlKeyBindings=''

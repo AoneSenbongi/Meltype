@@ -10,6 +10,7 @@ public sealed record InputPreferences
     public bool LearningEnabled { get; init; } = true;
     public string ConversionEngine { get; init; } = "Google";
     public string ContextAssist { get; init; } = "None";
+    public bool NazunaFineClauses { get; init; }
     public bool DirectModeAutoDetect { get; init; } = true;
     public bool TabConversion { get; init; } = true;
     public bool CalculatorCandidates { get; init; } = true;

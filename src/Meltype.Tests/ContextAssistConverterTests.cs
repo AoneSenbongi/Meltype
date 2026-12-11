@@ -20,12 +20,14 @@ internal static class ContextAssistConverterTests
     {
         public IReadOnlyList<ContextAssistClause>? Sent { get; private set; }
         public int Calls { get; private set; }
+        public Action? OnRewrite { get; set; }
 
         public ContextAssistResult Rewrite(string? leftContext, NazunaStyle style, string? rightContext, string reading,
             IReadOnlyList<ContextAssistClause> clauses, long deadline)
         {
             Calls++;
             Sent = clauses;
+            OnRewrite?.Invoke();
             return new ContextAssistResult(changes, changes is null ? "no_result" : "applied", 0);
         }
     }
@@ -105,5 +107,28 @@ internal static class ContextAssistConverterTests
         Assert.Equal("箸を", string.Concat(second.Select(c => c.Text)), "2回目はキャッシュから適用する");
         Assert.Equal("箸|橋", string.Join("|", assist.Candidates("はし")), "キャッシュ適用時も並べ替えた候補一覧を維持する");
         Assert.Equal(1, client.Calls, "キャッシュヒット時はサーバーへ再問い合わせしない");
+    }
+    [Test]
+    public static void Rerank_WhileLiveRequestIsPending_DoesNotSendSameRequest()
+    {
+        var (_, client, assist) = Make([new ContextAssistChange("箸", ["箸", "橋"]), new ContextAssistChange("", null)]);
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        client.OnRewrite = () => { entered.Set(); release.Wait(TimeSpan.FromSeconds(5)); };
+        try
+        {
+            AssistGate.LiveBudgetMs.Value = 60;
+            assist.ConvertClauses("はしを");
+            AssistGate.LiveBudgetMs.Value = 0;
+            Assert.True(entered.Wait(TimeSpan.FromSeconds(5)), "ライブ要求が始まる");
+            var clauses = assist.ConvertClauses("はしを")!;
+            Assert.Equal("橋", clauses[0].Text, "待機中は主変換を表示する");
+            Assert.Equal(1, client.Calls, "確定変換から同じ要求を送らない");
+        }
+        finally
+        {
+            AssistGate.LiveBudgetMs.Value = 0;
+            release.Set();
+        }
     }
 }

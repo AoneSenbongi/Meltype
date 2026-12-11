@@ -89,7 +89,7 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
                     var response = client.Rewrite(context, NazunaStyle.Standard, rightContext ?? "", hiragana, capturedRequest, Environment.TickCount64 + ContextAssistClient.TimeoutMs);
                     if (response.Changes is { } changes && changes.Count == capturedClauses.Count)
                     {
-                        var assisted = ApplyChanges(capturedClauses, capturedCandidates, changes, out _, out var ranked, out var rankedPairs);
+                        var assisted = ApplyChanges(capturedClauses, capturedCandidates, changes, out _, out var ranked, out var rankedPairs, publishCandidates: false);
                         var details = BuildDetails(capturedClauses, capturedCandidates, ranked);
                         RecordApplied(details, response.Outcome.StartsWith("learning_", StringComparison.Ordinal)
                             ? "学習による候補順変更（次回変換で適用）" : "Nazunaの順位計算完了（次回変換で適用）", recordDiagnostics, response);
@@ -111,28 +111,40 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
 
         CachedAssist? cachedResult;
         string? cachedStatus;
-        lock (_gate) TryGetCachedAssist(key, readingKey, clauses, out cachedResult, out cachedStatus);
-        if (cachedResult is not null) { RecordDiagnostic(cachedStatus!, cachedResult.Details, allow: recordDiagnostics); return cachedResult.Clauses; }
-        var response = client.Rewrite(context, NazunaStyle.Standard, rightContext ?? "", hiragana, request, Environment.TickCount64 + ContextAssistClient.TimeoutMs);
-        if (response.Changes is not { } changes || changes.Count != clauses.Count)
-        {
-            lock (_gate) _last.Clear();
-            RecordDiagnostic("Nazuna候補を維持", allow: recordDiagnostics, result: response);
-            return clauses;
-        }
-        var assistedFinal = ApplyChanges(clauses, candidates, changes, out var changedFinal, out var rankedFinal, out var rankedPairsFinal);
-        var detailsFinal = BuildDetails(clauses, candidates, rankedFinal);
-        var entryFinal = new CachedAssist(assistedFinal, rankedPairsFinal, detailsFinal);
         lock (_gate)
         {
-            if (_assistCache.Count > 256) { _assistCache.Clear(); _assistByReading.Clear(); }
-            _assistCache[key] = entryFinal;
-            _assistByReading[readingKey] = (Environment.TickCount64, entryFinal);
+            if (!TryGetCachedAssist(key, readingKey, clauses, out cachedResult, out cachedStatus) &&
+                !_assistInflight.Add(key))
+            {
+                _last.Clear();
+                return clauses;
+            }
         }
-        if (changedFinal) RecordApplied(detailsFinal, response.Outcome.StartsWith("learning_", StringComparison.Ordinal)
-            ? "学習による候補順変更を適用" : "Nazunaの並べ替えを適用", recordDiagnostics, response);
-        else RecordDiagnostic("Nazuna応答あり。候補順の変更なし", allow: recordDiagnostics, result: response);
-        return changedFinal ? assistedFinal : clauses;
+        if (cachedResult is not null) { RecordDiagnostic(cachedStatus!, cachedResult.Details, allow: recordDiagnostics); return cachedResult.Clauses; }
+        try
+        {
+            var response = client.Rewrite(context, NazunaStyle.Standard, rightContext ?? "", hiragana, request, Environment.TickCount64 + ContextAssistClient.TimeoutMs);
+            if (response.Changes is not { } changes || changes.Count != clauses.Count)
+            {
+                lock (_gate) _last.Clear();
+                RecordDiagnostic("Nazuna候補を維持", allow: recordDiagnostics, result: response);
+                return clauses;
+            }
+            var assistedFinal = ApplyChanges(clauses, candidates, changes, out var changedFinal, out var rankedFinal, out var rankedPairsFinal);
+            var detailsFinal = BuildDetails(clauses, candidates, rankedFinal);
+            var entryFinal = new CachedAssist(assistedFinal, rankedPairsFinal, detailsFinal);
+            lock (_gate)
+            {
+                if (_assistCache.Count > 256) { _assistCache.Clear(); _assistByReading.Clear(); }
+                _assistCache[key] = entryFinal;
+                _assistByReading[readingKey] = (Environment.TickCount64, entryFinal);
+            }
+            if (changedFinal) RecordApplied(detailsFinal, response.Outcome.StartsWith("learning_", StringComparison.Ordinal)
+                ? "学習による候補順変更を適用" : "Nazunaの並べ替えを適用", recordDiagnostics, response);
+            else RecordDiagnostic("Nazuna応答あり。候補順の変更なし", allow: recordDiagnostics, result: response);
+            return changedFinal ? assistedFinal : clauses;
+        }
+        finally { lock (_gate) _assistInflight.Remove(key); }
     }
 
     public void Learn(string? context, IReadOnlyList<ConversionClause> clauses)
@@ -177,7 +189,7 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
     }
 
     private ConversionClause[] ApplyChanges(IReadOnlyList<ConversionClause> clauses, IReadOnlyList<string>[] candidates, IReadOnlyList<ContextAssistChange> changes,
-        out bool changed, out IReadOnlyList<string>[] rankedCandidates, out (string Reading, IReadOnlyList<string> Candidates)[] rankedPairs)
+        out bool changed, out IReadOnlyList<string>[] rankedCandidates, out (string Reading, IReadOnlyList<string> Candidates)[] rankedPairs, bool publishCandidates = true)
     {
         var result = new ConversionClause[clauses.Count];
         rankedCandidates = new IReadOnlyList<string>[clauses.Count];
@@ -185,7 +197,7 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
         changed = false;
         lock (_gate)
         {
-            _last.Clear();
+            if (publishCandidates) _last.Clear();
             for (var i = 0; i < clauses.Count; i++)
             {
                 var text = clauses[i].Text;
@@ -203,7 +215,7 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
                 }
                 if (list is not null)
                 {
-                    _last[clauses[i].Reading] = list;
+                    if (publishCandidates) _last[clauses[i].Reading] = list;
                     pairs.Add((clauses[i].Reading, list));
                     changed |= text != clauses[i].Text || !list.SequenceEqual(candidates[i]);
                 }
@@ -230,6 +242,8 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
 
     private void RecordApplied(NazunaClauseDiagnostic[] details, string status, bool allow, ContextAssistResult? result = null)
     {
+        if (result?.Outcome == "nazuna_model_cache_applied")
+            status = "Nazunaの文節別キャッシュを再利用";
         RecordDiagnostic(details.Length == 0 ? "Nazuna応答あり。候補順の変更なし" : status, details, allow, result);
     }
 

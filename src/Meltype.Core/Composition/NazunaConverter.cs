@@ -84,18 +84,32 @@ public sealed class NazunaConverter : IDisposable
     /// 候補を、左文脈・右文脈・表記スタイルで評価した順に並べ替えた列を返す。使えない・答えが無いときは null (元の順序を使う)。
     /// 評価するのは先頭 <see cref="MaxCandidates"/> 件までで、それより後は元の順序のまま。候補が 1 件だけのときも null。
     /// </summary>
-    public IReadOnlyList<string>? Rerank(string leftContext, string? styleTag, string rightContext, IReadOnlyList<string> candidates, long deadline)
+    public IReadOnlyList<string>? Rerank(string leftContext, string? styleTag, string rightContext, IReadOnlyList<string> candidates, long deadline) =>
+        Rerank(leftContext, styleTag, rightContext, candidates, deadline, out _);
+
+    public IReadOnlyList<string>? Rerank(string leftContext, string? styleTag, string rightContext,
+        IReadOnlyList<string> candidates, long deadline, out bool cacheHit)
     {
+        cacheHit = false;
         if (candidates.Count <= 1 || !IsAvailable || Environment.TickCount64 < Interlocked.Read(ref _pausedUntil)) return null;
         var left = ClipLeft(leftContext, MaxLeftChars);
         var right = ClipRight(rightContext, MaxRightChars);
-        var key = (styleTag ?? "") + "\0" + left + "\0" + right + "\0" + string.Join("\0", candidates);
+        // 評価対象だけをキャッシュし、残りは呼び出し時点の候補順を保つ。
+        var evaluated = candidates.Take(MaxCandidates).ToArray();
+        IReadOnlyList<string>? WithTail(IReadOnlyList<string>? ranked) =>
+            ranked is null || candidates.Count == evaluated.Length
+                ? ranked : [.. ranked, .. candidates.Skip(evaluated.Length)];
+        var key = (styleTag ?? "") + "\0" + left + "\0" + right + "\0" + string.Join("\0", evaluated);
         lock (_gate)
         {
-            if (_cache.TryGetValue(key, out var cached)) return cached;
+            if (_cache.TryGetValue(key, out var cached))
+            {
+                cacheHit = true;
+                return WithTail(cached);
+            }
             if (_disposed) return null;
         }
-        var live = new LiveRequest(key, left, styleTag ?? "", right, candidates, deadline);
+        var live = new LiveRequest(key, left, styleTag ?? "", right, evaluated, deadline);
         var remaining = Deadline.RemainingMs(deadline);
         if (remaining is > 0 and <= 250 && _loaded)
         {
@@ -103,13 +117,24 @@ public sealed class NazunaConverter : IDisposable
             // モデルの読み込みが済んでいれば呼び出しスレッドでそのまま評価する。読み込み前はワーカーに任せる。
             // 別の評価が走っているときは、期限まで待ってから評価する (待たずに諦めると並べ替えが効かなくなる)
             if (!Monitor.TryEnter(_processGate, remaining)) return null;
-            try { ProcessBackgroundInner(live); }
+            try
+            {
+                lock (_gate)
+                {
+                    if (_cache.TryGetValue(key, out var cachedWhileWaiting))
+                    {
+                        cacheHit = true;
+                        return WithTail(cachedWhileWaiting);
+                    }
+                }
+                ProcessBackgroundInner(live);
+            }
             finally { Monitor.Exit(_processGate); }
-            lock (_gate) return _cache.TryGetValue(key, out var answered) ? answered : null;
+            lock (_gate) return _cache.TryGetValue(key, out var answered) ? WithTail(answered) : null;
         }
         _worker.Submit(live);
         if (!_worker.Wait(live, remaining)) return null;
-        lock (_gate) return _cache.TryGetValue(key, out var answered) ? answered : null;
+        lock (_gate) return _cache.TryGetValue(key, out var answered) ? WithTail(answered) : null;
     }
 
     private void ProcessBackground(LiveRequest request)
@@ -122,6 +147,7 @@ public sealed class NazunaConverter : IDisposable
     {
         try
         {
+            lock (_gate) if (_cache.ContainsKey(request.Key)) return;
             var started = Environment.TickCount64;
             if (!EnsureLoaded()) return;
             var prefix = PrefixTokens(request.StyleTag, request.Left);

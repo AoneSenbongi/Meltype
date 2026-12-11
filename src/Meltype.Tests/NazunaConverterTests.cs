@@ -51,4 +51,16 @@ internal static class NazunaConverterTests
         Assert.True(!nazuna.IsAvailable, "存在しないモデルでは使えない");
         Assert.True(nazuna.Rerank("病院で", "[表記:標準]", "を打つ", ["駐車", "注射"], long.MaxValue) is null, "並べ替えられない");
     }
+    [Test]
+    public static void RealNazuna_ReusesScoredCandidatesWhenTailChanges()
+    {
+        using var nazuna = Real();
+        if (nazuna is null) return;
+        string[] head = ["川", "革", "皮", "河", "側", "かわ", "カワ", "過和"];
+        var first = nazuna.Rerank("お財布の", null, "", [.. head, "旧候補"], long.MaxValue, out var firstHit);
+        var second = nazuna.Rerank("お財布の", null, "", [.. head, "新候補"], long.MaxValue, out var secondHit);
+        Assert.True(first is not null && second is not null && !firstHit && secondHit, "評価対象が同じなら再推論しない");
+        Assert.True(first!.Take(8).SequenceEqual(second!.Take(8)), "上位候補の評価結果を再利用する");
+        Assert.Equal("新候補", second![8], "評価対象外は今回の候補を使う");
+    }
 }

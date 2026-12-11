@@ -193,6 +193,7 @@ public sealed class ContextAssistServer : IDisposable
         var changed = false;
         var modelAnswered = 0;
         var nazunaChanged = 0;
+        var cachedChanges = 0;
         var learningChanged = 0;
         for (var i = 0; i < clauses.Count; i++)
         {
@@ -201,21 +202,25 @@ public sealed class ContextAssistServer : IDisposable
             var list = candidates[i];
             if (list.Count <= 1) continue;
             processed++;
-            var reranked = nazuna.Rerank(left, style, right, list, deadline);
+            var reranked = nazuna.Rerank(left, style, right, list, deadline, out var cacheHit);
             if (reranked is { Count: > 0 }) modelAnswered++;
 
             // 選び直しの学習を反映する (モデルが間に合わなくても、学習だけは効かせる)
             var boosted = _assistLearning.Boost(left, clauses[i].Reading, reranked is { Count: > 0 } ? reranked : list);
             if (boosted.Count == 0) continue;
             if (boosted.SequenceEqual(list) && boosted[0] == clauses[i].Text) continue;
-            if (reranked is { Count: > 0 } && !reranked.SequenceEqual(list)) nazunaChanged++;
+            if (reranked is { Count: > 0 } && !reranked.SequenceEqual(list))
+            {
+                nazunaChanged++;
+                if (cacheHit) cachedChanges++;
+            }
             if (!boosted.SequenceEqual(reranked ?? list)) learningChanged++;
             texts[i] = boosted[0];
             lists[i] = boosted;
             changed = true;
             changedClauses++;
         }
-        if (changed) outcome = nazunaChanged > 0 ? "nazuna_rerank_applied"
+        if (changed) outcome = nazunaChanged > 0 ? (nazunaChanged == cachedChanges ? "nazuna_model_cache_applied" : "nazuna_rerank_applied")
             : learningChanged > 0 ? "learning_applied_without_nazuna_order_change" : "applied";
         else if (Environment.TickCount64 > deadline) outcome = "server_deadline_exceeded";
         else if (processed == 0) outcome = "no_eligible_clauses";

@@ -261,17 +261,8 @@ public sealed class GoogleImeConverter : IKanjiConverter, ILearningConverter
 
     private static byte[] CallPipe(byte[] request)
     {
-        var names = Directory.GetFiles(@"\\.\pipe\")
-            .Select(Path.GetFileName).Where(n => n is not null && n.StartsWith("googlejapaneseinput.", StringComparison.Ordinal)
-                && n.EndsWith(".session", StringComparison.Ordinal)).ToArray();
-        if (names.Length != 1) throw new IOException("Googleの変換サーバーが一つだけ起動している必要があります。");
-        using var pipe = new NamedPipeClientStream(".", names[0]!, PipeDirection.InOut, PipeOptions.Asynchronous);
+        using var pipe = ConnectToGoogle();
         using var timeout = new CancellationTokenSource(500);
-        pipe.ConnectAsync(timeout.Token).GetAwaiter().GetResult();
-        if (!GetNamedPipeServerProcessId(pipe.SafePipeHandle, out var pid)) throw new IOException("Google接続先を確認できません。");
-        using var process = Process.GetProcessById((int)pid);
-        if (!string.Equals(Path.GetFileName(process.MainModule?.FileName), "GoogleIMEJaConverter.exe", StringComparison.OrdinalIgnoreCase))
-            throw new IOException("Googleの変換プロセスではありません。");
         pipe.ReadMode = PipeTransmissionMode.Message;
         pipe.WriteAsync(request, timeout.Token).AsTask().GetAwaiter().GetResult();
         using var response = new MemoryStream();
@@ -284,6 +275,45 @@ public sealed class GoogleImeConverter : IKanjiConverter, ILearningConverter
         } while (!pipe.IsMessageComplete);
         return response.ToArray();
     }
+
+    private static NamedPipeClientStream ConnectToGoogle()
+    {
+        using var currentProcess = Process.GetCurrentProcess();
+        var currentSession = currentProcess.SessionId;
+        foreach (var path in Directory.GetFiles(@"\\.\pipe\"))
+        {
+            var name = Path.GetFileName(path);
+            if (!name.StartsWith("googlejapaneseinput.", StringComparison.Ordinal) ||
+                !name.EndsWith(".session", StringComparison.Ordinal)) continue;
+
+            var pipe = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.Asynchronous);
+            var verified = false;
+            try
+            {
+                pipe.Connect(100);
+                if (!GetNamedPipeServerSessionId(pipe.SafePipeHandle, out var session) || session != currentSession ||
+                    !GetNamedPipeServerProcessId(pipe.SafePipeHandle, out var pid)) continue;
+                using var process = Process.GetProcessById((int)pid);
+                verified = string.Equals(Path.GetFileName(process.MainModule?.FileName),
+                    "GoogleIMEJaConverter.exe", StringComparison.OrdinalIgnoreCase);
+                if (verified) return pipe;
+            }
+            catch (Exception ex) when (ex is TimeoutException or IOException or UnauthorizedAccessException or
+                ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                // An inaccessible pipe or an exiting process may belong to another Windows session.
+            }
+            finally
+            {
+                if (!verified) pipe.Dispose();
+            }
+        }
+        throw new IOException("現在のWindowsセッションのGoogle変換サーバーに接続できません。");
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetNamedPipeServerSessionId(SafePipeHandle pipe, out uint sessionId);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

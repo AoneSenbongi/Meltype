@@ -272,6 +272,8 @@ internal static class GoogleImeTests
     {
         Console.OutputEncoding = new System.Text.UTF8Encoding(false);
         var converter = new GoogleImeConverter();
+        Assert.True(converter.Candidates("にほんご").Contains("日本語"),
+            "Google in the current Windows session must return kanji candidates even with other sessions running");
         var clauses = converter.ConvertClauses("きょうはいいてんき");
         Assert.True(clauses is { Count: > 0 }, "Installed Google must return clauses");
         Assert.Equal("今日はいい天気", string.Concat(clauses!.Select(c => c.Text)));

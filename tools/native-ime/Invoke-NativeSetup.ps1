@@ -5,6 +5,7 @@ $ErrorActionPreference='Stop'
 $root=Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 . (Join-Path $PSScriptRoot 'NativeGuiCommon.ps1')
 . (Join-Path $PSScriptRoot 'NativeInstaller.ps1')
+. (Join-Path $PSScriptRoot 'NativeAutoStart.ps1')
 if($ElevatedAction) {
     try {
         Assert-NativeInstallerUser $ExpectedSid

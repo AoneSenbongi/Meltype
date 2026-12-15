@@ -53,18 +53,8 @@ function Invoke-NativeInstaller([string]$Root,[string]$Mode,[bool]$Desktop) {
     try { $googleTool=Get-NativeGoogleTool } catch {
         Install-NativeGoogleDependency
         $googleTool=Get-NativeGoogleTool
-        $converter=Join-Path (Split-Path -Parent $googleTool) 'GoogleIMEJaConverter.exe'
-        $sessionId=(Get-Process -Id $PID).SessionId
-        if(-not (Get-Process GoogleIMEJaConverter -ErrorAction SilentlyContinue | Where-Object SessionId -EQ $sessionId)){
-            Start-Process -FilePath $converter -WindowStyle Hidden
-        }
-        $deadline=[DateTime]::UtcNow.AddSeconds(30)
-        do {
-            if([IO.Directory]::GetFiles('\\.\pipe\') | Where-Object { [IO.Path]::GetFileName($_) -like 'googlejapaneseinput.*.session' }){break}
-            if([DateTime]::UtcNow -ge $deadline){throw 'Google conversion service did not become ready within 30 seconds.'}
-            Start-Sleep -Milliseconds 250
-        } while($true)
     }
+    Start-NativeGoogleConversion $googleTool
     $previousPanelRoot=Get-NativePanelShortcutRoot
     $previousVersion=$context.State.NativeVersion
     Assert-NativeUpdatePackage (Join-Path $Root 'experimental-build/native-ime-package')|Out-Null

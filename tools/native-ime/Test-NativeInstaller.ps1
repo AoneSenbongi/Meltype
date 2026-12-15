@@ -9,6 +9,7 @@ $script:installed=$false
 $script:failure=$false
 function Get-NativeGuiContext($Root){@{Installed=$script:installed;Root=$Root;Scripts=$scripts}}
 function Get-NativeGoogleTool{'fixture-google-tool'}
+function Start-NativeGoogleConversion($Tool){if($Tool -ne 'fixture-google-tool'){throw 'Wrong conversion tool'}}
 function Get-NativePanelShortcutRoot{'C:\fixture-old-panel'}
 function Restart-NativeControlPanel($NewRoot,$PreviousRoot,$PreviousPanelRoot){if($PreviousPanelRoot -ne 'C:\fixture-old-panel'){throw 'Old shortcut root was lost'};$global:installerTestEvents.Add('RestartPanel')}
 function Assert-NativeUpdatePackage($Root){$global:installerTestEvents.Add('Validate');@{}}

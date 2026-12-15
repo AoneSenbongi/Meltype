@@ -1,4 +1,5 @@
-param([Parameter(Mandatory)][string]$Runtime,[Parameter(Mandatory)][string]$ModelAssets)
+param([Parameter(Mandatory)][string]$Runtime,[Parameter(Mandatory)][string]$ModelAssets,
+    [Parameter(Mandatory)][string]$RuntimeDllRoot)
 $ErrorActionPreference = 'Stop'
 $workspace = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $Runtime = (Resolve-Path -LiteralPath $Runtime).Path
@@ -22,7 +23,7 @@ New-Item -ItemType Directory -Path $stage -Force | Out-Null
 $stagePackage = Join-Path $stage 'experimental-build/native-ime-package'
 New-Item -ItemType Directory -Path $stagePackage -Force | Out-Null
 foreach ($file in $manifest.Files) { Copy-Item -LiteralPath (Join-Path $package $file.Name) -Destination (Join-Path $stagePackage $file.Name) }
-$manifest.Files += @(& (Join-Path $PSScriptRoot 'Add-BundledContextModel.ps1') -Stage $stagePackage -ModelAssets $ModelAssets)
+$manifest.Files += @(& (Join-Path $PSScriptRoot 'Add-BundledContextModel.ps1') -Stage $stagePackage -ModelAssets $ModelAssets -RuntimeDllRoot $RuntimeDllRoot)
 @{ Architecture = 'x64'; Portable = $true; SourceCommit = $version; NativeRegistration=$manifest.NativeRegistration; Files = $manifest.Files } |
     ConvertTo-Json -Depth 4 | Set-Content (Join-Path $stagePackage 'manifest.json') -Encoding UTF8
 $scripts = Join-Path $stage 'tools/native-ime'

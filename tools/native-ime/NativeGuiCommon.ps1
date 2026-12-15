@@ -179,7 +179,11 @@ function Sync-NativeInstalledUpdateSource([string]$SourceRoot, [string]$Installe
     $manifest = Assert-NativeUpdatePackage $stage
     $target = Join-Path $InstalledRoot 'experimental-build/native-ime-package'
     New-Item -ItemType Directory -Path $target -Force | Out-Null
-    foreach ($file in $manifest.Files) { Copy-Item -LiteralPath (Join-Path $stage $file.Name) -Destination (Join-Path $target $file.Name) -Force }
+    foreach ($file in $manifest.Files) {
+        $destination = Join-Path $target $file.Name
+        if ((Test-Path -LiteralPath $destination) -and (Get-NativeFileSha256 $destination) -eq $file.SHA256) { continue }
+        Copy-Item -LiteralPath (Join-Path $stage $file.Name) -Destination $destination -Force
+    }
     Copy-Item -LiteralPath (Join-Path $stage 'manifest.json') -Destination (Join-Path $target 'manifest.json') -Force
 }
 function Receive-NativeGuiActionCompletion([ref]$Process, [ref]$ResultFile) {

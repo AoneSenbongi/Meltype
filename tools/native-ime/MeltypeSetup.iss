@@ -4,12 +4,12 @@
 #ifndef OutputRoot
   #error OutputRoot is required
 #endif
-#define AppVersion "2.1.1"
+#define AppVersion "2.1.2-rc.1"
 [Setup]
 AppId={{6955B1D0-7141-4D6D-BD2B-51303E8C28B1}
 AppName=Meltype Google日本語入力
 AppVersion={#AppVersion}
-VersionInfoVersion=2.1.1.0
+VersionInfoVersion=2.1.2.0
 AppPublisher=AoneSenbongi / Meltype Fork
 AppPublisherURL=https://github.com/AoneSenbongi/Meltype
 DefaultDirName={localappdata}\Programs\MeltypeNativeGoogle\{#AppVersion}
@@ -22,8 +22,8 @@ ArchitecturesInstallIn64BitMode=x64os
 MinVersion=10.0
 OutputDir={#OutputRoot}
 OutputBaseFilename=Meltype-Native-Google-{#AppVersion}-Setup
-Compression=lzma2
-SolidCompression=yes
+Compression=lzma2/fast
+SolidCompression=no
 WizardStyle=modern
 SetupIconFile={#PackageRoot}\Meltype.ico
 LicenseFile={#PackageRoot}\LICENSE
@@ -38,8 +38,17 @@ Name: "desktopicon"; Description: "デスクトップに管理画面のショー
 [Files]
 Source: "{#PackageRoot}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 [Run]
-Filename: "{app}\Meltype-Settings.exe"; Description: "管理画面を開く"; Flags: postinstall nowait skipifsilent runasoriginaluser
+Filename: "{app}\Meltype-Settings.exe"; Description: "管理画面を開く"; Flags: postinstall nowait skipifsilent runasoriginaluser; Check: ImeSetupSucceeded
 [Code]
+var ImeSetupFailed: Boolean;
+function ImeSetupSucceeded(): Boolean;
+begin
+  Result := not ImeSetupFailed;
+end;
+function GetCustomSetupExitCode(): Integer;
+begin
+  if ImeSetupFailed then Result := 1 else Result := 0;
+end;
 function SetupArguments(Mode: String): String;
 begin
   Result := '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' +
@@ -52,9 +61,12 @@ begin
     WizardForm.StatusLabel.Caption := 'IMEを設定しています。必要な場合は管理者確認を承認してください。';
     Arguments := SetupArguments('Install');
     if not WizardIsTaskSelected('desktopicon') then Arguments := Arguments + ' -NoDesktop';
-    if not Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
-      Arguments, ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, Code) or (Code <> 0) then
-      MsgBox('ファイルの配置は完了しましたが、IMEの設定を完了できませんでした。管理画面から状態を確認し、インストールまたは起動をやり直してください。', mbError, MB_OK);
+    if WizardSilent then Arguments := Arguments + ' -NoDialog';
+    if not Exec(ExpandConstant('{app}\runtime\pwsh.exe'),
+      Arguments, ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, Code) or (Code <> 0) then begin
+      ImeSetupFailed := True;
+      Log('Native IME setup failed. See experimental-build\setup-error-*.txt.');
+    end;
   end;
 end;
 function InitializeUninstall(): Boolean;

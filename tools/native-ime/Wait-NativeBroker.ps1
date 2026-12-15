@@ -9,7 +9,10 @@ function Wait-NativeBrokerReady([string]$Name, [Diagnostics.Process]$Process, [i
     do {
         if (Test-NativeBrokerReady $Name) { return }
         $Process.Refresh()
-        if ($Process.HasExited) { throw "Native broker exited (code $($Process.ExitCode))." }
+        if ($Process.HasExited) {
+            $Process.WaitForExit()
+            throw "Native broker exited (code $($Process.ExitCode))."
+        }
         Start-Sleep -Milliseconds 100
     } while ($elapsed.Elapsed.TotalSeconds -lt $TimeoutSeconds)
     throw "Native broker did not become ready within $TimeoutSeconds seconds."

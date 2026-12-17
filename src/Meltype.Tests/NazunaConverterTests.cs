@@ -12,6 +12,14 @@ namespace Meltype.Tests;
 /// </summary>
 internal static class NazunaConverterTests
 {
+    [Test]
+    public static void Rerank_KeepsHalfWidthKanaInOriginalSlots()
+    {
+        var ranked = NazunaConverter.OrderCandidates(
+            [("日本語", 1, 0), ("ﾆﾎﾝｺﾞ", 99, 1), ("にほんご", 3, 2), ("ニホンゴ", 2, 3)]);
+        Assert.Equal("にほんご|ﾆﾎﾝｺﾞ|ニホンゴ|日本語", string.Join("|", ranked), "半角カナの元の位置を保つ");
+    }
+
     private static NazunaConverter? Real()
     {
         if (Environment.GetEnvironmentVariable("MELTYPE_NAZUNA_MODEL") is not { Length: > 0 } model ||

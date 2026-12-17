@@ -137,6 +137,14 @@ public sealed class NazunaConverter : IDisposable
         lock (_gate) return _cache.TryGetValue(key, out var answered) ? WithTail(answered) : null;
     }
 
+    internal static List<string> OrderCandidates(IReadOnlyList<(string Text, double Score, int Index)> candidates)
+    {
+        static bool ContainsHalfWidthKana(string text) => text.Any(c => c is >= '\uff66' and <= '\uff9d');
+        var sorted = new Queue<string>(candidates.Where(c => !ContainsHalfWidthKana(c.Text))
+            .OrderByDescending(c => c.Score).ThenBy(c => c.Index).Select(c => c.Text));
+        return candidates.Select(c => ContainsHalfWidthKana(c.Text) ? c.Text : sorted.Dequeue()).ToList();
+    }
+
     private void ProcessBackground(LiveRequest request)
     {
         // 同期呼び出しとバックグラウンドワーカーで同時に推論しないよう、処理全体を直列化する
@@ -183,7 +191,7 @@ public sealed class NazunaConverter : IDisposable
                     ranked.Add((request.Candidates[i], score, i));
                 }
             }
-            var ordered = ranked.OrderByDescending(r => r.Score).ThenBy(r => r.Index).Select(r => r.Text).ToList();
+            var ordered = OrderCandidates(ranked);
             for (int i = evaluated; i < request.Candidates.Count; i++) ordered.Add(request.Candidates[i]);
             var slow = Environment.TickCount64 - started >= _timeoutMs;
             if (slow) Diagnostics.Log.Warn($"Nazuna の評価に {_timeoutMs}ms 以上かかったため、少しの間使わないようにします。");

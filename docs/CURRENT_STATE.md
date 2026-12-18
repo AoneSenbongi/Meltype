@@ -1,12 +1,14 @@
 # 現在の状態
 
-## 助数詞の数字表記（2026-12-19、開発版）
+## Windows 2.1.3-rc.3とAndroidの助数詞表記（2026-12-19）
 
-助詞補正の前に数量を半角数字で優先。実Google変換と独立したブローカーで「2回まで実行していいよ」「2階まで上がる」「3回試す」「5人で行く」を確認。Windowsテスト687件合格。Android側はa528d6ff。以下の適用済みrc.2にはこの変更は含まれない。未公開。
+助詞補正の前に数量を半角数字で優先。実Google変換と独立したブローカーで「2回まで実行していいよ」「2階まで上がる」「3回試す」「5人で行く」を確認。Windowsテスト687件合格。Android側はa528d6ff。A142の.previewに上書きし、APKのハッシュと既定IME維持を確認。Android実機の手入力は未確認。
+
+Windowsは88729c2aの常駐アプリとSetupをこのPCに適用。E:/m/MeltypeNativeGoogle/2.1.3-rc.3 に展開。Setup終了コード0、常駐継続、展開807件と登録19件のハッシュ、設定2件の維持を確認。稼働中のブローカーでも上記4例と空括弧を確認。ログは D:/m213rc2-check/upgradeCount.log。Windows版は未公開。
 
 ## Windows 2.1.3-rc.2（2026-12-19、ローカル検証版）
 
-このPCにe93d74ddのSetupを適用。E:/m/MeltypeNativeGoogle/2.1.3-rc.2 に展開。常駐アプリはa2e5d979で別途更新。配布物は D:/m213rc2/distributions、検証ログと退避は D:/m213rc2-check。GitHub公開は[2.1.3-rc.1](https://github.com/AoneSenbongi/Meltype/releases/tag/native-google-2.1.3-rc.1)まで、正式版は2.1.2。
+旧版の検証時にe93d74ddのSetupを適用。E:/m/MeltypeNativeGoogle/2.1.3-rc.2 に展開。常駐アプリはa2e5d979で別途更新。配布物は D:/m213rc2/distributions、検証ログと退避は D:/m213rc2-check。GitHub公開は[2.1.3-rc.1](https://github.com/AoneSenbongi/Meltype/releases/tag/native-google-2.1.3-rc.1)まで、正式版は2.1.2。
 
 Native起動時の旧常駐停止処理から併用中の同一セッションのMeltype.exeを除外。管理画面がAccessibility.dllを使用中に同版を再インストールすると上書きでエラー5になったため、runtimeのSHA-256が一致するファイルを再配置しない。修正後は管理画面起動中かつ/NOCLOSEAPPLICATIONSでも再試行なしで終了コード0（repair.log）。管理画面は再起動し、常駐PID 21728は継続。展開807件、登録19件、設定2件のハッシュ一致。ブローカーで ()、（日本語）、日本語と空括弧のカーソル移動を確認。
 

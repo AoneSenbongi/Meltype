@@ -32,6 +32,19 @@ internal static class ContextAssistConverterTests
         }
     }
 
+    [Test]
+    public static void Rerank_NazunaComparesRawEnglishAndJapaneseWithoutZenz()
+    {
+        var client = new FakeClient([new ContextAssistChange("負け", ["負け", "make"])]);
+        var model = new NativeContextEvaluator(null, client, () => true);
+        var request = new ContextRequest("まけ", "勝負に", "", ["make", "負け"], EnglishChoice: "make");
+        Assert.Equal("負け", model.EvaluateAsync(request, default).GetAwaiter().GetResult());
+        Assert.True(client.Sent![0].Candidates.Contains("make"), "raw candidate");
+        var disabled = new NativeContextEvaluator(null, client, () => false);
+        Assert.True(disabled.EvaluateAsync(request, default).GetAwaiter().GetResult() is null, "disabled");
+        Assert.Equal(1, client.Calls);
+    }
+
     private static (FakeConverter Inner, FakeClient Client, ContextAssistConverter Assist) Make(ContextAssistChange[]? changes)
     {
         var inner = new FakeConverter(

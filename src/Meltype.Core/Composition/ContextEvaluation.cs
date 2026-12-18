@@ -40,8 +40,9 @@ public sealed class ContextEvaluation(IContextEvaluator evaluator, int debounceM
         if (_request is null) return null;
         if (!_started && now >= _due)
         {
-            _started = true; _deadline = now + timeoutMs;
-            _cancel = new CancellationTokenSource(timeoutMs);
+            var budget = _request.EnglishChoice is null ? timeoutMs : Math.Min(timeoutMs, 120);
+            _started = true; _deadline = now + budget;
+            _cancel = new CancellationTokenSource(budget);
             // Evaluators return promptly; model work is asynchronous and never touches owner state.
             var request = _request; var token = _cancel.Token;
             try { _task = evaluator.EvaluateAsync(request, token); }

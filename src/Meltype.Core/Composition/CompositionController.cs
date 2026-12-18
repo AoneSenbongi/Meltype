@@ -104,6 +104,8 @@ public sealed record ReconversionSelection(string Text, string Reading);
 /// <summary>CompositionController の設定と、外の判定器へのつなぎ。</summary>
 public sealed record CompositionOptions
 {
+    public IContextEvaluator? RomanEvaluator { get; init; }
+    public IKanjiConverter? RomanConverter { get; init; }
     public IContextEvaluator? ContextEvaluator { get; init; }
     public Func<string, bool>? AllowLanguageReview { get; init; }
     public Func<string, bool>? KnownEnglishForTypoReview { get; init; }
@@ -409,7 +411,10 @@ public sealed class CompositionController
         if (_options.ContextEvaluator is { } evaluator)
         {
             _contextEvaluation = new ClauseContextEvaluation(evaluator);
-            _romanEvaluation = new ContextEvaluation(evaluator);
+        }
+        if ((_options.RomanEvaluator ?? _options.ContextEvaluator) is { } roman)
+        {
+            _romanEvaluation = new ContextEvaluation(roman);
             _romanCorrector = _options.RomajiTypos ?? RomajiTypoCorrector.Load(detector.Romaji);
         }
         _text.FullWidthCommaPeriod = _options.FullWidthCommaPeriod;
@@ -2764,8 +2769,9 @@ public sealed class CompositionController
             _romanRequest = null;
             try
             {
-                var clauses = _converter.ConvertClauses(request.Reading, request.Left);
-                var converted = clauses is { Count: > 0 } ? string.Concat(clauses.Select(c => c.Text)) : _converter.Convert(request.Reading);
+                var engine = _options.RomanConverter ?? _converter;
+                var clauses = engine.ConvertClauses(request.Reading, request.Left);
+                var converted = clauses is { Count: > 0 } ? string.Concat(clauses.Select(c => c.Text)) : engine.Convert(request.Reading);
                 var alternatives = request.RomanTypo && clauses is { Count: 1 }
                     ? (_options.ContextCandidates?.Invoke(request.Reading) ?? []).Take(3) : Enumerable.Empty<string>();
                 var candidates = new[] { request.Candidates[0], converted, request.Reading }.Concat(alternatives)
@@ -3283,7 +3289,7 @@ public sealed class CompositionController
             UpdatePredictions(blocked: misspelling is not null || _text.Suggestion() is not null);
             if (_predictions.Count > 0) hint = "Tab 予測の候補を選ぶ　" + hint;
             var selected = _predictionIndex >= 0 ? _predictions[_predictionIndex] : null;
-            if (selected is null && _contextEvaluation is not null) RequestContextEvaluation(_text.Display(false, _options.LiveConversion() ? LiveConvert : null));
+            if (selected is null && (_contextEvaluation is not null || _romanEvaluation is not null)) RequestContextEvaluation(_text.Display(false, _options.LiveConversion() ? LiveConvert : null));
             else _contextEvaluation?.Reset();
             var display = selected ?? CurrentDisplay(final: false);
             if (selected is null) RememberLiveView(display);

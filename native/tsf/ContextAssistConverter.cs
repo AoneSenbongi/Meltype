@@ -264,3 +264,24 @@ public sealed class ContextAssistConverter(IKanjiConverter inner, Func<string, I
         return candidateSource(reading);
     }
 }
+
+public sealed class NativeContextEvaluator(IContextEvaluator? zenz, IContextAssistClient client, Func<bool> useNazuna) : IContextEvaluator
+{
+    public async Task<string?> EvaluateAsync(ContextRequest request, System.Threading.CancellationToken cancellation)
+    {
+        if (request.EnglishChoice is { } word && useNazuna() && request.Left.TrimEnd() is { Length: > 0 } left &&
+            request.Candidates.Count >= 2 && request.Candidates.All(c => ZenzContextEvaluator.AllowsCandidate(request, c)))
+        {
+            var deadline = Environment.TickCount64 + 75;
+            var result = await Task.Run(() => client.Rewrite(request.Left, NazunaStyle.Standard, request.Right,
+                request.Reading, [new ContextAssistClause(request.Reading, word, request.Candidates)], deadline), cancellation)
+                .ConfigureAwait(false);
+            cancellation.ThrowIfCancellationRequested();
+            var choice = result.Changes is { Count: 1 } changes ? changes[0].Text : null;
+            if (string.IsNullOrEmpty(choice) && result.Outcome == "no_candidate_order_change") choice = word;
+            if (choice is not null && request.Candidates.Contains(choice) && (choice == word) == char.IsAsciiLetter(left[^1]))
+                return choice;
+        }
+        return zenz is null ? null : await zenz.EvaluateAsync(request, cancellation).ConfigureAwait(false);
+    }
+}

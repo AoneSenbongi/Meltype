@@ -44,6 +44,18 @@ internal static class RomanMonitorTests
             Assert.True(model.Last?.Candidates.Contains("make") != true, left);
         }
     }
+    [Test]
+    public static void RomanMonitor_SlowModelDoesNotHoldEnter()
+    {
+        var keyboard = new CompositionTests.Keyboard(live: true, contextEvaluator: new Model(delayed: true));
+        keyboard.Host.PrecedingText = "Please ";
+        keyboard.Type("make");
+        var before = keyboard.Showing;
+        keyboard.Type("\n");
+        keyboard.Controller.PollContextEvaluation(Environment.TickCount64 + 140);
+        Assert.Equal(before, keyboard.Host.Document);
+    }
+
     private sealed class Broken : IContextEvaluator
     {
         public Task<string?> EvaluateAsync(ContextRequest request, CancellationToken cancellation) => throw new IOException("offline");

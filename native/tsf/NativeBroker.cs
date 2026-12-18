@@ -214,7 +214,8 @@ public static class MeltypeNativeBroker
             using var converter = new NativeEngineConverter(engine, learning,
                 () => !host.Private && preferences.Current.LearningEnabled, FineClauses);
             // 主変換の結果を、Meltype.exe の文脈補助 (Nazuna / Zenzai) で並べ替える。使えないときは主変換のまま
-            var assist = new ContextAssistConverter(converter, converter.Candidates, new ContextAssistClient(nativeBroker: true), () => !host.Private && preferences.Current.ContextAssist == "Nazuna", () => preferences.Current.ContextAssist);
+            var client = new ContextAssistClient(nativeBroker: true);
+            var assist = new ContextAssistConverter(converter, converter.Candidates, client, () => !host.Private && preferences.Current.ContextAssist == "Nazuna", () => preferences.Current.ContextAssist);
             var endpoint = Environment.GetEnvironmentVariable("MELTYPE_CONTEXT_ENDPOINT");
             using var evaluator = string.IsNullOrEmpty(endpoint) ? null : new ZenzContextEvaluator(new Uri(endpoint));
             var userDictionary = new UserDictionary(Path.Combine(DataDirectory, "userdict.txt"));
@@ -223,6 +224,8 @@ public static class MeltypeNativeBroker
             var controller = new CompositionController(gate, CompositionDetector.CreateDefault(legacyGoogleConversion: engine == "Google"), assist, host,
                 new CompositionOptions { FullWidthCommaPeriod = true, Comma = () => preferences.Current.Comma[0],
                     ContextEvaluator = evaluator, ContextCandidates = converter.CachedCandidates,
+                    RomanEvaluator = new NativeContextEvaluator(evaluator, client, () => !host.Private && preferences.Current.ContextAssist == "Nazuna"),
+                    RomanConverter = converter,
                     AllowLanguageReview = reading => !host.Private && userDictionary.Lookup(reading).Count == 0,
                     KnownEnglishForTypoReview = word => WindowsSpellChecker.Shared.IsWord(word) || WindowsSpellChecker.Shared.AutoCorrection(word) is not null,
                     CorrectTypos = () => settings.CorrectTypos,

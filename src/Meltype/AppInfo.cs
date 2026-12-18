@@ -32,7 +32,7 @@ internal static class AppInfo
     public static string Version =>
         typeof(AppInfo).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "?";
 
-    public const string ForkWindowsVersion = "2.1.3-rc.2";
+    public const string ForkWindowsVersion = "2.1.3-rc.3";
 
     public static string AboutText => $"""
         Meltype {ForkWindowsVersion} (Core {Version})

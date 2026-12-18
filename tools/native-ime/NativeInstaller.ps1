@@ -1,4 +1,4 @@
-﻿function Assert-NativeInstallerUser([string]$ExpectedSid) {
+function Assert-NativeInstallerUser([string]$ExpectedSid) {
     $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
     if ($sid -ne $ExpectedSid) { throw '管理者確認には、セットアップを開始したWindowsアカウントを使用してください。' }
 }
@@ -32,7 +32,9 @@ function Invoke-NativeInstaller([string]$Root,[string]$Mode,[bool]$Desktop) {
     $previousVersion=$context.State.NativeVersion
     Assert-NativeUpdatePackage (Join-Path $Root 'experimental-build/native-ime-package')|Out-Null
     if($context.Installed) {
-        & (Join-Path $Root 'tools/native-ime/Update-NativeIme.ps1') -NoRestartPanel
+        $runtime = Join-Path $Root 'runtime/pwsh.exe'
+        & $runtime -NoProfile -File (Join-Path $Root 'tools/native-ime/Update-NativeIme.ps1') -NoRestartPanel
+        if ($LASTEXITCODE -ne 0) { throw "Windows IMEの更新に失敗しました (終了コード $LASTEXITCODE)。" }
     } else {
         Invoke-NativeInstallerElevation $Root 'Install'
     }

@@ -318,7 +318,7 @@ $definitions=@(
     @('AlphanumericKeyStartsAsTyped','F9 / F10の1回目は打ったまま','2回目以降で大文字・先頭のみ大文字などへ切り替えます。'),
     @('FunctionKeysAffectSelectedClause','F6〜F10は選択文節だけに適用','現在の文節操作を維持する設定です。'),
     @('ShiftSpaceHalfWidth','Shift + Spaceで半角スペース','OFFでは従来どおり全角。未確定文字がないときに適用します。'),
-    @('FullWidthParentheses','日本語入力の ( ) を全角にする','日本語入力時の括弧を（ ）で表示します。'),
+    @('FullWidthParentheses','日本語入力の ( ) を全角にする','空の括弧は半角の () で確定します。'),
     @('SquareBrackets','日本語入力の [ ] を［ ］にする','OFFでは従来の「 」を使います。'),
     @('FullWidthSlash','かなの直後の / を全角の／にする','英字の中のスラッシュは変更しません。'),
     @('CursorIntoBrackets','括弧だけを確定したらカーソルを内側へ移す','()・「」・（）などの2文字を確定したときに適用します。'),

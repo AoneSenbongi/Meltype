@@ -36,10 +36,20 @@ Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 [Tasks]
 Name: "desktopicon"; Description: "デスクトップに管理画面のショートカットを作成する"; GroupDescription: "ショートカット"
 [Files]
-Source: "{#PackageRoot}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#PackageRoot}\*"; DestDir: "{app}"; Excludes: "\runtime\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+#include RuntimeFiles
 [Run]
 Filename: "{app}\Meltype-Settings.exe"; Description: "管理画面を開く"; Flags: postinstall nowait skipifsilent runasoriginaluser
 [Code]
+function RuntimeNeedsUpdate(RelativeName, ExpectedHash: String): Boolean;
+var
+  Target: String;
+begin
+  Target := ExpandConstant('{app}\') + RelativeName;
+  Result := True;
+  if FileExists(Target) then
+    Result := CompareText(GetSHA256OfFile(Target), ExpectedHash) <> 0;
+end;
 function SetupArguments(Mode: String): String;
 begin
   Result := '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' +

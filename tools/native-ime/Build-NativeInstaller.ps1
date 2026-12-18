@@ -14,7 +14,17 @@ foreach($name in @('Invoke-NativeSetup.ps1','NativeInstaller.ps1')){
     if((Get-FileHash (Join-Path $package ('tools/native-ime/'+$name))).Hash -ne (Get-FileHash (Join-Path $PSScriptRoot $name)).Hash){throw "Installer script mismatch: $name"}
 }
 $output=Join-Path $root 'distributions'
-& $Compiler ('/DPackageRoot='+$package) ('/DOutputRoot='+$output) (Join-Path $PSScriptRoot 'MeltypeSetup.iss')
+# Generate checks from the exact staged files, including localized subdirectories.
+$runtimeFiles=Join-Path $stage 'runtime-files.iss'
+$entries=foreach($file in Get-ChildItem (Join-Path $package 'runtime') -File -Recurse){
+    $relative=$file.FullName.Substring($package.Length+1)
+    if($relative -match "['{}]"){throw "Unsupported runtime path: $relative"}
+    $hash=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+    'Source: "{#PackageRoot}\'+$relative+'"; DestDir: "{app}\'+(Split-Path $relative -Parent)+'"; Flags: ignoreversion; Check: RuntimeNeedsUpdate('''+$relative+''', '''+$hash+''')'
+}
+if(!$entries){throw 'Missing runtime files'}
+Set-Content -LiteralPath $runtimeFiles -Value $entries -Encoding utf8BOM
+& $Compiler ('/DRuntimeFiles=' + $runtimeFiles) ('/DPackageRoot='+$package) ('/DOutputRoot='+$output) (Join-Path $PSScriptRoot 'MeltypeSetup.iss')
 if($LASTEXITCODE -ne 0){throw 'Installer compilation failed'}
 $exe=Join-Path $output 'Meltype-Native-Google-2.1.3-rc.2-Setup.exe'
 & (Join-Path $PSScriptRoot 'Test-NativeBrandAssets.ps1') -Files @($exe)

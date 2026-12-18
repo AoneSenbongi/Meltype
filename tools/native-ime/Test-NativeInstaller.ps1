@@ -17,15 +17,23 @@ function Invoke-NativeInstallerElevation($Root,$Action){
     if($script:failure){throw 'fixture cancellation'}
     $script:installed=$Action -eq 'Install'
 }
-Set-Content (Join-Path $scripts 'Update-NativeIme.ps1') '$global:installerTestEvents.Add("Update")'
+Set-Content (Join-Path $scripts 'Update-NativeIme.ps1') 'param([switch]$NoRestartPanel); if(!$NoRestartPanel){exit 3}; Set-Content (Join-Path $PSScriptRoot updated) $PID'
 Set-Content (Join-Path $scripts 'Start-NativeIme.ps1') '$global:installerTestEvents.Add("Start")'
 Set-Content (Join-Path $scripts 'Set-NativeShortcuts.ps1') 'param($WorkspaceRoot,[switch]$Remove,[switch]$NoDesktop);$global:installerTestEvents.Add("Links:$Remove`:$NoDesktop")'
 function Check-Events([string]$Expected){if(($global:installerTestEvents -join ',') -ne $Expected){throw ('Unexpected operations: '+($global:installerTestEvents -join ','))};$global:installerTestEvents.Clear()}
 try {
+    $runtime=Join-Path $fixture 'runtime'
+    New-Item -ItemType Junction -Path $runtime -Target $PSHOME | Out-Null
     Invoke-NativeInstaller $fixture 'Install' $true
     Check-Events 'Validate,Install,Links:False:False,Start,RestartPanel'
     Invoke-NativeInstaller $fixture 'Install' $false
-    Check-Events 'Validate,Update,Links:False:True,Start,RestartPanel'
+    if((Get-Content (Join-Path $scripts updated)) -eq $PID){throw 'Update ran in the installer process'}
+    Check-Events 'Validate,Links:False:True,Start,RestartPanel'
+    Set-Content (Join-Path $scripts 'Update-NativeIme.ps1') 'exit 7'
+    $rejected=$false
+    try{Invoke-NativeInstaller $fixture 'Install' $false}catch{$rejected=$_.Exception.Message -match '7'}
+    if(!$rejected){throw 'Update failure was ignored'}
+    Check-Events 'Validate'
     $script:failure=$true
     $rejected=$false
     try{Invoke-NativeInstaller $fixture 'Uninstall' $true}catch{$rejected=$true}
@@ -48,6 +56,7 @@ try {
     if($iss -notmatch 'function InitializeUninstall' -or $iss -notmatch 'Result := Result and \(Code = 0\)'){throw 'Uninstaller must stop on unregister failure'}
     Write-Output 'PASS: new install, existing ZIP update, desktop opt-out, cancellation, uninstall failure and account isolation. No installed IME changes.'
 } finally {
+    if(Test-Path -LiteralPath $runtime){[IO.Directory]::Delete($runtime)}
     foreach($file in Get-ChildItem -LiteralPath $scripts -File){Remove-Item -LiteralPath $file.FullName}
     Remove-Item -LiteralPath $scripts
     Remove-Item -LiteralPath (Join-Path $fixture 'tools')

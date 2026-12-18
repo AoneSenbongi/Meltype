@@ -1,4 +1,14 @@
-﻿function Test-NativeBrokerRunning([string]$UserSid) {
+﻿function Get-NativeCompanionId {
+    $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    if (!(Test-NativeBrokerRunning $sid)) { return 0 }
+    $session = (Get-Process -Id $PID).SessionId
+    $exe = Join-Path $env:LOCALAPPDATA 'Programs\Meltype\Meltype.exe'
+    $resident = Get-Process -Name Meltype -ErrorAction SilentlyContinue |
+        Where-Object { $_.SessionId -eq $session -and $_.Path -eq $exe } | Select-Object -First 1
+    return [int]$resident.Id
+}
+
+function Test-NativeBrokerRunning([string]$UserSid) {
     foreach ($suffix in '.Mutex', '.Watch') {
         try {
             $mutex = [Threading.Mutex]::OpenExisting(('Local\Meltype.NativeComposition.' + $UserSid + $suffix))

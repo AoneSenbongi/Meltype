@@ -28,6 +28,7 @@ function Invoke-NativeInstaller([string]$Root,[string]$Mode,[bool]$Desktop) {
         return
     }
     Get-NativeGoogleTool|Out-Null
+    $keepResidentId = if ($context.Installed) { Get-NativeCompanionId } else { 0 }
     $previousPanelRoot=Get-NativePanelShortcutRoot
     $previousVersion=$context.State.NativeVersion
     Assert-NativeUpdatePackage (Join-Path $Root 'experimental-build/native-ime-package')|Out-Null
@@ -41,6 +42,6 @@ function Invoke-NativeInstaller([string]$Root,[string]$Mode,[bool]$Desktop) {
     $context=Get-NativeGuiContext $Root
     if(-not $context.Installed){throw 'IMEの登録を確認できませんでした。管理画面からインストールをやり直してください。'}
     & (Join-Path $Root 'tools/native-ime/Set-NativeShortcuts.ps1') -WorkspaceRoot $Root -NoDesktop:(-not $Desktop)
-    & (Join-Path $context.Scripts 'Start-NativeIme.ps1')
+    & (Join-Path $context.Scripts 'Start-NativeIme.ps1') -KeepResidentId $keepResidentId
     Restart-NativeControlPanel $Root $context.Root $previousPanelRoot $previousVersion
 }

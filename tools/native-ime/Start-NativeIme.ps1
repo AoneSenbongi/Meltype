@@ -1,4 +1,5 @@
-﻿$ErrorActionPreference = 'Stop'
+﻿param([int]$KeepResidentId = 0)
+$ErrorActionPreference = 'Stop'
 $workspace = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $build = Join-Path $workspace 'experimental-build'
 $state = Get-Content (Join-Path $build 'native-ime-install.json') -Raw | ConvertFrom-Json
@@ -6,7 +7,15 @@ $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 if ($state.UserSid -ne $identity.User.Value) { throw 'Start the native IME from the Windows account that installed it.' }
 $principal = New-Object Security.Principal.WindowsPrincipal($identity)
 if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Run Start-NativeIme.cmd normally, without administrator privileges.' }
-if (-not $state.Portable) { & (Join-Path $PSScriptRoot 'Start-Resident.ps1') -Stop }
+if (-not $state.Portable) {
+    # The legacy exit signal is also received by the fork's tray process.
+    $session = (Get-Process -Id $PID).SessionId
+    $companion = Get-Process -Name Meltype -ErrorAction SilentlyContinue | Where-Object {
+        $_.Id -eq $KeepResidentId -and $_.SessionId -eq $session -and
+        $_.Path -eq (Join-Path $env:LOCALAPPDATA 'Programs\Meltype\Meltype.exe')
+    }
+    if (!$companion) { & (Join-Path $PSScriptRoot 'Start-Resident.ps1') -Stop }
+}
 else {
     try { $original = [Threading.Mutex]::OpenExisting('Local\Meltype.SingleInstance'); $original.Dispose(); throw 'Stop the original Meltype resident before starting the native IME.' }
     catch [Threading.WaitHandleCannotBeOpenedException] { }

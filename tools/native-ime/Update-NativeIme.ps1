@@ -38,6 +38,7 @@ $backup = Join-Path $context.Root ('backups/version-update-' + (Get-Date -Format
 New-Item -ItemType Directory -Path $backup -Force | Out-Null
 $updates = @('Meltype.Core.dll','Meltype.dll','NativeBroker.cs')
 foreach ($name in $updates) { Copy-Item -LiteralPath (Join-Path $package $name) -Destination (Join-Path $backup $name) }
+$keepResidentId = Get-NativeCompanionId
 & (Join-Path $context.Scripts 'Stop-NativeIme.ps1') -NoStartOriginal
 $pidFile = Join-Path $context.Root 'experimental-build/native-broker.pid'
 if (Test-Path -LiteralPath $pidFile) {
@@ -93,7 +94,7 @@ try {
             Copy-Item -Path (Join-Path $sourceModel '*') -Destination $targetModel -Force
         }
     }
-    & (Join-Path $scripts 'Start-NativeIme.ps1')
+    & (Join-Path $scripts 'Start-NativeIme.ps1') -KeepResidentId $keepResidentId
     # Shortcuts reopen the installed root. Its update source must now be this release,
     # rather than the old extracted payload that would offer a downgrade.
     Sync-NativeInstalledUpdateSource $workspace $context.Root
@@ -111,7 +112,7 @@ try {
     if(Test-Path -LiteralPath (Join-Path $backup 'Meltype-Settings.exe')){Copy-Item -LiteralPath (Join-Path $backup 'Meltype-Settings.exe') -Destination (Join-Path $context.Root 'Meltype-Settings.exe') -Force}
     Set-Content -LiteralPath $stateFile -Value $previousState -Encoding UTF8
     if($autoEnabled){& (Join-Path $PSScriptRoot 'Set-InstalledNativeAutoStart.ps1')}
-    & (Join-Path $context.Scripts 'Start-NativeIme.ps1')
+    & (Join-Path $context.Scripts 'Start-NativeIme.ps1') -KeepResidentId $keepResidentId
     throw $failure
 }
 if(-not $NoRestartPanel){Restart-NativeControlPanel $workspace $context.Root $previousPanelRoot $previousVersion}

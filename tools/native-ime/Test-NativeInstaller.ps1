@@ -15,6 +15,7 @@ $global:installerTestEvents=[Collections.Generic.List[string]]::new()
 $script:installed=$false
 $script:failure=$false
 function Get-NativeGuiContext($Root){@{Installed=$script:installed;Root=$Root;Scripts=$scripts}}
+function Get-NativeCompanionId { 123 }
 function Get-NativeGoogleTool{'fixture-google-tool'}
 function Get-NativePanelShortcutRoot{'C:\fixture-old-panel'}
 function Restart-NativeControlPanel($NewRoot,$PreviousRoot,$PreviousPanelRoot){if($PreviousPanelRoot -ne 'C:\fixture-old-panel'){throw 'Old shortcut root was lost'};$global:installerTestEvents.Add('RestartPanel')}
@@ -25,17 +26,17 @@ function Invoke-NativeInstallerElevation($Root,$Action){
     $script:installed=$Action -eq 'Install'
 }
 Set-Content (Join-Path $scripts 'Update-NativeIme.ps1') 'param([switch]$NoRestartPanel); if(!$NoRestartPanel){exit 3}; Set-Content (Join-Path $PSScriptRoot updated) $PID'
-Set-Content (Join-Path $scripts 'Start-NativeIme.ps1') '$global:installerTestEvents.Add("Start")'
+Set-Content (Join-Path $scripts 'Start-NativeIme.ps1') 'param([int]$KeepResidentId);$global:installerTestEvents.Add("Start:$KeepResidentId")'
 Set-Content (Join-Path $scripts 'Set-NativeShortcuts.ps1') 'param($WorkspaceRoot,[switch]$Remove,[switch]$NoDesktop);$global:installerTestEvents.Add("Links:$Remove`:$NoDesktop")'
 function Check-Events([string]$Expected){if(($global:installerTestEvents -join ',') -ne $Expected){throw ('Unexpected operations: '+($global:installerTestEvents -join ','))};$global:installerTestEvents.Clear()}
 try {
     $runtime=Join-Path $fixture 'runtime'
     New-Item -ItemType Junction -Path $runtime -Target $PSHOME | Out-Null
     Invoke-NativeInstaller $fixture 'Install' $true
-    Check-Events 'Validate,Install,Links:False:False,Start,RestartPanel'
+    Check-Events 'Validate,Install,Links:False:False,Start:0,RestartPanel'
     Invoke-NativeInstaller $fixture 'Install' $false
     if((Get-Content (Join-Path $scripts updated)) -eq $PID){throw 'Update ran in the installer process'}
-    Check-Events 'Validate,Links:False:True,Start,RestartPanel'
+    Check-Events 'Validate,Links:False:True,Start:123,RestartPanel'
     Set-Content (Join-Path $scripts 'Update-NativeIme.ps1') 'exit 7'
     $rejected=$false
     try{Invoke-NativeInstaller $fixture 'Install' $false}catch{$rejected=$_.Exception.Message -match '7'}

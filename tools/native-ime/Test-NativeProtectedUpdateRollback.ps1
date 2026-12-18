@@ -80,7 +80,7 @@ foreach($mode in @('Cancel','StartupFailure','RecoveryNeeded')) {
  $context=@{Installed=$true;Root=$installed;Scripts=$installedScripts;State=$state}
  $context|ConvertTo-Json -Depth 4|Set-Content (Join-Path $source 'context.json')
  Set-Content (Join-Path $installed 'experimental-build/runtime-path.txt') $runtime
- $files=foreach($name in @('Meltype.Core.dll','Meltype.dll','NativeBroker.cs','MeltypeNative64.dll','native-ime-control.exe')) {
+ $files=foreach($name in @('Meltype.Core.dll','Meltype.dll','NativeBroker.cs','ContextAssistClient.cs','ContextAssistConverter.cs','MeltypeNative64.dll','native-ime-control.exe')) {
   Set-Content (Join-Path $stage $name) ('new '+$name)
   Set-Content (Join-Path $package $name) ('old '+$name)
   @{Name=$name;SHA256=(Get-FileHash (Join-Path $stage $name)).Hash}

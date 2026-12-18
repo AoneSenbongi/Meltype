@@ -1,11 +1,12 @@
 ﻿function Test-NativeBrokerRunning([string]$UserSid) {
-    $mutex = $null
-    try {
-        $mutex = [Threading.Mutex]::OpenExisting(('Local\Meltype.NativeComposition.' + $UserSid + '.Mutex'))
-        return $true
-    } catch [Threading.WaitHandleCannotBeOpenedException] {
-        return $false
-    } finally { if ($mutex) { $mutex.Dispose() } }
+    foreach ($suffix in '.Mutex', '.Watch') {
+        try {
+            $mutex = [Threading.Mutex]::OpenExisting(('Local\Meltype.NativeComposition.' + $UserSid + $suffix))
+            $mutex.Dispose()
+            return $true
+        } catch [Threading.WaitHandleCannotBeOpenedException] { }
+    }
+    return $false
 }
 function Get-NativeSearchPackageName([int]$Build = [Environment]::OSVersion.Version.Build) {
     if ($Build -ge 22000) { return 'MicrosoftWindows.Client.CBS_cw5n1h2txyewy' }

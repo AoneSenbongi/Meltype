@@ -15,11 +15,12 @@ $showEvent=[pscustomobject]@{};$showEvent|Add-Member ScriptMethod WaitOne {param
 $status=[pscustomobject]@{Text=''};$autoToggle=[pscustomobject]@{Enabled=$true;Checked=$false}
 $buttons=@{}
 foreach($key in @('Install','Uninstall','Update','Start','Stop')){$buttons[$key]=[pscustomobject]@{Enabled=$true;Text=''}}
-$mutex=[Threading.Mutex]::new($true,('Local\Meltype.NativeComposition.'+$sid+'.Mutex'))
+foreach ($suffix in '.Mutex','.Watch') {
+$mutex=[Threading.Mutex]::new($true,('Local\Meltype.NativeComposition.'+$sid+$suffix))
 try {
  & $tick.Arguments[0].ScriptBlock.GetScriptBlock()
  if($buttons.Start.Enabled -or -not $buttons.Stop.Enabled){throw 'Running broker with unavailable pipe leaves Start enabled'}
-} finally {$mutex.ReleaseMutex();$mutex.Dispose()}
+} finally {$mutex.ReleaseMutex();$mutex.Dispose()}}
 & $tick.Arguments[0].ScriptBlock.GetScriptBlock()
 if(-not $buttons.Start.Enabled -or $buttons.Stop.Enabled){throw 'Stopped broker button states are wrong'}
 $script:contextFailure=$true

@@ -13,7 +13,7 @@ $pipeName = 'Meltype.Startup.Test.' + [Guid]::NewGuid().ToString('N')
 $name = '\\.\pipe\' + $pipeName
 $process = Start-Fixture "Start-Sleep -Seconds 8; `$pipe=[IO.Pipes.NamedPipeServerStream]::new('$pipeName'); try { `$pipe.WaitForConnection() } finally { `$pipe.Dispose() }"
 try {
-    Wait-NativeBrokerReady $name $process 15
+    Wait-NativeBrokerReady $name $null 15  # Join an existing supervisor during recovery.
     if (-not (Test-NativeBrokerReady $name)) { throw 'Ready broker was not reusable' }
     $client = [IO.Pipes.NamedPipeClientStream]::new('.', $pipeName, [IO.Pipes.PipeDirection]::Out)
     try { $client.Connect(1000) } finally { $client.Dispose() }

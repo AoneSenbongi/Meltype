@@ -24,13 +24,22 @@ if (Test-Path -LiteralPath $pidFile) {
 $runtime = (Get-Content (Join-Path $build 'runtime-path.txt') -Raw).Trim()
 . (Join-Path $PSScriptRoot 'Wait-NativeBroker.ps1')
 $name = '\\.\pipe\Meltype.NativeComposition.' + $identity.User.Value
-if (Test-NativeBrokerReady $name) {
+# A second start during backoff must not cancel the active supervisor.
+$watch = $null
+try {
+    $watch = [Threading.Mutex]::OpenExisting(('Local\Meltype.NativeComposition.' + $identity.User.Value + '.Watch'))
+} catch [Threading.WaitHandleCannotBeOpenedException] { }
+if ($watch) {
+    $watch.Dispose()
+    Wait-NativeBrokerReady $name $null
+}
+if ($null -ne $watch -or (Test-NativeBrokerReady $name)) {
     & (Join-Path $state.PackageRoot 'native-ime-control.exe') --native
     if ($LASTEXITCODE -ne 0) { throw 'Windows did not activate the running native IME.' }
     Write-Output 'Native IME already running and active.'
     return
 }
-$arguments = @('-NoProfile','-File',('"' + (Join-Path $PSScriptRoot 'Host-NativeBroker.ps1') + '"'),'-PackageRoot',('"' + $state.PackageRoot + '"'),'-Learning')
+$arguments = @('-NoProfile','-File',('"' + (Join-Path $PSScriptRoot 'Host-NativeBroker.ps1') + '"'),'-PackageRoot',('"' + $state.PackageRoot + '"'),'-Learning','-Supervise')
 $process = $null
 try {
     $process = Start-Process -FilePath $runtime -ArgumentList $arguments -WindowStyle Hidden -WorkingDirectory $workspace -PassThru -RedirectStandardOutput (Join-Path $build 'native-broker-output.txt') -RedirectStandardError (Join-Path $build 'native-broker-errors.txt')
@@ -51,6 +60,6 @@ try {
     }
     if ($process) { $process.Refresh(); Write-Host "Broker process: $($process.Id); exited=$($process.HasExited)" }
     & (Join-Path $PSScriptRoot 'Stop-NativeIme.ps1')
-    if ($process -and -not $process.HasExited) { $process.Kill(); $process.WaitForExit() }
+    if ($process -and !$process.WaitForExit(10000)) { $process.Kill(); $process.WaitForExit() }
     throw $startupError
 }

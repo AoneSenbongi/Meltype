@@ -1,10 +1,12 @@
 # 現在の状態
 
-## Windows 2.1.2 のローカル統合（2026-12-18）
+## Windows 2.1.2 正式公開（2026-12-18）
 
-google-native-ime に b2c9fe02 の配布準備を統合。SteamVR連携とフォークIMEの切り替えを保持し、常駐アプリとセットアップの版を2.1.2に統一した。Releaseビルド、版の整合性、更新判定、テスト用環境でのインストール処理、今回の管理DLLと既存のネイティブDLLを組み合わせたTSFテスト14項目を確認した。実インストールとSteamVR実機は未確認。公開していない。
+[正式版](https://github.com/AoneSenbongi/Meltype/releases/tag/native-google-2.1.2) のタグと公開時の google-native-ime は 54c89cb1。Setup と SHA-256 ファイルを公開し、GitHub の両ファイルのハッシュを照合した。Windows版テスト680件、TSFテスト14項目が通過。Setupの日本語スクリプトにUTF-8 BOMを付け、Windows PowerShellで読み込みを確認した。
 
-このPCの稼働版は2.1.2-rc.6。変換ブローカー停止から復旧したが、停止原因は不明。再起動を監視するローカルスクリプトは別リポジトリ E:/prog/Meltype の Tools/fork-recovery（047d1fc）で管理しており、配布物には含まれない。
+このPCは2.1.2。旧管理先の tools と backups のジャンクションがSetupからアクセスできなかったため、管理先を E:/MovedFromC/Codex/2026-10-06/https-x-com-yksr-melt-status に変更した。更新処理を個別に実行し、同版Setupの再実行でエラーなし。登録先の19ファイル、変換「日本語」第1候補と半角カタカナ第4候補、文脈モデルの応答を確認。Setup後に常駐アプリを再起動した。新規インストール、再ログオン、SteamVR実機は未確認。
+
+以前のブローカー停止原因は不明。登録済みブローカーを監視するこのPC専用のスクリプトは E:/prog/Meltype の Tools/fork-recovery（698fa11）で管理し、配布物には含めていない。
 
 ## Google漢字変換 2.1.2-rc.6（2026-12-17、このPCに先行適用）
 

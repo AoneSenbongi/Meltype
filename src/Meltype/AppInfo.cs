@@ -32,8 +32,10 @@ internal static class AppInfo
     public static string Version =>
         typeof(AppInfo).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "?";
 
+    public const string ForkWindowsVersion = "2.1.2-rc.6";
+
     public static string AboutText => $"""
-        Meltype {Version}
+        Meltype {ForkWindowsVersion} (Core {Version})
         Copyright (C) 2026 雪代 / Yukishiro (@yksr_melt / @yksr-melt)
 
         このプログラムはフリーソフトウェアです。GNU General Public License

@@ -95,6 +95,35 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
         _saveTimer = new System.Threading.Timer(_ => SafeRun(() => { _userModel.Save(); KeyCounter.Save(); }), null, Timeout.Infinite, Timeout.Infinite);
     }
 
+    private volatile Settings? _beforeSteamVr;
+    private volatile IntPtr _vrInputWindow;
+    public bool SteamVrKeyboardActive => _beforeSteamVr is not null;
+
+    public void SetSteamVrRunning(bool running)
+    {
+        if (running == SteamVrKeyboardActive) return;
+        if (running)
+        {
+            if (_settings.Mode != InputMode.Tsf || !Tip.TipServer.ForkNativeRegistered ||
+                !Tip.TipServer.ActivateMicrosoftImeForSession()) return;
+            _beforeSteamVr = _settings;
+            var keyboard = _settings.Clone();
+            keyboard.Mode = InputMode.Keyboard;
+            _settings = keyboard;
+            CloseSystemImeAsync();
+        }
+        else
+        {
+            _vrInputWindow = IntPtr.Zero;
+            _composition?.Abandon("SteamVR が終了しました");
+            _settings = _beforeSteamVr!;
+            _beforeSteamVr = null;
+            Tip.TipServer.ActivateForkNativeForSession();
+        }
+        Log.Info($"SteamVR: 動作モードを {_settings.Mode} に切り替えました。");
+        StatusChanged?.Invoke();
+    }
+
     public Settings Settings => _settings;
 
     /// <summary>前面のアプリの独自の種類 (判定の強さ・ライブ変換) を反映した設定。</summary>
@@ -267,6 +296,31 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
         }
         // 変換ボックスの準備前・終了処理中は何もしない (素通し)。
         if (_composition is not { } composition) return false;
+
+        var app = _foreground.Current;
+        if (SteamVrKeyboardActive && (app.IsFullscreen || settings.IsGame(app.ProcessName, app.LooksLikeGame)))
+        {
+            if (e.IsDown && !e.Injected && VirtualKeys.IsHankakuZenkaku(e.Vk) && !composition.Gate.IsCaptured &&
+                composition.SteamVrReady && _foreground.Check(settings, explicitVrInput: true).Allowed && !composition.Focus.Current.IsPassword)
+            {
+                lock (_swallowedToggleUps) if (!_swallowedToggleUps.Add(e.Vk)) return true;
+                _vrInputWindow = _vrInputWindow == app.Window ? IntPtr.Zero : app.Window;
+                if (_vrInputWindow != IntPtr.Zero)
+                {
+                    KeyboardDirect = false;
+                    CloseSystemImeAsync();
+                }
+                return true;
+            }
+            if (_vrInputWindow != app.Window)
+                return composition.Gate.OnKey(e, _ => false);
+            if (e.IsDown && e.Vk is VirtualKeys.Return or VirtualKeys.Escape)
+            {
+                var captured = composition.Gate.OnKey(e, _ => false);
+                _vrInputWindow = IntPtr.Zero;
+                return captured;
+            }
+        }
 
         // 左 Alt の単独押しで英数、右 Alt の単独押しで日本語。Alt の押下・解放はそのままアプリに通す。
         if (altTap != AltTap.None && settings.Enabled && settings.AltKeysSwitchKeyboard && !composition.Gate.IsCaptured)
@@ -625,7 +679,10 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
             if (!_sigil.IsActive) Log.Info($"{typed} で始まる語: 空白までそのまま入力します");
             return false;
         }
-        if (!_foreground.Check(settings).Allowed) return false;
+        var explicitVrInput = SteamVrKeyboardActive && _vrInputWindow != IntPtr.Zero &&
+            _vrInputWindow == _foreground.Current.Window;
+        if (!_foreground.Check(settings, explicitVrInput).Allowed) return false;
+        if (explicitVrInput) return _composition is { SteamVrReady: true } vr && !vr.Focus.Current.IsPassword;
         // 文字入力欄 (パスワード以外) にフォーカスがあるときだけ。ショートカットキーやゲームの操作を横取りしない。
         if (_composition?.Focus.CanCaptureWaiting() != true &&
             !(RechecksStaleFocus(_foreground.Current.ProcessName) && _composition?.Focus.RecheckStale() == true)) return false;
@@ -702,7 +759,7 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
                 if (!IsKeyboardActive || ForegroundTracker.IsOwnWindow(Native.GetForegroundWindow()) || ImeTarget.FromForeground() is not { } target ||
                     !KeyboardLayoutPolicy.AllowsInput(_settings, target)) return;
                 // アプリ別設定で OFF にしたアプリ (・ゲーム) では、Microsoft IME をそのまま使ってもらう (OFF に戻さない: issue #233)
-                if (!_foreground.Check(_settings).Allowed) return;
+                if (!_foreground.Check(_settings, _vrInputWindow != IntPtr.Zero && _vrInputWindow == Native.GetForegroundWindow()).Allowed) return;
                 var state = _imm32.GetState(target);
                 if (!KeyboardLayoutPolicy.AllowsInput(_settings, state.KeyboardLayout)) return;
                 if (state.Mode == IME.ImeMode.Open && _imm32.TrySetOpen(target, false, null, _settings.ImeTimeoutMs))
@@ -721,6 +778,13 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
     {
         var next = settings.Clone().Normalize();
         var previous = _settings;
+        if (_beforeSteamVr is { } before)
+        {
+            var configured = next.Clone();
+            configured.Mode = before.Mode;
+            _beforeSteamVr = configured;
+            next.Mode = InputMode.Keyboard;
+        }
         // 設定画面で Meltype IME を選んだ (「既定値に戻す」を含む) が、ARM64 の Windows か、登録されていないか、このユーザーのキーボードの一覧に無い:
         // どこでも何も起きなくなるので選ばせない
         if (next.Mode == InputMode.Tsf && previous.Mode != InputMode.Tsf && !Tip.TipServer.IsUsable)
@@ -740,7 +804,7 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
         Log.RecordText = next.LogTypedText;
         if (_configPath is not null)
         {
-            try { next.Save(_configPath); }
+            try { (_beforeSteamVr ?? next).Save(_configPath); }
             catch (Exception ex) { Log.Warn($"config.json を保存できませんでした: {ex.Message}"); }
         }
         Log.Info($"設定を反映しました (モード: {next.Mode}, 有効: {(next.Enabled ? "ON" : "OFF")}, 判定の強さ: {next.DetectionLevel}, 閾値: {next.EffectiveJapaneseThreshold}, 入力方式: {next.InputStyle})。");
@@ -871,6 +935,7 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
 
     private void OnFocusChanged()
     {
+        _vrInputWindow = IntPtr.Zero;
         InvalidateLine(keepSigil: true);
         // 移った先の表示は、入力欄と分かったときに出す (ShowModeOnFocus)。
         _lastLineKind = null;
@@ -885,6 +950,7 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
 
     private void OnForegroundChanged(IntPtr window)
     {
+        _vrInputWindow = IntPtr.Zero;
         // 変換中に別のウィンドウに切り替わったら、変換中の内容は捨てる (切り替わった先のアプリに入らないように)。
         _composition?.Abandon("別のウィンドウに切り替わった");
         _foreground.Refresh(window);

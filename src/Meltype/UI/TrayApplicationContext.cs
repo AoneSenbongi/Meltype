@@ -82,12 +82,16 @@ internal sealed class TrayApplicationContext : ApplicationContext
             Opacity = () => _engine.Settings.CompositionOpacityValue,
         });
         _engine.AttachComposition(_composition);
+        _composition.AttachSteamVr(() => _engine.SteamVrKeyboardActive && _engine.Settings.Enabled, _engine.SetSteamVrRunning);
         // 文脈補助 (Nazuna / Zenzai) のサービス。TSF とキーボードはこのパイプに問い合わせる
         _assist = new ContextAssistServer(() => _engine.Settings);
         _assist.Start();
         _tipServer = new Tip.TipServer(_invoker, _composition, () => _engine.Settings);
         _tipServer.Start();
         IntroduceTsf();
+        if (_engine.Settings is { Mode: InputMode.Tsf, Enabled: true } && Tip.TipServer.ForkNativeRegistered &&
+            Tip.TipServer.ActivateForkNativeForSession())
+            Diagnostics.Log.Info($"Meltype Fork {AppInfo.ForkWindowsVersion}: 登録済みの Fork の TSF を有効にしました。");
 
         var menu = new ContextMenuStrip();
         _statusItem = new ToolStripMenuItem { Enabled = false };
@@ -469,7 +473,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         next.Enabled = true;
         _engine.ApplySettings(next);
         // ほかのモードからなら ApplySettings が切り替える。もう Meltype IME のモードで選び直したとき (Win + Space でほかの IME にしていた) も、入力方式を Meltype IME に戻す
-        if (wasTsf && mode == InputMode.Tsf) Tip.TipServer.ActivateForSession();
+        if (!_engine.SteamVrKeyboardActive && wasTsf && mode == InputMode.Tsf) Tip.TipServer.ActivateForSession();
     }
 
     private void UpdateStatus()
@@ -767,6 +771,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _tipServer.Dispose();
         _engine.DetachComposition();
         _assist.Dispose();
+        _engine.SetSteamVrRunning(false);
         _composition.Dispose();
         _settingsForm?.Close();
         _logForm?.Close();

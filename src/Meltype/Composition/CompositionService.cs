@@ -35,6 +35,11 @@ internal sealed class CompositionService : ICompositionHost, IDisposable
     private readonly IME.Imm32ImeController _imm32 = new();
     private readonly System.Windows.Forms.Timer _tick = new() { Interval = 100 };
     private int _pumpScheduled;
+    private SteamVrPopup? _vrPopup;
+
+    public void AttachSteamVr(Func<bool> enabled, Action<bool> runningChanged) =>
+        _vrPopup = new SteamVrPopup(_window, enabled, runningChanged);
+    public bool SteamVrReady => _vrPopup?.Connected == true;
 
     /// <param name="options">LiveConversion などの設定。Candidates を指定しなければ組み込みの補助辞書を読む。</param>
     public CompositionService(Control invoker, CompositionDetector detector, CompositionOptions options)
@@ -856,6 +861,7 @@ internal sealed class CompositionService : ICompositionHost, IDisposable
         _converter.Dispose();
         _windowsCandidates.Dispose();
         _mozc.Dispose();
+        _vrPopup?.Dispose();
         _window.Dispose();
         _indicator.Dispose();
     }

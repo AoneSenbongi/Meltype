@@ -340,11 +340,21 @@ internal sealed class CompositionWindow : Form
         return new Size(Math.Min(width, 900), height);
     }
 
-    protected override void OnPaint(PaintEventArgs e)
+    public Bitmap RenderVrFrame()
+    {
+        var frame = new Bitmap(ClientSize.Width, ClientSize.Height, System.Drawing.Imaging.PixelFormat.Format32bppRgb);
+        using var graphics = Graphics.FromImage(frame);
+        graphics.Clear(BackColor);
+        DrawView(graphics);
+        return frame;
+    }
+
+    protected override void OnPaint(PaintEventArgs e) => DrawView(e.Graphics);
+
+    private void DrawView(Graphics g)
     {
         var view = _view;
         if (view is null) return;
-        var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
         using (var border = new Pen(Accent)) g.DrawRectangle(border, 0, 0, Width - 1, Height - 1);
 

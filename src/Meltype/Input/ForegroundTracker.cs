@@ -81,7 +81,7 @@ internal sealed class ForegroundTracker
     }
 
     /// <summary>このアプリで打鍵を保留してよいか。</summary>
-    public CollectPermission Check(Settings settings)
+    public CollectPermission Check(Settings settings, bool explicitVrInput = false)
     {
         if (!settings.Enabled) return CollectPermission.Deny("自動切替が無効");
         var app = Current;
@@ -90,8 +90,8 @@ internal sealed class ForegroundTracker
         // 権限の高いアプリには SendInput が届かず (UIPI)、保留した入力を失うおそれがある。
         if (app.IsElevated != false && !SelfElevated) return CollectPermission.Deny($"{app.ProcessName} は管理者権限で動作中 (または権限を確認できない)");
         if (!settings.IsAppEnabled(app.ProcessName)) return CollectPermission.Deny($"{app.ProcessName} はアプリ別設定で OFF");
-        if (settings.ExcludeFullscreen && app.IsFullscreen) return CollectPermission.Deny($"{app.ProcessName} は全画面表示");
-        if (settings.IsGame(app.ProcessName, app.LooksLikeGame)) return CollectPermission.Deny($"{app.ProcessName} はゲーム");
+        if (!explicitVrInput && settings.ExcludeFullscreen && app.IsFullscreen) return CollectPermission.Deny($"{app.ProcessName} は全画面表示");
+        if (!explicitVrInput && settings.IsGame(app.ProcessName, app.LooksLikeGame)) return CollectPermission.Deny($"{app.ProcessName} はゲーム");
         return CollectPermission.Allow;
     }
 

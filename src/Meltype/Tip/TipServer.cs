@@ -120,20 +120,51 @@ internal sealed class TipServer : IDisposable
     /// </summary>
     public static void ActivateForSession()
     {
+        if (ForkNativeRegistered)
+        {
+            ActivateForkNativeForSession();
+            return;
+        }
         if (!IsRegistered || !IsInUserLanguageList) return;
+        ActivateProfile("417D801B-A9BD-4C26-BD16-356A825A6998", "21F643F4-72D5-4946-BF70-0A126AB52D05");
+    }
+
+    private const string ForkClsid = "F2D11628-2679-4DCC-9327-657EF2C1A450";
+    private const string ForkProfile = "825C8537-9FC0-4951-A197-1C33F77B9243";
+
+    internal static bool ForkNativeRegistered
+    {
+        get
+        {
+            using var registration = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey($@"CLSID\{{{ForkClsid}}}\InprocServer32");
+            using var japanese = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Control Panel\International\User Profile\ja");
+            return registration?.GetValue(null) is string path && File.Exists(path) &&
+                japanese?.GetValue($"0411:{{{ForkClsid}}}{{{ForkProfile}}}") is int;
+        }
+    }
+
+    internal static bool ActivateForkNativeForSession() => ForkNativeRegistered && ActivateProfile(ForkClsid, ForkProfile);
+
+    internal static bool ActivateMicrosoftImeForSession() =>
+        ActivateProfile("03B5835F-F03C-411B-9CE2-AA23E1171E36", "A76C93D9-5523-4E90-AAFA-4DB112F9AC76");
+
+    private static bool ActivateProfile(string clsidText, string profileText)
+    {
         try
         {
             var manager = (ITfInputProcessorProfileMgr)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("33C53A50-F456-4884-B049-85FD643ECFED"))!)!;
-            var clsid = new Guid("417D801B-A9BD-4C26-BD16-356A825A6998");
-            var profile = new Guid("21F643F4-72D5-4946-BF70-0A126AB52D05");
+            var clsid = new Guid(clsidText);
+            var profile = new Guid(profileText);
             // 1 = TF_PROFILETYPE_INPUTPROCESSOR、0x20000000 = TF_IPPMF_FORSESSION、0x4 = TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE
             var hr = manager.ActivateProfile(1, 0x0411, ref clsid, ref profile, IntPtr.Zero, 0x20000000 | 0x4);
             if (hr < 0) Log.Warn($"Meltype IME に切り替えられませんでした (0x{hr:X8})。Win + Space で選んでください。");
             Marshal.ReleaseComObject(manager);
+            return hr == 0;
         }
         catch (Exception ex)
         {
             Log.Warn($"Meltype IME に切り替えられませんでした: {ex.Message}");
+            return false;
         }
     }
 

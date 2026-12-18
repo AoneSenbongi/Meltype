@@ -1952,6 +1952,18 @@ public sealed class CompositionController
             var others = string.Concat(clauses.Where((_, k) => k != i).Select(c => c.Text));
             var surrounding = (_precedingText ?? "") + others + (_followingText ?? "");
             var preferred = _options.ContextRules?.Choose(clauses[i].Reading, surrounding) ?? _options.History?.Get(clauses[i].Reading);
+            if (preferred is null)
+            {
+                var next = i + 1 < clauses.Count ? clauses[i + 1].Text : "";
+                var after = i + 2 < clauses.Count ? clauses[i + 2].Text : "";
+                var notation = Meltype.Composition.CounterNotation.Prefer(clauses[i].Reading, clauses[i].Text, next, after,
+                    i + 1 < clauses.Count ? clauses[i + 1].Reading : "");
+                if (i > 0 && clauses[i].Text.Length > 0 && clauses[i].Text[0] is '回' or '階' &&
+                    clauses[i - 1].Text.Length > 0 && clauses[i - 1].Text.All(char.IsAsciiDigit) &&
+                    Meltype.Composition.CounterNotation.FloorOrCount(clauses[i].Text + next + after) is char counter)
+                    notation = counter + clauses[i].Text[1..];
+                if (notation is not null && (_options.UserDictionary?.Lookup(clauses[i].Reading).Count ?? 0) == 0) preferred = notation;
+            }
             // 変換エンジンは、文節が「から」だけだと記号 (～) にしてしまう。記号だけの変換結果は、ひらがなの後ろに回す。
             preferred ??= IsSymbolOnly(clauses[i].Text) && clauses[i].Reading.All(KanaChars.IsHiragana) ? clauses[i].Reading : null;
             // 英単語に挟まれて助詞だけの文節になると、変換エンジンは漢字にしてしまう (github + に + push → 二)。助詞はかなのまま。

@@ -956,6 +956,28 @@ internal static class CompositionTests
     }
 
     /// <summary>決めた文節に区切る変換エンジン。</summary>
+    [Test]
+    public static void CounterNotation_CountsBeforeParticleFallback()
+    {
+        var converter = new SplitConverter(new()
+        {
+            ["にかいまでじっこうしていいよ"] = [new("に", "二"), new("かいまで", "回まで"), new("じっこうしていいよ", "実行していいよ")],
+            ["にかいまであがる"] = [new("に", "二"), new("かいまで", "回まで"), new("あがる", "上がる")],
+            ["さんかいためす"] = [new("さんかい", "三回"), new("ためす", "試す")],
+            ["ごにんでいく"] = [new("ご", "五"), new("にんで", "人で"), new("いく", "行く")],
+            ["にまわす"] = [new("に", "二"), new("まわす", "回す")],
+            ["にかいとうする"] = [new("に", "二"), new("かいとうする", "回答する")]
+        });
+        foreach (var (input, expected) in new[] { ("nikaimadejikkousiteiiyo", "2回まで実行していいよ"),
+            ("nikaimadeagaru", "2階まで上がる"), ("sankaitamesu", "3回試す"), ("gonindeiku", "5人で行く"),
+            ("nimawasu", "に回す"), ("nikaitousuru", "に回答する") })
+        {
+            var k = new Keyboard(live: true, converter: converter);
+            k.Type(input + "\n");
+            Assert.Equal(expected, k.Host.Document);
+        }
+    }
+
     private sealed class SplitConverter(Dictionary<string, ConversionClause[]> clauses) : IKanjiConverter
     {
         private readonly FakeConverter _inner = new();

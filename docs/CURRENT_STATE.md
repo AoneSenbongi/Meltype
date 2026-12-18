@@ -1,5 +1,9 @@
 # 現在の状態
 
+## 助数詞の数字表記（2026-12-19、開発版）
+
+助詞補正の前に数量を半角数字で優先。実Google変換と独立したブローカーで「2回まで実行していいよ」「2階まで上がる」「3回試す」「5人で行く」を確認。Windowsテスト687件合格。Android側はa528d6ff。以下の適用済みrc.2にはこの変更は含まれない。未公開。
+
 ## Windows 2.1.3-rc.2（2026-12-19、ローカル検証版）
 
 このPCにe93d74ddのSetupを適用。E:/m/MeltypeNativeGoogle/2.1.3-rc.2 に展開。常駐アプリはa2e5d979で別途更新。配布物は D:/m213rc2/distributions、検証ログと退避は D:/m213rc2-check。GitHub公開は[2.1.3-rc.1](https://github.com/AoneSenbongi/Meltype/releases/tag/native-google-2.1.3-rc.1)まで、正式版は2.1.2。

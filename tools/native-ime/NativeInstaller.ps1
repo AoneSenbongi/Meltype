@@ -1,4 +1,4 @@
-function Assert-NativeInstallerUser([string]$ExpectedSid) {
+﻿function Assert-NativeInstallerUser([string]$ExpectedSid) {
     $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
     if ($sid -ne $ExpectedSid) { throw '管理者確認には、セットアップを開始したWindowsアカウントを使用してください。' }
 }

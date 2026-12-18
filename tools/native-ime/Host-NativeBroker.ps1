@@ -1,4 +1,4 @@
-param([switch]$Learning, [string]$PackageRoot)
+﻿param([switch]$Learning, [string]$PackageRoot)
 $ErrorActionPreference = 'Stop'
 $workspace = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $build = Join-Path $workspace 'experimental-build'

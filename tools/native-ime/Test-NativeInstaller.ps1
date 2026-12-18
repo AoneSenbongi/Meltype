@@ -1,4 +1,11 @@
 ﻿$ErrorActionPreference='Stop'
+# Windows PowerShell 5.1 uses the ANSI code page for scripts without a BOM.
+foreach($name in 'Invoke-NativeSetup.ps1','NativeInstaller.ps1','NativeGuiCommon.ps1','Host-NativeControlPanel.ps1','Host-NativeBroker.ps1'){
+    $bytes=[IO.File]::ReadAllBytes((Join-Path $PSScriptRoot $name))
+    if([Text.Encoding]::UTF8.GetString($bytes) -match '[^\x00-\x7f]' -and [BitConverter]::ToString($bytes,0,3) -ne 'EF-BB-BF'){
+        throw "Missing UTF-8 BOM: $name"
+    }
+}
 . (Join-Path $PSScriptRoot 'NativeInstaller.ps1')
 $root=Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $fixture=Join-Path $root ('experimental-build/installer-test-'+[Guid]::NewGuid().ToString('N'))

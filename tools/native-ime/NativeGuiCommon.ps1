@@ -1,4 +1,4 @@
-function Test-NativeBrokerRunning([string]$UserSid) {
+﻿function Test-NativeBrokerRunning([string]$UserSid) {
     $mutex = $null
     try {
         $mutex = [Threading.Mutex]::OpenExisting(('Local\Meltype.NativeComposition.' + $UserSid + '.Mutex'))

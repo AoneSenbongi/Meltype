@@ -9,7 +9,28 @@ $source=[IO.File]::ReadAllText($scriptPath)
 $needle='$form.Show(); $form.PerformLayout(); [Windows.Forms.Application]::DoEvents()'
 if(-not $source.Contains($needle) -or $source.Contains('Windows.Forms.LinkLabel')){throw 'Inline panel or render hook does not match'}
 $source=$source.Replace('$PSScriptRoot',("'"+$PSScriptRoot.Replace("'","''")+"'"))
-$source=$source.Replace($needle,($needle+"`n"+@'
+$source=$source.Replace($needle,('$form.ShowInTaskbar=$false; $form.StartPosition="Manual"; $form.Location=[Drawing.Point]::new(-30000,-30000); '+$needle+"`n"+@'
+        $normalSize=$form.Size
+        foreach($size in @($normalSize,$form.MinimumSize,$normalSize)){
+            if($form.Size -eq $form.MinimumSize){
+                foreach($button in @($diagnosticsButton,$punctuationSave)+@($footer.Controls)){
+                    $button.Padding=[Windows.Forms.Padding]::new(11,2,11,2)
+                }
+            }
+            $form.Size=$size
+            $form.PerformLayout()
+            [Windows.Forms.Application]::DoEvents()
+            $issues=@()
+            foreach($row in @($engineRow,$footer,$punctuationRow,$features)){
+                foreach($child in $row.Controls){
+                    if($child.Visible -and !$row.ClientRectangle.Contains($child.Bounds)){
+                        $issues+="$($child.Text) $($child.Bounds) exceeds $($row.ClientSize)"
+                    }
+                }
+            }
+            if($inputScroll.HorizontalScroll.Visible){$issues+="horizontal scroll $($inputScroll.ClientSize) display=$($inputScroll.DisplayRectangle)"}
+            if($issues){throw ($issues -join '; ')}
+        }
         $inputChecks.CalculatorCandidates.Checked=$false
         $inputChecks.EscStepsBack.Checked=$true
         $inputChecks.CursorIntoBrackets.Checked=$true

@@ -62,7 +62,7 @@ $status = Add-Label '状態を確認しています…' 1 40
 $engineRow = [Windows.Forms.FlowLayoutPanel]::new(); $engineRow.Dock='Fill'
 $layout.Controls.Add($engineRow,0,2); $layout.SetColumnSpan($engineRow,2)
 # 変換エンジンと変換補助を横に並べるが、幅が足りなければ2行に折り返すため高さを確保する
-$layout.RowStyles.Add([Windows.Forms.RowStyle]::new([Windows.Forms.SizeType]::Absolute,80)) | Out-Null
+$layout.RowStyles.Add([Windows.Forms.RowStyle]::new([Windows.Forms.SizeType]::Absolute,88)) | Out-Null
 $engineLabel = [Windows.Forms.Label]::new(); $engineLabel.Text='変換エンジン'; $engineLabel.AutoSize=$true; $engineLabel.Margin=[Windows.Forms.Padding]::new(4,7,4,4)
 $engineRow.Controls.Add($engineLabel)
 $engineChoice = [Windows.Forms.ComboBox]::new(); $engineChoice.DropDownStyle='DropDownList'; $engineChoice.Width=170
@@ -180,7 +180,7 @@ function Add-Button([string]$Text, [int]$Column, [int]$Row, [string]$Action) {
     $layout.Controls.Add($button,$Column,$Row); $buttons[$Action] = $button
     return $button
 }
-foreach ($row in 3..7) { $layout.RowStyles.Add([Windows.Forms.RowStyle]::new([Windows.Forms.SizeType]::Absolute,50)) | Out-Null }
+foreach ($row in 3..7) { $layout.RowStyles.Add([Windows.Forms.RowStyle]::new([Windows.Forms.SizeType]::Absolute,48)) | Out-Null }
 Add-Button 'インストール' 0 3 'Install' | Out-Null
 (Add-Button 'アンインストール' 1 3 'Uninstall').Enabled = $false
 Add-Button 'この版に更新' 0 4 'Update' | Out-Null
@@ -221,7 +221,7 @@ function Open-NativeSnippets {
 $snippetsButton=[Windows.Forms.Button]::new();$snippetsButton.Text='定型文を登録・管理';$snippetsButton.AutoSize=$true
 $snippetsButton.Add_Click({Open-NativeSnippets});$footer.Controls.Add($snippetsButton)
 $layout.Controls.Add($footer,0,11); $layout.SetColumnSpan($footer,2)
-$layout.RowStyles.Add([Windows.Forms.RowStyle]::new([Windows.Forms.SizeType]::Absolute,42)) | Out-Null
+$layout.RowStyles.Add([Windows.Forms.RowStyle]::new([Windows.Forms.SizeType]::Absolute,50)) | Out-Null
 foreach ($item in @(@('Googleの設定','Settings'),@('バックアップ','Backup'))) {
     $button = [Windows.Forms.Button]::new(); $button.Text = $item[0]; $button.AutoSize = $true; $operation = $item[1]
     $button.Add_Click({
@@ -238,16 +238,16 @@ $punctuationRow = [Windows.Forms.FlowLayoutPanel]::new(); $punctuationRow.Dock =
 $layout.Controls.Add($punctuationRow,0,8); $layout.SetColumnSpan($punctuationRow,2)
 $layout.RowStyles.Insert(8,[Windows.Forms.RowStyle]::new([Windows.Forms.SizeType]::Absolute,54))
 function Add-PunctuationChoice([string]$Title,[string[]]$Values) {
-    $label = [Windows.Forms.Label]::new(); $label.Text=$Title; $label.AutoSize=$true; $label.Margin=[Windows.Forms.Padding]::new(4,10,4,4)
+    $label = [Windows.Forms.Label]::new(); $label.Text=$Title; $label.AutoSize=$true; $label.Margin=[Windows.Forms.Padding]::new(2,10,2,4)
     $punctuationRow.Controls.Add($label)
-    $choice=[Windows.Forms.ComboBox]::new(); $choice.DropDownStyle='DropDownList'; $choice.Width=128
+    $choice=[Windows.Forms.ComboBox]::new(); $choice.DropDownStyle='DropDownList'; $choice.Width=146
     foreach($value in $Values){$choice.Items.Add($value) | Out-Null}
     $punctuationRow.Controls.Add($choice); return $choice
 }
 $commaValues=@('、','，',',');$periodValues=@('。','．','.')
 $commaChoice=Add-PunctuationChoice '読点' @('、（読点）','，（全角カンマ）',',（半角カンマ）')
 $periodChoice=Add-PunctuationChoice '句点' @('。（句点）','．（全角ピリオド）','.（半角ピリオド）')
-$punctuationSave=[Windows.Forms.Button]::new();$punctuationSave.Text='句読点を保存';$punctuationSave.AutoSize=$true
+$punctuationSave=[Windows.Forms.Button]::new();$punctuationSave.Text='句読点を保存';$punctuationSave.AutoSize=$true;$punctuationSave.Margin=[Windows.Forms.Padding]::new(3,1,0,0)
 $punctuationSave.Add_Click({
     try {
         $current=Get-NativeInputPreferences
@@ -304,6 +304,7 @@ $inputLayout=[Windows.Forms.TableLayoutPanel]::new();$inputLayout.Dock='Fill';$i
 [void]$inputLayout.RowStyles.Add([Windows.Forms.RowStyle]::new([Windows.Forms.SizeType]::Absolute,48))
 $main.Controls.Add($inputLayout,1,0)
 $inputHeader=[Windows.Forms.Label]::new();$inputHeader.Dock='Fill';$inputHeader.Text="入力操作・計算`n設定を変更し、下の「入力設定を保存」を押してください。"
+$inputHeader.TextAlign = 'MiddleLeft'
 $inputHeader.Font=[Drawing.Font]::new('Yu Gothic UI',11)
 $inputLayout.Controls.Add($inputHeader,0,0)
 $inputScroll=[Windows.Forms.FlowLayoutPanel]::new();$inputScroll.Dock='Fill';$inputScroll.AutoScroll=$true;$inputScroll.WrapContents=$false;$inputScroll.FlowDirection='TopDown'
@@ -324,12 +325,12 @@ $definitions=@(
     @('EnglishFirstInput','英字を主に入力する','Spaceは空白。変換キーまたは↓で日本語にします。直接入力モードとは別です。')
 )
 foreach($item in $definitions) {
-    $panel=[Windows.Forms.Panel]::new();$panel.Size=[Drawing.Size]::new(510,72);$panel.Margin=[Windows.Forms.Padding]::new(0,0,0,4)
+    $panel=[Windows.Forms.Panel]::new();$panel.Size=[Drawing.Size]::new(504,72);$panel.Margin=[Windows.Forms.Padding]::new(0,0,0,4)
     $check=[Windows.Forms.CheckBox]::new();$check.Text=$item[1];$check.AutoSize=$true;$check.Location=[Drawing.Point]::new(2,0);$check.Checked=$inputValues.($item[0]);$inputChecks[$item[0]]=$check
     $description=[Windows.Forms.Label]::new();$description.Text=$item[2];$description.Location=[Drawing.Point]::new(24,27);$description.Size=[Drawing.Size]::new(480,40);$description.ForeColor=[Drawing.Color]::DimGray
     $panel.Controls.Add($check);$panel.Controls.Add($description);$inputScroll.Controls.Add($panel)
 }
-$bindingsPanel=[Windows.Forms.Panel]::new();$bindingsPanel.Size=[Drawing.Size]::new(510,112)
+$bindingsPanel=[Windows.Forms.Panel]::new();$bindingsPanel.Size=[Drawing.Size]::new(504,112)
 $bindingsLabel=[Windows.Forms.Label]::new();$bindingsLabel.Text='Controlキーの割り当て（入力中のみ）';$bindingsLabel.AutoSize=$true
 $bindingText=[Windows.Forms.TextBox]::new();$bindingText.Location=[Drawing.Point]::new(2,28);$bindingText.Width=496;$bindingText.MaxLength=512;$bindingText.Text=$inputValues.ControlKeyBindings
 $bindingExample=[Windows.Forms.Label]::new();$bindingExample.Text='例: T=F6;Y=F7;U=F8;I=F9;O=F10　空欄で標準の操作';$bindingExample.Location=[Drawing.Point]::new(2,60);$bindingExample.Size=[Drawing.Size]::new(496,44)
@@ -346,6 +347,8 @@ $inputSave.Add_Click({
 })
 $inputLayout.Controls.Add($inputSave,0,2)
 $message = Add-Label '画面を閉じると、タスクトレイに格納します。' 12 52
+$message.Padding = [Windows.Forms.Padding]::new(0,0,0,12)
+$message.TextAlign = 'BottomLeft'
 $message.ForeColor = [Drawing.Color]::DimGray
 $icon = [Windows.Forms.NotifyIcon]::new(); $icon.Icon = $form.Icon; $icon.Text = 'Meltype'; $icon.Visible = -not [bool]$RenderTo
 $menu = [Windows.Forms.ContextMenuStrip]::new()

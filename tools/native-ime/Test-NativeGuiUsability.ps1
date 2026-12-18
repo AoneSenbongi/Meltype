@@ -32,7 +32,7 @@ $script:fixtureInstalled=$true
 $script:toggleCalls=[Collections.Generic.List[string]]::new()
 function Start-Action([string]$Action){$script:toggleCalls.Add($Action)}
 $changed=$ast.FindAll({param($n) $n -is [Management.Automation.Language.InvokeMemberExpressionAst] -and $n.Member.Value -eq 'Add_CheckedChanged'},$true)
-if($changed.Count -ne 3){throw 'Auto-start and two input features must be setting toggles'}
+if (@($changed | Where-Object { $_.Expression.VariablePath.UserPath -in 'autoToggle','directToggle','tabToggle' }).Count -ne 3){throw 'Auto-start and two input features must be setting toggles'}
 $autoChanged=@($changed|Where-Object {$_.Expression.VariablePath.UserPath -eq 'autoToggle'})
 if($autoChanged.Count -ne 1){throw 'Auto-start handler is missing'}
 foreach($checked in @($true,$false)){

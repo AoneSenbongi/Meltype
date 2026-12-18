@@ -105,6 +105,7 @@ public sealed record ReconversionSelection(string Text, string Reading);
 public sealed record CompositionOptions
 {
     public IContextEvaluator? ContextEvaluator { get; init; }
+    public Func<string, bool>? AllowLanguageReview { get; init; }
     public Func<string, bool>? KnownEnglishForTypoReview { get; init; }
     /// <summary>Already fetched engine candidates only; this callback must not perform I/O.</summary>
     public Func<string, IReadOnlyList<string>>? ContextCandidates { get; init; }
@@ -2699,6 +2700,7 @@ public sealed class CompositionController
         _contextEvaluation.Update(pieces, _precedingText ?? "", _followingText ?? "", Environment.TickCount64);
     }
 
+    private string? _romanEnglish;
     private void ResetRomanEvaluation()
     {
         _romanEvaluation?.Reset();
@@ -2714,23 +2716,36 @@ public sealed class CompositionController
         if (_romanEvaluation is null || _romanCorrector is null || !_options.CorrectTypos() ||
             !_options.LiveConversion() || _contextManual || _modeByKey || _converting || _predictionIndex >= 0 ||
             _text.Mode != DisplayMode.Auto || _text.KanaInput || IsProtectedInput ||
-            raw.Length is < 4 or > 64 || !raw.All(char.IsAsciiLetterLower) || !baseline.Any(char.IsAsciiLetterLower) ||
-            _detector.IsLexicalEnglishWord(raw) || _options.KnownEnglishForTypoReview?.Invoke(raw) == true ||
-            _options.Languages?.IsExplicitEnglish(raw) == true || _detector.Memory?.IsExplicitEnglish(raw) == true ||
+            raw.Length is < 4 or > 64 || !raw.All(char.IsAsciiLetterLower) ||
+            _options.Languages?.HasExplicitChoice(raw) == true || _detector.Memory?.HasExplicitChoice(raw) == true ||
             (_options.UserDictionary?.Lookup(_detector.Romaji.ConvertLenient(raw, true)).Count ?? 0) > 0)
         { ResetRomanEvaluation(); return false; }
         var key = string.Join("\u0001", raw, baseline, _precedingText, _followingText);
         if (_romanKey == key) return true;
         ResetRomanEvaluation();
-        if (_romanCorrector.Fix(raw, final: true) is not { } fix) return false;
-        // Do not repair a Japanese run across a known embedded English word.
-        if (_detector.ContainsLexicalEnglishWord(raw)) return false;
-        var candidates = new[] { baseline, fix.Kana }.Distinct(StringComparer.Ordinal).ToArray();
-        var request = new ContextRequest(fix.Kana, _precedingText ?? "", _followingText ?? "", candidates, RomanTypo: true);
-        candidates = candidates.Where(c => ZenzContextEvaluator.AllowsCandidate(request, c)).ToArray();
+        ContextRequest request;
+        if (_detector.IsLexicalEnglishWord(raw))
+        {
+            var reading = _detector.Romaji.ConvertLenient(raw, true);
+            var left = _precedingText?.TrimEnd();
+            if (raw.Length > 24 || _options.AllowLanguageReview?.Invoke(reading) == false || string.IsNullOrEmpty(left) || reading.Length < 2 ||
+                !reading.All(c => c is >= 'ぁ' and <= 'ゖ') ||
+                !(char.IsAsciiLetter(left[^1]) || IsJapaneseText(left[^1..])) ||
+                (baseline != raw && !IsJapaneseText(baseline))) return false;
+            request = new(reading, _precedingText!, _followingText ?? "", [raw, reading], EnglishChoice: raw);
+        }
+        else
+        {
+            if (!baseline.Any(char.IsAsciiLetterLower) || _options.KnownEnglishForTypoReview?.Invoke(raw) == true ||
+                _romanCorrector.Fix(raw, final: true) is not { } fix ||
+                _detector.ContainsLexicalEnglishWord(raw)) return false;
+            request = new(fix.Kana, _precedingText ?? "", _followingText ?? "", [baseline, fix.Kana], RomanTypo: true);
+        }
+        var candidates = request.Candidates.Where(c => ZenzContextEvaluator.AllowsCandidate(request, c)).Distinct().ToArray();
         if (candidates.Length < 2) return false;
         _romanKey = key; _romanRaw = raw; _romanBaseline = baseline;
         _romanSurrounding = string.Join("\u0001", _precedingText, _followingText);
+        _romanEnglish = request.EnglishChoice;
         _romanRequest = request with { Candidates = candidates };
         _romanDue = Environment.TickCount64 + 180;
         return true;
@@ -2751,14 +2766,16 @@ public sealed class CompositionController
             {
                 var clauses = _converter.ConvertClauses(request.Reading, request.Left);
                 var converted = clauses is { Count: > 0 } ? string.Concat(clauses.Select(c => c.Text)) : _converter.Convert(request.Reading);
-                var candidates = new[] { request.Candidates[0], converted, request.Reading }
+                var alternatives = request.RomanTypo && clauses is { Count: 1 }
+                    ? (_options.ContextCandidates?.Invoke(request.Reading) ?? []).Take(3) : Enumerable.Empty<string>();
+                var candidates = new[] { request.Candidates[0], converted, request.Reading }.Concat(alternatives)
                     .Where(c => c is not null && ZenzContextEvaluator.AllowsCandidate(request, c)).Cast<string>()
                     .Distinct(StringComparer.Ordinal).Take(5).ToArray();
                 _romanEvaluation.Update(request with { Candidates = candidates }, nowMs - 180);
             }
             catch (Exception e) { Diagnostics.Log.Warn("誤字候補を取得できませんでした: " + e.GetType().Name); }
         }
-        if (_romanEvaluation.Poll(nowMs) is { } result)
+        if (_romanEvaluation.Poll(nowMs) is { } result && (_romanEnglish is null || (result == _romanEnglish) == char.IsAsciiLetter(_precedingText!.TrimEnd()[^1])))
         {
             _contextDisplay = result; _contextBaseline = _romanBaseline;
             _contextAcceptedRaw = _romanRaw;
@@ -2772,6 +2789,7 @@ public sealed class CompositionController
     private bool TryCommitRomanTypo(string suffix)
     {
         if (!RequestRomanEvaluation(_text.Display(false, _options.LiveConversion() ? LiveConvert : null))) return false;
+        if (_romanEnglish is not null && suffix.Length > 0) { ResetRomanEvaluation(); return false; }
         _romanCommitSuffix = suffix;
         // Start immediately at the word boundary; the owner keeps pumping while the model runs.
         _romanDue = Environment.TickCount64;

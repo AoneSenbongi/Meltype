@@ -6,6 +6,44 @@ namespace Meltype.Tests;
 
 internal static class RomanMonitorTests
 {
+    private sealed class Choice(string answer) : IContextEvaluator
+    {
+        public ContextRequest? Last;
+        public Task<string?> EvaluateAsync(ContextRequest request, CancellationToken cancellation)
+        {
+            Last = request;
+            return Task.FromResult<string?>(answer);
+        }
+    }
+
+    [Test]
+    public static void RomanMonitor_AmbiguousLanguageUsesOnlyBoundedContextChoices()
+    {
+        foreach (var (left, answer) in new[] { ("Please ", "make"), ("勝負に", "まけ") })
+        {
+            var model = new Choice(answer);
+            var keyboard = new CompositionTests.Keyboard(live: true, contextEvaluator: model);
+            keyboard.Host.PrecedingText = left;
+            keyboard.Type("make\n");
+            Assert.True(model.Last is { } r && r.Candidates.Contains("make") && r.Candidates.Contains("まけ"), left);
+            Assert.Equal(answer, keyboard.Host.Document);
+        }
+    }
+
+    [Test]
+    public static void RomanMonitor_NoLanguageOverrideWithoutContextOrWithExplicitMemory()
+    {
+        foreach (var left in new[] { "", "Please " })
+        {
+            var memory = new LanguageMemory(null);
+            if (left.Length > 0) memory.Remember("make", false, true);
+            var model = new Choice("make");
+            var keyboard = new CompositionTests.Keyboard(live: true, languages: memory, contextEvaluator: model);
+            keyboard.Host.PrecedingText = left;
+            keyboard.Type("make\n");
+            Assert.True(model.Last?.Candidates.Contains("make") != true, left);
+        }
+    }
     private sealed class Broken : IContextEvaluator
     {
         public Task<string?> EvaluateAsync(ContextRequest request, CancellationToken cancellation) => throw new IOException("offline");

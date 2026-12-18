@@ -64,6 +64,10 @@ public sealed class LanguageMemory
 
     public int Count => _entries.Count;
 
+    internal bool HasExplicitChoice(string word) =>
+        (_entries.TryGetValue(word + ContextSuffix, out var local) && local.Explicit) ||
+        (_entries.TryGetValue(word, out var global) && global.Explicit);
+
     internal bool IsExplicitEnglish(string word) =>
         (_entries.TryGetValue(word + ContextSuffix, out var entry) || _entries.TryGetValue(word, out entry)) &&
         entry.English && entry.Explicit;

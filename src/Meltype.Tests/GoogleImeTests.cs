@@ -7,6 +7,17 @@ namespace Meltype.Tests;
 internal static class GoogleImeTests
 {
     [Test]
+    public static void GoogleIme_PreferredPipeSkipsEnumerationAndFallsBackWhenStale()
+    {
+        var calls = 0;
+        string[] Scan() { calls++; return ["old", "new"]; }
+        var names = GoogleImeConverter.PipeNames("old", Scan);
+        Assert.Equal("old", names.First());
+        Assert.Equal(0, calls);
+        Assert.Equal("new", names.Skip(1).Single());
+        Assert.Equal(1, calls);
+    }
+    [Test]
     public static void GoogleCandidates_WholeReadingSurvivesDefaultSegmentation()
     {
         foreach (var failure in new[] { "", "stuck", "wrong-reading", "disconnect" })

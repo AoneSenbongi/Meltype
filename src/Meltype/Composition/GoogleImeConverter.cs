@@ -276,13 +276,52 @@ public sealed class GoogleImeConverter : IKanjiConverter, ILearningConverter
         return response.ToArray();
     }
 
-    private static NamedPipeClientStream ConnectToGoogle()
+    private static volatile string? _preferredPipe;
+    private static readonly object ServerLock = new();
+    private static Process? _verifiedServer;
+
+    private static bool VerifyServer(int pid)
     {
-        using var currentProcess = Process.GetCurrentProcess();
-        var currentSession = currentProcess.SessionId;
-        foreach (var path in Directory.GetFiles(@"\\.\pipe\"))
+        lock (ServerLock)
+        {
+            if (_verifiedServer is { } server && server.Id == pid && !server.HasExited) return true;
+            var process = Process.GetProcessById(pid);
+            try
+            {
+                // Pin the process handle before checking its image. Never trust a reused PID.
+                _ = process.SafeHandle;
+                if (!string.Equals(Path.GetFileName(process.MainModule?.FileName),
+                    "GoogleIMEJaConverter.exe", StringComparison.OrdinalIgnoreCase) || process.HasExited) return false;
+                _verifiedServer?.Dispose();
+                _verifiedServer = process;
+                return true;
+            }
+            finally { if (!ReferenceEquals(_verifiedServer, process)) process.Dispose(); }
+        }
+    }
+
+    internal static IEnumerable<string> PipeNames(string? preferred, Func<string[]> scan)
+    {
+        if (preferred is not null) yield return preferred;
+        foreach (var path in scan())
         {
             var name = Path.GetFileName(path);
+            if (name != preferred) yield return name;
+        }
+    }
+
+    private static readonly Lazy<int> CurrentSession = new(() =>
+    {
+        using var process = Process.GetCurrentProcess();
+        return process.SessionId;
+    });
+
+    private static NamedPipeClientStream ConnectToGoogle()
+    {
+
+        var currentSession = CurrentSession.Value;
+        foreach (var name in PipeNames(_preferredPipe, () => Directory.GetFiles(@"\\.\pipe\")))
+        {
             if (!name.StartsWith("googlejapaneseinput.", StringComparison.Ordinal) ||
                 !name.EndsWith(".session", StringComparison.Ordinal)) continue;
 
@@ -293,10 +332,8 @@ public sealed class GoogleImeConverter : IKanjiConverter, ILearningConverter
                 pipe.Connect(100);
                 if (!GetNamedPipeServerSessionId(pipe.SafePipeHandle, out var session) || session != currentSession ||
                     !GetNamedPipeServerProcessId(pipe.SafePipeHandle, out var pid)) continue;
-                using var process = Process.GetProcessById((int)pid);
-                verified = string.Equals(Path.GetFileName(process.MainModule?.FileName),
-                    "GoogleIMEJaConverter.exe", StringComparison.OrdinalIgnoreCase);
-                if (verified) return pipe;
+                verified = VerifyServer((int)pid);
+                if (verified) { _preferredPipe = name; return pipe; }
             }
             catch (Exception ex) when (ex is TimeoutException or IOException or UnauthorizedAccessException or
                 ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)

@@ -2467,12 +2467,20 @@ public sealed class CompositionController
     private void Expand(Clause clause)
     {
         clause.Expanded = true;
-        if (_options.MoreCandidates is not { } more) return;
         var current = clause.Text;
-        var merged = new List<string> { clause.Candidates[0] };
-        foreach (var candidate in more(clause.Reading).Select(c => NormalizeHalfWidth(c, clause.Reading)).Concat(clause.Candidates.Skip(1)))
+        var merged = clause.Candidates;
+        if (_options.MoreCandidates is { } more)
         {
-            if (!merged.Contains(candidate)) merged.Add(candidate);
+            merged = [clause.Candidates[0]];
+            foreach (var candidate in more(clause.Reading).Select(c => NormalizeHalfWidth(c, clause.Reading)).Concat(clause.Candidates.Skip(1)))
+            {
+                if (!merged.Contains(candidate)) merged.Add(candidate);
+            }
+        }
+        if (clause.Raw is { Length: > 0 } raw && raw.All(char.IsAsciiLetter) && merged.IndexOf(raw) > 4)
+        {
+            merged.Remove(raw);
+            merged.Insert(4, raw);
         }
         clause.Candidates = merged;
         clause.Index = Math.Max(0, merged.IndexOf(current));

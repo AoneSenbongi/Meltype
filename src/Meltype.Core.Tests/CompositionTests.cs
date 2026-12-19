@@ -3353,6 +3353,16 @@ internal static class CompositionTests
     }
 
     [Test]
+    public static void RawLettersStayVisible()
+    {
+        var k = new Keyboard(moreCandidates: _ => ["川", "皮", "河", "革", "側", "kawa"]);
+        k.Type("kawa ");
+        var list = k.Host.View!.Candidates;
+        Assert.Equal("川,皮,河,革,kawa", string.Join(",", list.Take(5)));
+        Assert.Equal(1, list.Count(x => x == "kawa"));
+    }
+
+    [Test]
     public static void Candidates_ExpandWithWindowsCandidates()
     {
         var k = new Keyboard(moreCandidates: reading => reading == "かわ" ? ["川", "皮", "河", "革"] : []);

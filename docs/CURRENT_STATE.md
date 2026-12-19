@@ -2,7 +2,7 @@
 
 ## 文節ごとの半角英字候補（2026-12-19）
 
-英字キーで入力した文節では、元の綴りを上位5件に表示する。先頭4件と入力時の大文字・小文字を維持する。Windows CompositionTests 285件合格。実機未適用。
+英字キーで入力した文節では、元の綴りを上位5件に表示する。先頭4件と入力時の大文字・小文字を維持する。Windows CompositionTests 285件合格。6e1d4a20のWindows 2.1.3-rc.4をこのPCに適用。常駐、ブローカー2件、配置807件・登録19件のハッシュと設定2件の維持を確認。Setupログは E:/m/raw2134/experimental-build/upgrade.log。Androidは009e90cbを.previewに適用。実機の手入力は未確認。
 
 ## Windows 2.1.3-rc.3とAndroidの助数詞表記（2026-12-19）
 

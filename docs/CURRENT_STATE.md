@@ -1,5 +1,9 @@
 # 現在の状態
 
+## SteamVR中のFork維持（2026-12-20）
+
+385d1d8e の Windows 2.1.3-rc.5 をこのPCに適用。SteamVR連携では入力プロファイルを切り替えず、MKの再送キーをTSFで除外する。旧DLLで再現、新DLLでTSFテスト合格。開始・終了の模擬通知6回でFork維持を確認。Setup終了コード0、配置807件・登録19件のハッシュ、設定2件の維持、常駐と稼働ブローカーの「kawa→川」を確認。ログは E:/m/raw2135/experimental-build/upgrade.log。更新時に起動中だったChrome・Discord両版・LINEには旧DLLが残る。実際のSteamVR・HMDでの操作は未確認。未公開。
+
 ## 文節ごとの半角英字候補（2026-12-19）
 
 英字キーで入力した文節では、元の綴りを上位5件に表示する。先頭4件と入力時の大文字・小文字を維持する。Windows CompositionTests 285件合格。6e1d4a20のWindows 2.1.3-rc.4をこのPCに適用。常駐、ブローカー2件、配置807件・登録19件のハッシュと設定2件の維持を確認。Setupログは E:/m/raw2134/experimental-build/upgrade.log。Androidは009e90cbを.previewに適用。実機の手入力は未確認。

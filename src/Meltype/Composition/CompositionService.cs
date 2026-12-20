@@ -37,8 +37,12 @@ internal sealed class CompositionService : ICompositionHost, IDisposable
     private int _pumpScheduled;
     private SteamVrPopup? _vrPopup;
 
-    public void AttachSteamVr(Func<bool> enabled, Action<bool> runningChanged) =>
+    private Func<bool>? _steamVrKeyboardActive;
+    public void AttachSteamVr(Func<bool> enabled, Action<bool> runningChanged)
+    {
+        _steamVrKeyboardActive = enabled;
         _vrPopup = new SteamVrPopup(_window, enabled, runningChanged);
+    }
     public bool SteamVrReady => _vrPopup?.Connected == true;
 
     /// <param name="options">LiveConversion などの設定。Candidates を指定しなければ組み込みの補助辞書を読む。</param>
@@ -458,6 +462,7 @@ internal sealed class CompositionService : ICompositionHost, IDisposable
     /// </summary>
     private void EnsureSystemImeClosed()
     {
+        if (_steamVrKeyboardActive?.Invoke() == true) return;
         try
         {
             if (!InputAllowed()) return;

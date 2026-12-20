@@ -104,13 +104,11 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
         if (running == SteamVrKeyboardActive) return;
         if (running)
         {
-            if (_settings.Mode != InputMode.Tsf || !Tip.TipServer.ForkNativeRegistered ||
-                !Tip.TipServer.ActivateMicrosoftImeForSession()) return;
+            if (_settings.Mode != InputMode.Tsf || !Tip.TipServer.ForkNativeRegistered) return;
             _beforeSteamVr = _settings;
             var keyboard = _settings.Clone();
             keyboard.Mode = InputMode.Keyboard;
             _settings = keyboard;
-            CloseSystemImeAsync();
         }
         else
         {
@@ -118,7 +116,6 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
             _composition?.Abandon("SteamVR が終了しました");
             _settings = _beforeSteamVr!;
             _beforeSteamVr = null;
-            Tip.TipServer.ActivateForkNativeForSession();
         }
         Log.Info($"SteamVR: 動作モードを {_settings.Mode} に切り替えました。");
         StatusChanged?.Invoke();
@@ -308,7 +305,6 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
                 if (_vrInputWindow != IntPtr.Zero)
                 {
                     KeyboardDirect = false;
-                    CloseSystemImeAsync();
                 }
                 return true;
             }
@@ -756,7 +752,7 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
         {
             try
             {
-                if (!IsKeyboardActive || ForegroundTracker.IsOwnWindow(Native.GetForegroundWindow()) || ImeTarget.FromForeground() is not { } target ||
+                if (SteamVrKeyboardActive || !IsKeyboardActive || ForegroundTracker.IsOwnWindow(Native.GetForegroundWindow()) || ImeTarget.FromForeground() is not { } target ||
                     !KeyboardLayoutPolicy.AllowsInput(_settings, target)) return;
                 // アプリ別設定で OFF にしたアプリ (・ゲーム) では、Microsoft IME をそのまま使ってもらう (OFF に戻さない: issue #233)
                 if (!_foreground.Check(_settings, _vrInputWindow != IntPtr.Zero && _vrInputWindow == Native.GetForegroundWindow()).Allowed) return;
@@ -1000,7 +996,7 @@ internal sealed class MeltypeEngine : ISessionEnvironment, IDisposable
             }
             var state = _imm32.GetState(target);
             _imeSnapshot = new ImeSnapshot(target.TopLevel, state, Environment.TickCount64);
-            if (_settings.Mode == InputMode.Keyboard) KeepSystemImeClosed(target, state);
+            if (!SteamVrKeyboardActive && _settings.Mode == InputMode.Keyboard) KeepSystemImeClosed(target, state);
         }
         catch (Exception ex)
         {

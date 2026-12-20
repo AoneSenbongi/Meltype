@@ -563,6 +563,17 @@ int main(int argc, char** argv) {
           LONG old=static_cast<LONG>(f.document->text.size());f.document->text=std::move(text);
           TS_TEXTCHANGE change{0,old,static_cast<LONG>(f.document->text.size())};Check(f.document->sink->OnTextChange(0,&change),"application text notification");select(start,end);
         };
+        {
+          const auto saved = SetMessageExtraInfo(0x4D454C54);
+          BOOL eaten = TRUE;
+          Check(keys->OnTestKeyDown(f.context, 'A', 0, &eaten), "MK replay eligibility");
+          Expect(!eaten, "MK replay must bypass Fork");
+          Check(keys->OnKeyDown(f.context, 'A', 0, &eaten), "MK replay key");
+          Expect(!eaten, "MK replay must not start composition");
+          SetMessageExtraInfo(saved);
+          Check(keys->OnTestKeyDown(f.context, 'A', 0, &eaten), "normal key after MK");
+          Expect(eaten, "normal keys remain eligible after MK");
+        }
         auto key = [&](int vk, bool mayReplay = false) {
           BOOL eaten = FALSE; Check(keys->OnTestKeyDown(f.context, vk, 0, &eaten), "feature test key");
           if (!eaten && !mayReplay) std::fprintf(stderr, "feature ineligible vk=0x%02x textLength=%zu caret=%ld/%ld\n", vk, f.document->text.size(), f.document->start, f.document->end);

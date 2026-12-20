@@ -380,7 +380,7 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
   HRESULT STDMETHODCALLTYPE OnTestKeyDown(ITfContext* context, WPARAM vk, LPARAM, BOOL* eaten) override {
     *eaten = Eligible(context, vk) && (Toggle(vk) || channel_.Connect()); return S_OK;
   }
-  HRESULT STDMETHODCALLTYPE OnTestKeyUp(ITfContext*, WPARAM vk, LPARAM, BOOL* eaten) override { *eaten = vk < 256 && captured_[vk]; return S_OK; }
+  HRESULT STDMETHODCALLTYPE OnTestKeyUp(ITfContext*, WPARAM vk, LPARAM, BOOL* eaten) override { *eaten = !ReplayedByMeltype() && vk < 256 && captured_[vk]; return S_OK; }
   HRESULT STDMETHODCALLTYPE OnKeyDown(ITfContext* context, WPARAM vk, LPARAM lparam, BOOL* eaten) override { return Key(context, vk, lparam, false, eaten); }
   HRESULT STDMETHODCALLTYPE OnKeyUp(ITfContext* context, WPARAM vk, LPARAM lparam, BOOL* eaten) override { return Key(context, vk, lparam, true, eaten); }
   HRESULT STDMETHODCALLTYPE GetInfo(TF_LANGBARITEMINFO* info) override {
@@ -730,7 +730,10 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
   static bool Toggle(WPARAM vk) { return vk == VK_KANJI || vk == VK_IME_ON || vk == VK_IME_OFF || vk == 0xf3 || vk == 0xf4; }
   struct FinishState { bool pending = false; };
   std::shared_ptr<FinishState> finishing_ = std::make_shared<FinishState>();
+  // KeyboardMonitor.InjectedMarker: MK already handled these replayed keys.
+  static bool ReplayedByMeltype() { return GetMessageExtraInfo() == 0x4D454C54; }
   bool Eligible(ITfContext* context, WPARAM vk) {
+    if (ReplayedByMeltype()) return false;
     if (!context || vk >= 256 || finishing_->pending) return false;
     // The application can end a composition after a mouse/caret operation.
     // Discard the corresponding controller session before accepting new typing.
@@ -824,6 +827,7 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
   }
   HRESULT Key(ITfContext* context, WPARAM vk, LPARAM lparam, bool up, BOOL* eaten) {
     *eaten = FALSE;
+    if (ReplayedByMeltype()) return S_OK;
     if (!up && pendingBracketCaret_.p) {
       if ((vk >= VK_LEFT && vk <= VK_DOWN) || vk == VK_HOME || vk == VK_END || vk == VK_ESCAPE) CancelBracketCaret();
       else MovePendingBracketCaret();

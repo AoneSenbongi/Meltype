@@ -2865,8 +2865,10 @@ public sealed class CompositionController
         {
             text = shownKana[..^1] + "ん";
         }
-        if (_text.Mode == DisplayMode.Auto && _options.FullWidthParentheses() && text.Contains("（）"))
-            text = text.Replace("（）", "()");
+        // A standalone pair that receives the caret is still waiting for its contents.
+        if (_text.Mode == DisplayMode.Auto && _options.FullWidthParentheses() &&
+            text.EndsWith("（）", StringComparison.Ordinal) && (text.Length != 2 || !_options.CursorIntoBrackets()))
+            text = text[..^2] + "()";
         if (fixEnglish && !converting && _text.Mode == DisplayMode.Auto) text = FixEnglishTypo(text);
         var english = converting ? _clauses.All(c => c.IsEnglish) : _text.IsAlphanumericAt(final: true);
         // F6 / F7 / F9 / F10 で、はっきり英字 / かなを選んで確定した語も、後から確定し直さない。

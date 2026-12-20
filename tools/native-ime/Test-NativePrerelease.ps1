@@ -19,6 +19,8 @@ if(-not $source.Contains($original)){
 if(-not $source.Contains($original)){throw 'Broker fixture substitution no longer matches'}
 $source=$source.Replace($original,('private static readonly string DataDirectory = @"'+$fixture.Replace('"','""')+'";'))
 $source=$source.Replace('Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MeltypeNativeGoogle", "input-preferences.json"',('@"'+$fixture.Replace('"','""')+'", "input-preferences.json"'))
+# The isolated key sink has no physical Shift state. Supply literal parentheses for two unused OEM keys.
+$source=$source.Replace('host.Character = (char)input.ReadInt32();','host.Character = (char)input.ReadInt32(); if (vk == 0xBA) host.Character = (char)40; if (vk == 0xDE) host.Character = (char)41;')
 $broker=Join-Path $fixture 'NativeBroker.cs';[IO.File]::WriteAllText($broker,$source)
 $refs=@((Join-Path $build 'Meltype.Core.dll'),(Join-Path $build 'Meltype.dll'))+@(Get-ChildItem (Join-Path $PSHOME 'ref') -Filter '*.dll'|ForEach-Object FullName)
 Add-Type -Path @($broker,(Join-Path $PSScriptRoot 'NativeFeatureTransportTest.cs')) -ReferencedAssemblies $refs

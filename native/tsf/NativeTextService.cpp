@@ -556,6 +556,39 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
   std::array<bool, 256> captured_{};
   std::wstring preedit_;
   Ptr<ITfRange> bracketCaret_;
+  Ptr<ITfRange> bracketStart_;
+  WCHAR closingBracket_ = 0;
+  bool movingOutside_ = false;
+
+  void ForgetBracket() {
+    if (bracketStart_.p) { bracketStart_.p->Release(); bracketStart_.p = nullptr; }
+    closingBracket_ = 0;
+  }
+  bool AtBracket(TfEditCookie cookie, ITfContext* context, ITfRange* selection) const {
+    LONG diff = 0;
+    BOOL empty = FALSE;
+    if (!bracketStart_.p || FAILED(selection->IsEmpty(cookie, &empty)) || !empty ||
+        FAILED(selection->CompareStart(cookie, bracketStart_.p, TF_ANCHOR_START, &diff))) return false;
+    return diff == 0 || (pendingBracketCaret_.p && !movingOutside_ && pendingBracketContext_.p == context &&
+        SUCCEEDED(selection->CompareStart(cookie, pendingBracketCaret_.p, TF_ANCHOR_END, &diff)) && diff == 0);
+  }
+  bool PlainEnter(WPARAM vk) const {
+    return vk == VK_RETURN && (testing_ || (GetKeyState(VK_CONTROL) >= 0 && GetKeyState(VK_SHIFT) >= 0 &&
+        GetKeyState(VK_MENU) >= 0 && GetKeyState(VK_LWIN) >= 0 && GetKeyState(VK_RWIN) >= 0));
+  }
+  // Limit the move to the original document, immediately before its closing character.
+  bool PrepareExit(TfEditCookie cookie, ITfRange* content) {
+    LONG diff = 0, moved = 0;
+    WCHAR next = 0; ULONG read = 0;
+    Ptr<ITfRange> close;
+    if (!bracketStart_.p || FAILED(content->CompareStart(cookie, bracketStart_.p, TF_ANCHOR_START, &diff)) ||
+        diff != 0 || FAILED(content->Clone(&close.p)) || FAILED(close->Collapse(cookie, TF_ANCHOR_END)) ||
+        FAILED(close->ShiftEnd(cookie, 1, &moved, nullptr)) || moved != 1 ||
+        FAILED(close->GetText(cookie, 0, &next, 1, &read)) || read != 1 || next != closingBracket_) return false;
+    bracketCaret_.p = close.p; close.p = nullptr;
+    movingOutside_ = true;
+    return true;
+  }
   Ptr<ITfRange> pendingBracketCaret_;
   Ptr<ITfContext> pendingBracketContext_;
   Reply visible_;
@@ -624,10 +657,15 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
       if (!testing_) {
         // Let the application's normal key handling update its caret and its
         // IMM/TSF bridge together. SetSelection alone is later overwritten by EDIT.
-        arrow = fromEnd == 0 ? VK_LEFT : fromStart == 0 ? VK_RIGHT : 0;
+        arrow = fromStart == 0 ? VK_RIGHT : !movingOutside_ && fromEnd == 0 ? VK_LEFT : 0;
         return S_OK;
       }
       result = caret->Collapse(cookie, TF_ANCHOR_END);
+      if (movingOutside_) {
+        if (FAILED(result)) return result;
+        TF_SELECTION target{caret.p,{TF_AE_NONE,FALSE}};
+        return context->SetSelection(cookie,1,&target);
+      }
       LONG shifted = 0;
       if (SUCCEEDED(result)) result = caret->ShiftStart(cookie, -1, &shifted, nullptr);
       if (FAILED(result) || shifted != -1) return E_ABORT;
@@ -742,6 +780,7 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
       HidePopup();
     }
     if (!ContextAllowsInput(context, true)) return false;
+    if (bracketStart_.p && PlainEnter(vk)) return true;
     if (Toggle(vk)) return true;
     if (!japanese_) {
       if (!testing_ && (GetKeyState(VK_CONTROL) < 0 || GetKeyState(VK_MENU) < 0 || GetKeyState(VK_LWIN) < 0 || GetKeyState(VK_RWIN) < 0)) return false;
@@ -781,6 +820,10 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
       HRESULT hr = context->GetSelection(cookie, TF_DEFAULT_SELECTION, 1, &selection, &fetched);
       Ptr<ITfRange> range; range.p = selection.range;
       if (FAILED(hr) || fetched != 1 || !range.p) return E_FAIL;
+      if (inspectBoundary && bracketStart_.p && !composition_->Active() && !AtBracket(cookie, context, range.p)) {
+        CancelBracketCaret();
+        ForgetBracket();
+      }
       Ptr<ITfRange> before;
       if (inspectBoundary && SUCCEEDED(range->Clone(&before.p)) && SUCCEEDED(before->Collapse(cookie, TF_ANCHOR_START))) {
         LONG shifted = 0;
@@ -828,6 +871,43 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
   HRESULT Key(ITfContext* context, WPARAM vk, LPARAM lparam, bool up, BOOL* eaten) {
     *eaten = FALSE;
     if (ReplayedByMeltype()) return S_OK;
+    if (!up && PlainEnter(vk) && bracketStart_.p && !composition_->Active() && !finishing_->pending) {
+      const bool pending = pendingBracketCaret_.p && !movingOutside_ && pendingBracketContext_.p == context;
+      bool handled = false;
+      auto* exit = new Edit([&](TfEditCookie cookie) {
+        TF_SELECTION s{}; ULONG fetched = 0;
+        HRESULT hr = context->GetSelection(cookie, TF_DEFAULT_SELECTION, 1, &s, &fetched);
+        Ptr<ITfRange> selection; selection.p = s.range;
+        if (FAILED(hr) || fetched != 1 || !selection.p || !AtBracket(cookie, context, selection.p)) return S_OK;
+        if (closingBracket_ == L'）') {
+          Ptr<ITfRange> pair;
+          LONG moved = 0; WCHAR text[2]{}; ULONG read = 0;
+          if (FAILED(bracketStart_->Clone(&pair.p)) || FAILED(pair->ShiftStart(cookie, -1, &moved, nullptr)) || moved != -1 ||
+              FAILED(pair->ShiftEnd(cookie, 1, &moved, nullptr)) || moved != 1 ||
+              FAILED(pair->GetText(cookie, 0, text, 2, &read)) || read != 2 || text[0] != L'（' || text[1] != L'）') return S_OK;
+          hr = pair->SetText(cookie, 0, L"()", 2);
+          if (FAILED(hr)) return hr;
+          handled = true;
+          hr = pair->Collapse(cookie, TF_ANCHOR_END);
+          if (FAILED(hr)) return hr;
+          TF_SELECTION target{pair.p,{TF_AE_NONE,FALSE}};
+          return context->SetSelection(cookie, 1, &target);
+        }
+        if (pending) handled = true;
+        else handled = PrepareExit(cookie, selection.p);
+        return S_OK;
+      });
+      HRESULT status = E_FAIL;
+      context->RequestEditSession(client_, exit, TF_ES_SYNC | TF_ES_READWRITE, &status);
+      exit->Release();
+      CancelBracketCaret();
+      ForgetBracket();
+      if (bracketCaret_.p) {
+        ScheduleBracketCaret(context);
+      }
+      if (handled) { captured_[vk] = true; *eaten = TRUE; }
+      return S_OK;
+    }
     if (!up && pendingBracketCaret_.p) {
       if ((vk >= VK_LEFT && vk <= VK_DOWN) || vk == VK_HOME || vk == VK_END || vk == VK_ESCAPE) CancelBracketCaret();
       else MovePendingBracketCaret();
@@ -886,7 +966,7 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
     if (!channel_.Call(reconvert ? 3 : 0, static_cast<int>(vk), scan, character, (up ? 1 : 0) | (keyboard[VK_SHIFT] & 0x80 ? 2 : 0) | (snippetBoundary_ ? 4 : 0) | (!japanese_ ? 8 : 0) | (privateField_ ? 64 : 0), reply, selectionText)) {
       FinishCurrent(); captured_.fill(false); return S_OK;
     }
-    auto* edit = new Edit([&, reply](TfEditCookie cookie) { return Apply(context, cookie, reply); });
+    auto* edit = new Edit([&, reply](TfEditCookie cookie) { return Apply(context, cookie, reply, !up && PlainEnter(vk)); });
     HRESULT status = E_FAIL;
     HRESULT hr = context->RequestEditSession(client_, edit, TF_ES_SYNC | TF_ES_READWRITE, &status);
     edit->Release();
@@ -901,7 +981,7 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
     captured_[vk] = !up && *eaten;
     return S_OK;
   }
-  HRESULT Apply(ITfContext* context, TfEditCookie cookie, const Reply& reply) {
+  HRESULT Apply(ITfContext* context, TfEditCookie cookie, const Reply& reply, bool enter = false) {
     for (size_t index = 0; index < reply.actions.size(); ++index) {
       const auto& action = reply.actions[index];
       HRESULT hr = E_INVALIDARG;
@@ -909,7 +989,22 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
       else if (action.kind == 1) {
         bool insideBrackets = index + 1 < reply.actions.size() && reply.actions[index + 1].kind == 4 && reply.actions[index + 1].text == L"left";
         if (insideBrackets && action.text.size() != 2) return E_INVALIDARG;
-        hr = composition_->Commit(context, cookie, action.text, insideBrackets ? &bracketCaret_.p : nullptr);
+        Ptr<ITfRange> content;
+        hr = composition_->Commit(context, cookie, action.text,
+            insideBrackets ? &bracketCaret_.p : enter && bracketStart_.p ? &content.p : nullptr);
+        if (insideBrackets) {
+          ForgetBracket();
+          movingOutside_ = false;
+          if (SUCCEEDED(hr) && bracketCaret_.p && SUCCEEDED(bracketCaret_->Clone(&bracketStart_.p))) {
+            LONG moved = 0;
+            if (FAILED(bracketStart_->ShiftStart(cookie, 1, &moved, nullptr)) || moved != 1 ||
+                FAILED(bracketStart_->Collapse(cookie, TF_ANCHOR_START))) ForgetBracket();
+            else closingBracket_ = action.text.back();
+          }
+        } else if (bracketStart_.p) {
+          if (SUCCEEDED(hr) && content.p) PrepareExit(cookie, content.p);
+          ForgetBracket();
+        }
         if (insideBrackets) ++index;
         preedit_.clear();
       }
@@ -953,6 +1048,7 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
     NotifyInputMode();
   }
   void FinishCurrent() {
+    ForgetBracket();
     StopEvaluationTimer();
     CancelBracketCaret();
     HidePopup();

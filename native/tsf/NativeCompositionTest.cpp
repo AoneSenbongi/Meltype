@@ -465,7 +465,27 @@ int main(int argc, char** argv) {
           key(f,VK_OEM_4);key(f,VK_OEM_6);key(f,VK_RETURN);key(f,'A');key(f,VK_RETURN);
           settleCaret();
           Expect(f.document->text==L"prefix 「あ」suffix","typing before deferred move inserts inside brackets");
-          std::puts("PASS: immediate next input flushes pending bracket move without losing text");
+          Expect(f.document->start==10&&f.document->end==10,"Enter after content exits brackets");
+          std::puts("PASS: immediate next input and Enter exit brackets");
+        }
+        {
+          Fixture f(thread,client,L"prefix suffix",7);Check(thread->SetFocus(f.manager),"empty bracket focus");
+          key(f,VK_OEM_4);key(f,VK_OEM_6);key(f,VK_RETURN);settleCaret();
+          key(f,VK_RETURN);settleCaret();
+          Expect(f.document->text==L"prefix 「」suffix"&&f.document->start==9&&f.document->end==9,"empty Enter exits brackets without newline");
+          BOOL eaten=TRUE;Check(keys->OnTestKeyDown(f.context,VK_RETURN,0,&eaten),"ordinary Enter");
+          Expect(!eaten,"subsequent Enter reaches application");
+        }
+        configure("\"CursorIntoBrackets\":true,\"FullWidthParentheses\":true");
+        for (int mode : {0,1,2}) {
+          Fixture f(thread,client,L"prefix suffix",7);Check(thread->SetFocus(f.manager),"round bracket focus");
+          key(f,VK_OEM_1);key(f,VK_OEM_7);key(f,VK_RETURN);
+          if (mode!=2) settleCaret();
+          Expect(f.document->text==L"prefix （）suffix","first Enter keeps full width");
+          if (mode==1) key(f,'A');
+          key(f,VK_RETURN);settleCaret();
+          Expect(f.document->text==(mode==1?L"prefix （あ）suffix":L"prefix ()suffix"),"only empty round brackets narrow on exit");
+          Expect(f.document->start==(mode==1?10:9)&&f.document->end==f.document->start,"caret after round brackets");
         }
         {
           Fixture f(thread,client,L"prefix suffix",7);Check(thread->SetFocus(f.manager),"moved bracket selection focus");
@@ -476,7 +496,18 @@ int main(int argc, char** argv) {
           }),"user moves outside brackets");
           settleCaret();
           Expect(f.document->start==0&&f.document->end==0,"deferred move respects user position outside brackets");
+          BOOL eaten=TRUE;Check(keys->OnTestKeyDown(f.context,VK_RETURN,0,&eaten),"Enter away from pair");
+          Expect(!eaten,"moving away restores application Enter");
           std::puts("PASS: deferred bracket move leaves a later explicit cursor position unchanged");
+        }
+        {
+          Fixture f(thread,client,L"",0);Check(thread->SetFocus(f.manager),"converted bracket focus");
+          key(f,VK_OEM_1);key(f,VK_OEM_7);key(f,VK_RETURN);settleCaret();
+          for (auto c:std::string("kawa")) key(f,c-'a'+'A');
+          key(f,VK_SPACE);key(f,VK_RETURN);settleCaret();
+          Expect(f.document->text.size()>2 && f.document->text.front()==L'（' && f.document->text.back()==L'）',"converted parentheses remain full width");
+          Expect(f.document->start==static_cast<LONG>(f.document->text.size())&&f.document->end==f.document->start,"exit after candidate commit");
+          std::puts("PASS: empty parentheses narrow on exit, converted text keeps full-width parentheses");
         }
         configure("\"EnglishFirstInput\":false");
         {

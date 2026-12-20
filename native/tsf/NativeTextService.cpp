@@ -560,7 +560,38 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
   WCHAR closingBracket_ = 0;
   bool movingOutside_ = false;
 
+  // Standard EDIT exposes a transient composition-only TSF range. After EndComposition
+  // validate the actual control, selection and delimiters before moving its caret.
+  HWND bracketEdit_ = nullptr;
+  DWORD editInside_ = 0;
+  WCHAR openingBracket_ = 0;
+  static HWND FocusedEdit() {
+    HWND window = GetFocus();
+    WCHAR name[16]{};
+    if (!window || GetWindowThreadProcessId(window, nullptr) != GetCurrentThreadId() ||
+        !GetClassNameW(window, name, 16) || lstrcmpiW(name, L"Edit") ||
+        (GetWindowLongPtrW(window, GWL_STYLE) & (ES_PASSWORD | ES_READONLY))) return nullptr;
+    return window;
+  }
+  bool EditPair(DWORD& caret, bool initial = false) {
+    if (!bracketEdit_ || FocusedEdit() != bracketEdit_) return false;
+    DWORD end = 0;
+    SendMessageW(bracketEdit_, EM_GETSEL, reinterpret_cast<WPARAM>(&caret), reinterpret_cast<LPARAM>(&end));
+    if (end != caret || !caret || (initial && caret < 2)) return false;
+    DWORD inside = initial ? caret - 1 : editInside_;
+    DWORD close = initial ? caret - 1 : caret;
+    if (!inside || close < inside) return false;
+    auto line = SendMessageW(bracketEdit_, EM_LINEFROMCHAR, close, 0);
+    auto offset = SendMessageW(bracketEdit_, EM_LINEINDEX, line, 0);
+    if (offset < 0 || static_cast<DWORD>(offset) >= inside || close - offset >= 4096) return false;
+    WCHAR buffer[4096] = {4096};
+    auto length = SendMessageW(bracketEdit_, EM_GETLINE, line, reinterpret_cast<LPARAM>(buffer));
+    return length > close - offset && buffer[inside - 1 - offset] == openingBracket_ &&
+        buffer[close - offset] == closingBracket_;
+  }
   void ForgetBracket() {
+    bracketEdit_ = nullptr;
+    editInside_ = 0;
     if (bracketStart_.p) { bracketStart_.p->Release(); bracketStart_.p = nullptr; }
     closingBracket_ = 0;
   }
@@ -644,6 +675,18 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
     if (!caret.p || !context.p || !thread_ || composition_->Active() || finishing_->pending || !japanese_) return;
     Ptr<ITfDocumentMgr> focused; Ptr<ITfContext> current;
     if (FAILED(thread_->GetFocus(&focused.p)) || !focused.p || FAILED(focused->GetTop(&current.p)) || current.p != context.p) return;
+    if (bracketEdit_) {
+      DWORD pos = 0;
+      if (!EditPair(pos, !movingOutside_)) { ForgetBracket(); return; }
+      if (movingOutside_) {
+        ForgetBracket();
+        SendMessageW(GetFocus(), EM_SETSEL, pos + 1, pos + 1);
+      } else {
+        editInside_ = pos - 1;
+        SendMessageW(bracketEdit_, EM_SETSEL, editInside_, editInside_);
+      }
+      return;
+    }
     WORD arrow = 0;
     auto* move = new Edit([&](TfEditCookie cookie) {
       TF_SELECTION existing{}; ULONG fetched = 0;
@@ -657,7 +700,7 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
       if (!testing_) {
         // Let the application's normal key handling update its caret and its
         // IMM/TSF bridge together. SetSelection alone is later overwritten by EDIT.
-        arrow = fromStart == 0 ? VK_RIGHT : !movingOutside_ && fromEnd == 0 ? VK_LEFT : 0;
+        arrow = !movingOutside_ && fromEnd == 0 ? VK_LEFT : fromStart == 0 ? VK_RIGHT : 0;
         return S_OK;
       }
       result = caret->Collapse(cookie, TF_ANCHOR_END);
@@ -780,7 +823,11 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
       HidePopup();
     }
     if (!ContextAllowsInput(context, true)) return false;
-    if (bracketStart_.p && PlainEnter(vk)) return true;
+    if (bracketEdit_ && !composition_->Active() && !pendingBracketCaret_.p) {
+      DWORD pos = 0;
+      if (!EditPair(pos) || pos != editInside_) ForgetBracket();
+    }
+    if ((bracketStart_.p || bracketEdit_) && PlainEnter(vk)) return true;
     if (Toggle(vk)) return true;
     if (!japanese_) {
       if (!testing_ && (GetKeyState(VK_CONTROL) < 0 || GetKeyState(VK_MENU) < 0 || GetKeyState(VK_LWIN) < 0 || GetKeyState(VK_RWIN) < 0)) return false;
@@ -871,6 +918,19 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
   HRESULT Key(ITfContext* context, WPARAM vk, LPARAM lparam, bool up, BOOL* eaten) {
     *eaten = FALSE;
     if (ReplayedByMeltype()) return S_OK;
+    if (!up && PlainEnter(vk) && bracketEdit_ && !composition_->Active() && !finishing_->pending) {
+      if (pendingBracketCaret_.p) MovePendingBracketCaret();
+      DWORD pos = 0;
+      if (!EditPair(pos) || pos != editInside_) { ForgetBracket(); return S_OK; }
+      HWND edit = bracketEdit_;
+      const bool narrow = openingBracket_ == L'（' && closingBracket_ == L'）';
+      ForgetBracket();
+      if (narrow) {
+        SendMessageW(edit, EM_SETSEL, pos - 1, pos + 1);
+        SendMessageW(edit, EM_REPLACESEL, TRUE, reinterpret_cast<LPARAM>(L"()"));
+      } else SendMessageW(edit, EM_SETSEL, pos + 1, pos + 1);
+      *eaten = TRUE; captured_[vk] = true; return S_OK;
+    }
     if (!up && PlainEnter(vk) && bracketStart_.p && !composition_->Active() && !finishing_->pending) {
       const bool pending = pendingBracketCaret_.p && !movingOutside_ && pendingBracketContext_.p == context;
       bool handled = false;
@@ -991,16 +1051,24 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
         if (insideBrackets && action.text.size() != 2) return E_INVALIDARG;
         Ptr<ITfRange> content;
         hr = composition_->Commit(context, cookie, action.text,
-            insideBrackets ? &bracketCaret_.p : enter && bracketStart_.p ? &content.p : nullptr);
+            insideBrackets ? &bracketCaret_.p : enter && (bracketStart_.p || bracketEdit_) ? &content.p : nullptr);
         if (insideBrackets) {
           ForgetBracket();
           movingOutside_ = false;
-          if (SUCCEEDED(hr) && bracketCaret_.p && SUCCEEDED(bracketCaret_->Clone(&bracketStart_.p))) {
+          if (SUCCEEDED(hr) && bracketCaret_.p && !testing_ && (bracketEdit_ = FocusedEdit()) != nullptr) {
+            openingBracket_ = action.text.front();
+            closingBracket_ = action.text.back();
+          } else if (SUCCEEDED(hr) && bracketCaret_.p && SUCCEEDED(bracketCaret_->Clone(&bracketStart_.p))) {
             LONG moved = 0;
             if (FAILED(bracketStart_->ShiftStart(cookie, 1, &moved, nullptr)) || moved != 1 ||
                 FAILED(bracketStart_->Collapse(cookie, TF_ANCHOR_START))) ForgetBracket();
             else closingBracket_ = action.text.back();
           }
+        } else if (bracketEdit_) {
+          if (SUCCEEDED(hr) && content.p) {
+            bracketCaret_.p = content.p; content.p = nullptr;
+            movingOutside_ = true;
+          } else ForgetBracket();
         } else if (bracketStart_.p) {
           if (SUCCEEDED(hr) && content.p) PrepareExit(cookie, content.p);
           ForgetBracket();

@@ -603,6 +603,36 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
     return diff == 0 || (pendingBracketCaret_.p && !movingOutside_ && pendingBracketContext_.p == context &&
         SUCCEEDED(selection->CompareStart(cookie, pendingBracketCaret_.p, TF_ANCHOR_END, &diff)) && diff == 0);
   }
+  // Chromium replaces only up to the caret when TSF edits a range spanning it.
+  // Select the verified pair in the renderer, then replace it in one input batch.
+  static bool NarrowChromiumPair(bool atEnd) {
+    HWND window = GetForegroundWindow();
+    if (!window || GetWindowThreadProcessId(window, nullptr) != GetCurrentThreadId()) return false;
+    for (int vk : {VK_CONTROL, VK_SHIFT, VK_MENU, VK_LWIN, VK_RWIN})
+      if (GetAsyncKeyState(vk) < 0) return false;
+    INPUT batch[12]{};
+    UINT count = 0;
+    auto key = [&](WORD vk, WORD scan, DWORD flags) {
+      auto& event = batch[count++];
+      event.type = INPUT_KEYBOARD;
+      event.ki.wVk = vk;
+      event.ki.wScan = scan;
+      event.ki.dwFlags = flags;
+      event.ki.dwExtraInfo = replayMarker;
+    };
+    auto press = [&](WORD vk, WORD scan, DWORD flags) {
+      key(vk, scan, flags);
+      key(vk, scan, flags | KEYEVENTF_KEYUP);
+    };
+    if (!atEnd) press(VK_RIGHT, 0, KEYEVENTF_EXTENDEDKEY);
+    key(VK_SHIFT, 0, 0);
+    press(VK_LEFT, 0, KEYEVENTF_EXTENDEDKEY);
+    press(VK_LEFT, 0, KEYEVENTF_EXTENDEDKEY);
+    key(VK_SHIFT, 0, KEYEVENTF_KEYUP);
+    press(0, L'(', KEYEVENTF_UNICODE);
+    press(0, L')', KEYEVENTF_UNICODE);
+    return SendInput(count, batch, sizeof(INPUT)) == count;
+  }
   bool PlainEnter(WPARAM vk) const {
     return vk == VK_RETURN && (testing_ || (GetKeyState(VK_CONTROL) >= 0 && GetKeyState(VK_SHIFT) >= 0 &&
         GetKeyState(VK_MENU) >= 0 && GetKeyState(VK_LWIN) >= 0 && GetKeyState(VK_RWIN) >= 0));
@@ -935,6 +965,7 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
     if (!up && PlainEnter(vk) && bracketStart_.p && !composition_->Active() && !finishing_->pending) {
       const bool pending = pendingBracketCaret_.p && !movingOutside_ && pendingBracketContext_.p == context;
       bool handled = false;
+      bool chromiumPair = false, atEnd = false;
       auto* exit = new Edit([&](TfEditCookie cookie) {
         TF_SELECTION s{}; ULONG fetched = 0;
         HRESULT hr = context->GetSelection(cookie, TF_DEFAULT_SELECTION, 1, &s, &fetched);
@@ -946,6 +977,15 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
           if (FAILED(bracketStart_->Clone(&pair.p)) || FAILED(pair->ShiftStart(cookie, -1, &moved, nullptr)) || moved != -1 ||
               FAILED(pair->ShiftEnd(cookie, 1, &moved, nullptr)) || moved != 1 ||
               FAILED(pair->GetText(cookie, 0, text, 2, &read)) || read != 2 || text[0] != L'（' || text[1] != L'）') return S_OK;
+          WCHAR name[64]{};
+          if (!testing_ && GetClassNameW(GetForegroundWindow(), name, 64) &&
+              wcsncmp(name, L"Chrome_WidgetWin_", 17) == 0) {
+            LONG diff = 0;
+            if (FAILED(selection->CompareStart(cookie, pair.p, TF_ANCHOR_END, &diff))) return S_OK;
+            atEnd = diff == 0;
+            chromiumPair = true;
+            return S_OK;
+          }
           hr = pair->SetText(cookie, 0, L"()", 2);
           if (FAILED(hr)) return hr;
           handled = true;
@@ -961,6 +1001,7 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
       HRESULT status = E_FAIL;
       context->RequestEditSession(client_, exit, TF_ES_SYNC | TF_ES_READWRITE, &status);
       exit->Release();
+      if (chromiumPair && SUCCEEDED(status)) handled = NarrowChromiumPair(atEnd);
       CancelBracketCaret();
       ForgetBracket();
       if (bracketCaret_.p) {

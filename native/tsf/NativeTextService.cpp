@@ -724,7 +724,7 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
       DWORD thread = GetWindowThreadProcessId(GetForegroundWindow(), &process);
       if (process != GetCurrentProcessId() || thread != GetCurrentThreadId()) return;
       INPUT input[2]{};
-      for (auto& key : input) { key.type = INPUT_KEYBOARD; key.ki.wVk = arrow; key.ki.dwFlags = KEYEVENTF_EXTENDEDKEY; }
+      for (auto& key : input) { key.type = INPUT_KEYBOARD; key.ki.wVk = arrow; key.ki.dwExtraInfo = replayMarker; key.ki.dwFlags = KEYEVENTF_EXTENDEDKEY; }
       input[1].ki.dwFlags |= KEYEVENTF_KEYUP;
       SendInput(2, input, sizeof(INPUT));
     }
@@ -812,7 +812,8 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
   struct FinishState { bool pending = false; };
   std::shared_ptr<FinishState> finishing_ = std::make_shared<FinishState>();
   // KeyboardMonitor.InjectedMarker: MK already handled these replayed keys.
-  static bool ReplayedByMeltype() { return GetMessageExtraInfo() == 0x4D454C54; }
+  static constexpr LPARAM replayMarker = 0x4D454C54;
+  static bool ReplayedByMeltype() { return GetMessageExtraInfo() == replayMarker; }
   bool Eligible(ITfContext* context, WPARAM vk) {
     if (ReplayedByMeltype()) return false;
     if (!context || vk >= 256 || finishing_->pending) return false;
@@ -1062,7 +1063,11 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
             LONG moved = 0;
             if (FAILED(bracketStart_->ShiftStart(cookie, 1, &moved, nullptr)) || moved != 1 ||
                 FAILED(bracketStart_->Collapse(cookie, TF_ANCHOR_START))) ForgetBracket();
-            else closingBracket_ = action.text.back();
+            else {
+              // Keep the inside boundary before text inserted by the next composition.
+              bracketStart_->SetGravity(cookie, TF_GRAVITY_BACKWARD, TF_GRAVITY_BACKWARD);
+              closingBracket_ = action.text.back();
+            }
           }
         } else if (bracketEdit_) {
           if (SUCCEEDED(hr) && content.p) {

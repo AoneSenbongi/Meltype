@@ -1,5 +1,9 @@
 # 現在の状態
 
+## Chromiumの括弧内確定（2026-12-21）
+
+Codexでrc.7を読み込んでも括弧内の確定後に外へ移らないとの報告。Chrome・Discord・Codexの編集欄でも、空なら半角化、文字入りなら全角維持と閉じ括弧直後への移動を検証する。
+
 ## Windows版の括弧内確定（2026-12-20）
 
 0324fd69の2.1.3-rc.7をこのPCに適用。Setup終了コード0、展開807件・登録19件の照合と設定2件の維持を確認。登録DLLを読み込んだWindows標準EDITで3例とも最初は（）の内側（位置1）、再度Enterで空なら()の直後（位置2）、かなと漢字は（あ）・（川）の直後（位置3）。ログは E:/m/raw2137/experimental-build/native-edit-control-result.log。2026-12-21に旧DLLの26プロセスを再確認。指定によりCodexのみ残し、ほか25件は旧プロセスの終了を確認。21件はrc.7の登録パスとSHA-256が一致。Windows検索、TailscaleのUI、Unity Editor、ytm-rsは再起動後にDLL未読込。ChromeとVRCXは当初からrc.7。各アプリでの入力は未検証。未公開。

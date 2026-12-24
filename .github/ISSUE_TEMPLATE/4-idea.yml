@@ -13,7 +13,7 @@ body:
     attributes:
       label: 困っていること
       description: どんな場面で、何が不便か
-      placeholder: Discord で絵文字を打つとき、毎回 : を打つのが面倒
+      placeholder: "Discord で絵文字を打つとき、毎回 : を打つのが面倒"
     validations:
       required: true
 

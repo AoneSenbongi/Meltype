@@ -38,7 +38,7 @@ internal static class EnglishBoundaryTests
         Assert.Equal("camera", k.Host.View.Clauses[^1], "隣の文節は英語");
         var original = k.Showing;
         Resize(k, VirtualKeys.Right);
-        Assert.True(k.Showing != original && !k.Showing.Contains("camera"), "日本語文節を英語部分へ伸ばせる");
+        Assert.True(k.Showing is not null && k.Showing != original && !k.Showing.Contains("camera"), "日本語文節を英語部分へ伸ばせる");
         Assert.True(k.Showing.Contains("か"), "隣のローマ字の読みを使う");
     }
 

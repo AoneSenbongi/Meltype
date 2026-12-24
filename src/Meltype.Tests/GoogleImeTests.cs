@@ -68,7 +68,8 @@ internal static class GoogleImeTests
             var clauses = converter.ConvertClauses("にほんご？");
             if (returned == "にほんご?")
             {
-                Assert.Equal("日本語？", string.Concat(clauses!.Select(c => c.Text)));
+                Assert.True(clauses is not null, "記号の幅だけが違う場合は変換結果を返す");
+                Assert.Equal("日本語？", string.Concat(clauses.Select(c => c.Text)));
                 Assert.Equal("にほんご？", string.Concat(clauses.Select(c => c.Reading)));
                 Assert.Equal("？", converter.Candidates("？").Single());
             }

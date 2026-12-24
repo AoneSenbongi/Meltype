@@ -12,6 +12,8 @@ const hiragana = /^[ぁ-ゖー゛゜ゔ]+$/;
 const kana = /^[ぁ-ゖァ-ヺー・ゔヴ]+$/;
 const ascii = /^[\x21-\x7e]+$/;
 
+const romajiWords = words(w => /^[a-z]+$/.test(w) ? null : `「${w}」が小文字のローマ字でない`);
+
 /** 辞書ごとの形式。line は # 以降を除いた行。 */
 const formats = {
   // 読み 候補 候補 … (空白区切り)。記号の行 (/ @ . ,) は読みが記号
@@ -28,7 +30,12 @@ const formats = {
   'propernouns.txt': words(w => /^[A-Za-z][A-Za-z0-9.+&'-]*$/.test(w) ? null : `「${w}」が英字の語でない`),
   'english.txt': words(w => /^[a-z][a-z0-9_'-]*$/.test(w) ? null : `「${w}」が小文字の英字の語でない`),
   'english-words.txt': words(w => /^[a-z]{2,}$/.test(w) ? null : `「${w}」が小文字の英字の語でない`),
-  'japanese.txt': words(w => /^[a-z]+$/.test(w) ? null : `「${w}」が小文字のローマ字でない`),
+  'english-readable.txt': words(w => /^[a-z]{3,}$/.test(w) ? null : `「${w}」が3文字以上の英小文字でない`),
+  'english-phrases.txt': tabbed(2, 2, ([joined, phrase]) => [
+    joined && joined === phrase.replaceAll(' ', '') ? null : '左の語が右のフレーズから空白を除いたものと一致しない',
+  ]),
+  'japanese.txt': romajiWords,
+  'native-japanese.txt': romajiWords,
   'contexts.txt': line => {
     const [left, right] = line.split(' : ');
     if (right === undefined) return ['「読み 候補 : 手がかり …」の形でない'];

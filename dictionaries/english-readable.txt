@@ -22,7 +22,7 @@ overchoice
 enumerate
 # fatigue は ふぁちぐえ と読めるが、日本語の語ではない (issue #536)
 fatigue
-# Issue #669
+# Issue #485, #669
 open
 # Issue #690
 datamation
@@ -34,5 +34,3 @@ japanese
 mobisode
 # Issue #411
 change
-# Issue #485
-open

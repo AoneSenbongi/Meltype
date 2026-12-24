@@ -310,10 +310,7 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
     if (SUCCEEDED(hr)) hr = openClose_->GetValue(&open);
     if (SUCCEEDED(hr)) {
       if (open.vt == VT_I4) japanese_ = open.lVal != 0;
-      else {
-        open.vt = VT_I4; open.lVal = japanese_ ? 1 : 0;
-        hr = openClose_->SetValue(client_, &open);
-      }
+      else hr = WriteInputMode(japanese_);
     }
     VariantClear(&open);
     Ptr<ITfSource> openSource;
@@ -421,18 +418,6 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
   HRESULT STDMETHODCALLTYPE UnadviseSink(DWORD cookie) override {
     if (cookie != 1 || !modeSink_) return CONNECT_E_NOCONNECTION;
     modeSink_->Release(); modeSink_ = nullptr; return S_OK;
-  }
-  void SetInputMode(bool automatic) {
-    ApplyInputMode(automatic);
-    if (openClose_.p) {
-      VARIANT value; VariantInit(&value); value.vt = VT_I4; value.lVal = automatic ? 1 : 0;
-      openClose_->SetValue(client_, &value);
-    }
-  }
-  void ApplyInputMode(bool automatic) {
-    if (japanese_ == automatic) return;
-    FinishCurrent(); japanese_ = automatic;
-    if (modeSink_) modeSink_->OnUpdate(TF_LBI_ICON | TF_LBI_TEXT | TF_LBI_TOOLTIP);
   }
   HRESULT STDMETHODCALLTYPE OnChange(REFGUID guid) override {
     if (guid == GUID_COMPARTMENT_KEYBOARD_DISABLED || guid == GUID_COMPARTMENT_EMPTYCONTEXT) {
@@ -559,8 +544,205 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
   HWND popup_ = nullptr;
   RECT popupAnchor_{};
   bool popupAnchorValid_ = false;
+  bool testing_ = false;
+  bool japanese_ = true;
+  bool snippetBoundary_ = false;
+  bool privateField_ = false;
+  bool toggleRegistered_ = false;
+  bool modeRegistered_ = false;
+  ITfLangBarItemSink* modeSink_ = nullptr;
+  Ptr<ITfContext> inputContext_;
+  DWORD inputEditCookie_ = TF_INVALID_COOKIE;
+  bool inputAvailable_ = true;
+  std::array<Ptr<ITfCompartment>, 2> inputRestrictions_;
+  std::array<DWORD, 2> inputCookies_{TF_INVALID_COOKIE, TF_INVALID_COOKIE};
+  struct FinishState { bool pending = false; };
+  std::shared_ptr<FinishState> finishing_ = std::make_shared<FinishState>();
+
+  // Read the selection under the caller's TSF edit lock.
+  static bool ReadSelection(ITfContext* context, TfEditCookie cookie, Ptr<ITfRange>& range) {
+    TF_SELECTION selection{};
+    ULONG fetched = 0;
+    HRESULT hr = context->GetSelection(cookie, TF_DEFAULT_SELECTION, 1, &selection, &fetched);
+    range.p = selection.range;
+    return SUCCEEDED(hr) && fetched == 1 && range.p;
+  }
+  bool HasFocus(ITfContext* context) const {
+    Ptr<ITfDocumentMgr> focused;
+    Ptr<ITfContext> current;
+    return SUCCEEDED(thread_->GetFocus(&focused.p)) && focused.p &&
+        SUCCEEDED(focused->GetTop(&current.p)) && current.p == context;
+  }
+
+
+  // Key state from the current message and the physical keyboard.
+  // KeyboardMonitor.InjectedMarker: MK already handled these replayed keys.
+  static constexpr LPARAM replayMarker = 0x4D454C54;
+  static bool ReplayedByMeltype() { return GetMessageExtraInfo() == replayMarker; }
+  bool ShortcutModifierDown() const {
+    return !testing_ && (GetKeyState(VK_CONTROL) < 0 || GetKeyState(VK_MENU) < 0 ||
+        GetKeyState(VK_LWIN) < 0 || GetKeyState(VK_RWIN) < 0);
+  }
+  bool PlainEnter(WPARAM vk) const {
+    return vk == VK_RETURN && (testing_ || (!ShortcutModifierDown() && GetKeyState(VK_SHIFT) >= 0));
+  }
+  static bool PhysicalModifierDown() {
+    for (int vk : {VK_CONTROL, VK_SHIFT, VK_MENU, VK_LWIN, VK_RWIN})
+      if (GetAsyncKeyState(vk) < 0) return true;
+    return false;
+  }
+
+  // Input mode and the Windows open/close compartment.
+  HRESULT WriteInputMode(bool automatic) {
+    VARIANT value;
+    VariantInit(&value);
+    value.vt = VT_I4;
+    value.lVal = automatic ? 1 : 0;
+    return openClose_->SetValue(client_, &value);
+  }
+  void NotifyInputMode() {
+    if (modeSink_) modeSink_->OnUpdate(TF_LBI_ICON | TF_LBI_TEXT | TF_LBI_TOOLTIP);
+  }
+  void SetInputMode(bool automatic) {
+    ApplyInputMode(automatic);
+    if (openClose_.p) WriteInputMode(automatic);
+  }
+  void ApplyInputMode(bool automatic) {
+    if (japanese_ == automatic) return;
+    FinishCurrent(); japanese_ = automatic;
+    NotifyInputMode();
+  }
+  void SetInputModeAfterDetection() {
+    // Keep the connection and the composition just created by the broker.
+    japanese_ = true;
+    if (openClose_.p) WriteInputMode(true);
+    NotifyInputMode();
+  }
+  bool AutomaticForDisplay() { return japanese_ && InputContextAvailable(); }
+  static bool Toggle(WPARAM vk) { return vk == VK_KANJI || vk == VK_IME_ON || vk == VK_IME_OFF || vk == 0xf3 || vk == 0xf4; }
+
+  // Input context, field restrictions and snippet boundaries.
+  void ClearInputContext() {
+    for (size_t i = 0; i < inputRestrictions_.size(); ++i) {
+      if (!inputRestrictions_[i].p) continue;
+      Ptr<ITfSource> source;
+      if (inputCookies_[i] != TF_INVALID_COOKIE && SUCCEEDED(inputRestrictions_[i]->QueryInterface(IID_ITfSource, reinterpret_cast<void**>(&source.p))))
+        source->UnadviseSink(inputCookies_[i]);
+      inputCookies_[i] = TF_INVALID_COOKIE;
+      inputRestrictions_[i]->Release(); inputRestrictions_[i].p = nullptr;
+    }
+    if (inputContext_.p) {
+      Ptr<ITfSource> source;
+      if (inputEditCookie_ != TF_INVALID_COOKIE && SUCCEEDED(inputContext_->QueryInterface(IID_ITfSource, reinterpret_cast<void**>(&source.p))))
+        source->UnadviseSink(inputEditCookie_);
+      inputEditCookie_ = TF_INVALID_COOKIE;
+      inputContext_->Release(); inputContext_.p = nullptr;
+    }
+  }
+  void RefreshInputContext(ITfDocumentMgr* focused = nullptr, bool focusEvent = false) {
+    ClearInputContext();
+    Ptr<ITfDocumentMgr> document;
+    if (focusEvent) { document.p = focused; if (document.p) document->AddRef(); }
+    else if (thread_) thread_->GetFocus(&document.p);
+    if (document.p)
+      document->GetTop(&inputContext_.p);
+    if (inputContext_.p) {
+      Ptr<ITfSource> source;
+      if (SUCCEEDED(inputContext_->QueryInterface(IID_ITfSource, reinterpret_cast<void**>(&source.p))))
+        source->AdviseSink(IID_ITfTextEditSink, static_cast<ITfTextEditSink*>(this), &inputEditCookie_);
+      Ptr<ITfCompartmentMgr> manager;
+      if (SUCCEEDED(inputContext_->QueryInterface(IID_ITfCompartmentMgr, reinterpret_cast<void**>(&manager.p)))) {
+        const GUID* ids[]{&GUID_COMPARTMENT_KEYBOARD_DISABLED, &GUID_COMPARTMENT_EMPTYCONTEXT};
+        for (size_t i = 0; i < inputRestrictions_.size(); ++i) {
+          Ptr<ITfSource> source;
+          if (SUCCEEDED(manager->GetCompartment(*ids[i], &inputRestrictions_[i].p)) &&
+              SUCCEEDED(inputRestrictions_[i]->QueryInterface(IID_ITfSource, reinterpret_cast<void**>(&source.p))))
+            source->AdviseSink(IID_ITfCompartmentEventSink, static_cast<ITfCompartmentEventSink*>(this), &inputCookies_[i]);
+        }
+      }
+    }
+    NotifyInputMode();
+  }
+  bool InputContextAvailable() {
+    // With no editor Windows owns the disabled indicator; preserve the selected mode.
+    if (!inputContext_.p) return true;
+    inputAvailable_ = ContextAllowsInput(inputContext_.p, false);
+    return inputAvailable_;
+  }
+  bool ContextAllowsInput(ITfContext* context, bool inspectBoundary, TfEditCookie readCookie = TF_INVALID_COOKIE) {
+    TF_STATUS status{};
+    if (FAILED(context->GetStatus(&status)) || (status.dwDynamicFlags & TF_SD_READONLY)) return false;
+    Ptr<ITfCompartmentMgr> manager;
+    if (SUCCEEDED(context->QueryInterface(IID_ITfCompartmentMgr, reinterpret_cast<void**>(&manager.p)))) {
+      for (const GUID* id : {&GUID_COMPARTMENT_KEYBOARD_DISABLED, &GUID_COMPARTMENT_EMPTYCONTEXT}) {
+        Ptr<ITfCompartment> compartment;
+        VARIANT value; VariantInit(&value);
+        if (SUCCEEDED(manager->GetCompartment(*id, &compartment.p)) && SUCCEEDED(compartment->GetValue(&value))) {
+          bool disabled = value.vt == VT_I4 && value.lVal != 0;
+          VariantClear(&value);
+          if (disabled) return false;
+        }
+      }
+    }
+    bool protectedInput = false, privateInput = false;
+    if (inspectBoundary) snippetBoundary_ = false;
+    auto* scopeEdit = new Edit([&](TfEditCookie cookie) {
+      Ptr<ITfRange> range;
+      if (!ReadSelection(context, cookie, range)) return E_FAIL;
+      if (inspectBoundary && bracketStart_.p && !composition_->Active() && !AtBracket(cookie, context, range.p)) {
+        CancelBracketCaret();
+        ForgetBracket();
+      }
+      Ptr<ITfRange> before;
+      if (inspectBoundary && SUCCEEDED(range->Clone(&before.p)) && SUCCEEDED(before->Collapse(cookie, TF_ANCHOR_START))) {
+        LONG shifted = 0;
+        if (SUCCEEDED(before->ShiftStart(cookie, -1, &shifted, nullptr))) {
+          WCHAR character = 0; ULONG read = 0;
+          if (SUCCEEDED(before->GetText(cookie, 0, &character, 1, &read)))
+            snippetBoundary_ = read == 0 || iswspace(character);
+        }
+      }
+      auto inspectScope = [&](ITfReadOnlyProperty* property) {
+        VARIANT value; VariantInit(&value);
+        HRESULT result = property->GetValue(cookie, range.p, &value);
+        if (SUCCEEDED(result) && value.vt == VT_UNKNOWN && value.punkVal) {
+          Ptr<ITfInputScope> scope;
+          if (FAILED(value.punkVal->QueryInterface(IID_ITfInputScope, reinterpret_cast<void**>(&scope.p)))) protectedInput = true;
+          else {
+            InputScope* values = nullptr; UINT count = 0;
+            if (FAILED(scope->GetInputScopes(&values, &count)) || (count && !values)) protectedInput = true;
+            else for (UINT i = 0; i < count; ++i) {
+              if (ProtectedInputScope(values[i])) protectedInput = true;
+              if (values[i] == IS_PRIVATE) privateInput = true;
+            }
+            CoTaskMemFree(values);
+          }
+        } else if (SUCCEEDED(result) && value.vt != VT_EMPTY && value.vt != VT_NULL && value.vt != VT_UNKNOWN) protectedInput = true;
+        VariantClear(&value);
+      };
+      Ptr<ITfReadOnlyProperty> appScope;
+      if (SUCCEEDED(context->GetAppProperty(GUID_PROP_INPUTSCOPE, &appScope.p)) && appScope.p) inspectScope(appScope.p);
+      Ptr<ITfProperty> systemScope;
+      if (SUCCEEDED(context->GetProperty(GUID_PROP_INPUTSCOPE, &systemScope.p)) && systemScope.p) inspectScope(systemScope.p);
+      return S_OK;
+    });
+    HRESULT scopeResult = E_FAIL;
+    HRESULT scopeRequest = S_OK;
+    if (readCookie != TF_INVALID_COOKIE) scopeResult = scopeEdit->DoEditSession(readCookie);
+    else scopeRequest = context->RequestEditSession(client_, scopeEdit, TF_ES_SYNC | TF_ES_READ, &scopeResult);
+    scopeEdit->Release();
+    if (SUCCEEDED(scopeRequest) && SUCCEEDED(scopeResult)) privateField_ = privateInput;
+    // The shell can request an icon while the application already owns a TSF lock.
+    // Keep the last inspected state for display; key handling still requires a successful read.
+    if (!inspectBoundary && (FAILED(scopeRequest) || FAILED(scopeResult))) return inputAvailable_;
+    return SUCCEEDED(scopeRequest) && SUCCEEDED(scopeResult) && !protectedInput;
+  }
+
+  // One message-only window dispatches both timers on the TSF thread.
+  static constexpr UINT_PTR evaluationTimer = 1;
+  static constexpr UINT_PTR bracketTimer = 2;
   HWND evaluationWindow_ = nullptr;
-  void StopEvaluationTimer() { if (evaluationWindow_) KillTimer(evaluationWindow_, 1); }
+  void StopEvaluationTimer() { if (evaluationWindow_) KillTimer(evaluationWindow_, evaluationTimer); }
   static LRESULT CALLBACK EvaluationWindow(HWND window, UINT message, WPARAM wp, LPARAM lp) {
     auto* self = reinterpret_cast<TextService*>(GetWindowLongPtrW(window, GWLP_USERDATA));
     if (message == WM_NCCREATE) {
@@ -568,8 +750,8 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
       SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(self));
     }
     if (message == WM_TIMER && self) {
-      if (wp == 2) self->MovePendingBracketCaret();
-      else if (wp == 1) self->PollEvaluation();
+      if (wp == bracketTimer) self->MovePendingBracketCaret();
+      else if (wp == evaluationTimer) self->PollEvaluation();
       return 0;
     }
     return DefWindowProcW(window, message, wp, lp);
@@ -584,7 +766,16 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
   void ScheduleEvaluation(bool pending) {
     if (!pending) { StopEvaluationTimer(); return; }
     EnsureCallbackWindow();
-    if (evaluationWindow_) SetTimer(evaluationWindow_, 1, 40, nullptr);
+    if (evaluationWindow_) SetTimer(evaluationWindow_, evaluationTimer, 40, nullptr);
+  }
+  void PollEvaluation() {
+    if (!thread_ || !composition_->Active() || finishing_->pending || !japanese_) { StopEvaluationTimer(); return; }
+    auto* context = composition_->Context();
+    if (!HasFocus(context) || !ContextAllowsInput(context, true)) { FinishCurrent(); return; }
+    Reply reply;
+    if (!channel_.Call(5, 0, 0, 0, privateField_ ? 64 : 0, reply)) { StopEvaluationTimer(); return; }
+    // This callback runs on the TSF apartment. No worker touches the document.
+    if (!ApplyReply(context, reply, false)) FinishCurrent();
   }
 
   // Bracket tracking: the inside boundary survives insertion. The caret move
@@ -701,10 +892,6 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
   }
 
   // Enter with no active composition. Only consume the key when handled.
-  bool PlainEnter(WPARAM vk) const {
-    return vk == VK_RETURN && (testing_ || (GetKeyState(VK_CONTROL) >= 0 && GetKeyState(VK_SHIFT) >= 0 &&
-        GetKeyState(VK_MENU) >= 0 && GetKeyState(VK_LWIN) >= 0 && GetKeyState(VK_RWIN) >= 0));
-  }
   bool ExitEmptyEditPair() {
     if (pendingBracketCaret_.p) MovePendingBracketCaret();
     DWORD pos = 0;
@@ -723,8 +910,7 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
   static bool NarrowChromiumPair(bool atEnd) {
     HWND window = GetForegroundWindow();
     if (!window || GetWindowThreadProcessId(window, nullptr) != GetCurrentThreadId()) return false;
-    for (int vk : {VK_CONTROL, VK_SHIFT, VK_MENU, VK_LWIN, VK_RWIN})
-      if (GetAsyncKeyState(vk) < 0) return false;
+    if (PhysicalModifierDown()) return false;
     INPUT batch[12]{};
     UINT count = 0;
     auto key = [&](WORD vk, WORD scan, DWORD flags) {
@@ -753,10 +939,8 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
     bool handled = false;
     bool chromiumPair = false, atEnd = false;
     auto* exit = new Edit([&](TfEditCookie cookie) {
-      TF_SELECTION s{}; ULONG fetched = 0;
-      HRESULT hr = context->GetSelection(cookie, TF_DEFAULT_SELECTION, 1, &s, &fetched);
-      Ptr<ITfRange> selection; selection.p = s.range;
-      if (FAILED(hr) || fetched != 1 || !selection.p || !AtBracket(cookie, context, selection.p)) return S_OK;
+      Ptr<ITfRange> selection;
+      if (!ReadSelection(context, cookie, selection) || !AtBracket(cookie, context, selection.p)) return S_OK;
       if (closingBracket_ == L'）') {
         Ptr<ITfRange> pair;
         LONG moved = 0; WCHAR text[2]{}; ULONG read = 0;
@@ -772,7 +956,7 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
           chromiumPair = true;
           return S_OK;
         }
-        hr = pair->SetText(cookie, 0, L"()", 2);
+        HRESULT hr = pair->SetText(cookie, 0, L"()", 2);
         if (FAILED(hr)) return hr;
         handled = true;
         hr = pair->Collapse(cookie, TF_ANCHOR_END);
@@ -796,7 +980,7 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
 
   // Deferred movement after inserting a pair or committing its contents.
   void CancelBracketCaret() {
-    if (evaluationWindow_) KillTimer(evaluationWindow_, 2);
+    if (evaluationWindow_) KillTimer(evaluationWindow_, bracketTimer);
     if (pendingBracketCaret_.p) { pendingBracketCaret_.p->Release(); pendingBracketCaret_.p = nullptr; }
     if (pendingBracketContext_.p) { pendingBracketContext_.p->Release(); pendingBracketContext_.p = nullptr; }
   }
@@ -805,18 +989,16 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
     pendingBracketCaret_.p = bracketCaret_.p; bracketCaret_.p = nullptr;
     pendingBracketContext_.p = context; context->AddRef();
     EnsureCallbackWindow();
-    if (!evaluationWindow_ || !SetTimer(evaluationWindow_, 2, 40, nullptr)) CancelBracketCaret();
+    if (!evaluationWindow_ || !SetTimer(evaluationWindow_, bracketTimer, 40, nullptr)) CancelBracketCaret();
   }
   void MovePendingBracketCaret() {
     // A synthetic arrow must not become Shift+Left/Ctrl+Left in the application.
-    if (!testing_ && (GetAsyncKeyState(VK_SHIFT) < 0 || GetAsyncKeyState(VK_CONTROL) < 0 ||
-        GetAsyncKeyState(VK_MENU) < 0 || GetAsyncKeyState(VK_LWIN) < 0 || GetAsyncKeyState(VK_RWIN) < 0)) return;
-    if (evaluationWindow_) KillTimer(evaluationWindow_, 2);
+    if (!testing_ && PhysicalModifierDown()) return;
+    if (evaluationWindow_) KillTimer(evaluationWindow_, bracketTimer);
     Ptr<ITfRange> caret; caret.p = pendingBracketCaret_.p; pendingBracketCaret_.p = nullptr;
     Ptr<ITfContext> context; context.p = pendingBracketContext_.p; pendingBracketContext_.p = nullptr;
     if (!caret.p || !context.p || !thread_ || composition_->Active() || finishing_->pending || !japanese_) return;
-    Ptr<ITfDocumentMgr> focused; Ptr<ITfContext> current;
-    if (FAILED(thread_->GetFocus(&focused.p)) || !focused.p || FAILED(focused->GetTop(&current.p)) || current.p != context.p) return;
+    if (!HasFocus(context.p)) return;
     if (bracketEdit_) {
       DWORD pos = 0;
       if (!EditPair(pos, !movingOutside_)) { ForgetBracket(); return; }
@@ -831,11 +1013,9 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
     }
     WORD arrow = 0;
     auto* move = new Edit([&](TfEditCookie cookie) {
-      TF_SELECTION existing{}; ULONG fetched = 0;
-      HRESULT result = context->GetSelection(cookie, TF_DEFAULT_SELECTION, 1, &existing, &fetched);
-      Ptr<ITfRange> selection; selection.p = existing.range;
+      Ptr<ITfRange> selection;
       BOOL empty = FALSE; LONG fromStart = 0, fromEnd = 0;
-      if (FAILED(result) || fetched != 1 || !selection.p ||
+      if (!ReadSelection(context.p, cookie, selection) ||
           FAILED(selection->IsEmpty(cookie,&empty)) || !empty ||
           FAILED(selection->CompareStart(cookie,caret.p,TF_ANCHOR_START,&fromStart)) || fromStart < 0 ||
           FAILED(selection->CompareEnd(cookie,caret.p,TF_ANCHOR_END,&fromEnd)) || fromEnd > 0) return S_OK;
@@ -845,7 +1025,7 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
         arrow = !movingOutside_ && fromEnd == 0 ? VK_LEFT : fromStart == 0 ? VK_RIGHT : 0;
         return S_OK;
       }
-      result = caret->Collapse(cookie, TF_ANCHOR_END);
+      HRESULT result = caret->Collapse(cookie, TF_ANCHOR_END);
       if (movingOutside_) {
         if (FAILED(result)) return result;
         TF_SELECTION target{caret.p,{TF_AE_NONE,FALSE}};
@@ -872,91 +1052,92 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
     }
   }
 
-  void PollEvaluation() {
-    if (!thread_ || !composition_->Active() || finishing_->pending || !japanese_) { StopEvaluationTimer(); return; }
-    auto* context = composition_->Context();
-    Ptr<ITfDocumentMgr> focused; Ptr<ITfContext> current;
-    if (FAILED(thread_->GetFocus(&focused.p)) || !focused.p || FAILED(focused->GetTop(&current.p)) ||
-        current.p != context || !ContextAllowsInput(context, true)) { FinishCurrent(); return; }
-    Reply reply;
-    if (!channel_.Call(5, 0, 0, 0, privateField_ ? 64 : 0, reply)) { StopEvaluationTimer(); return; }
-    // This callback runs on the TSF apartment. No worker touches the document.
-    auto* edit = new Edit([this, context, reply](TfEditCookie cookie) { return Apply(context, cookie, reply); });
-    HRESULT status = E_FAIL;
-    HRESULT hr = context->RequestEditSession(client_, edit, TF_ES_SYNC | TF_ES_READWRITE, &status);
-    edit->Release();
-    if (FAILED(hr) || FAILED(status)) { FinishCurrent(); return; }
-    ScheduleEvaluation(reply.evaluationPending);
+
+  // Reconversion reads the selection. Direct detection reads the preceding
+  // text and checks the same caret and text again before replacing it.
+  static constexpr LONG directTextLimit = 256;
+  static bool ReadPosition(ITfRange* range, LONG& position) {
+    Ptr<ITfRangeACP> acp;
+    LONG length = 0;
+    return SUCCEEDED(range->QueryInterface(IID_ITfRangeACP, reinterpret_cast<void**>(&acp.p))) &&
+        SUCCEEDED(acp->GetExtent(&position, &length));
   }
-  bool testing_ = false;
-  bool japanese_ = true;
-  bool snippetBoundary_ = false;
-  bool privateField_ = false;
-  bool toggleRegistered_ = false;
-  bool modeRegistered_ = false;
-  ITfLangBarItemSink* modeSink_ = nullptr;
-  Ptr<ITfContext> inputContext_;
-  DWORD inputEditCookie_ = TF_INVALID_COOKIE;
-  bool inputAvailable_ = true;
-  std::array<Ptr<ITfCompartment>, 2> inputRestrictions_;
-  std::array<DWORD, 2> inputCookies_{TF_INVALID_COOKIE, TF_INVALID_COOKIE};
-  void NotifyInputMode() {
-    if (modeSink_) modeSink_->OnUpdate(TF_LBI_ICON | TF_LBI_TEXT | TF_LBI_TOOLTIP);
-  }
-  void ClearInputContext() {
-    for (size_t i = 0; i < inputRestrictions_.size(); ++i) {
-      if (!inputRestrictions_[i].p) continue;
-      Ptr<ITfSource> source;
-      if (inputCookies_[i] != TF_INVALID_COOKIE && SUCCEEDED(inputRestrictions_[i]->QueryInterface(IID_ITfSource, reinterpret_cast<void**>(&source.p))))
-        source->UnadviseSink(inputCookies_[i]);
-      inputCookies_[i] = TF_INVALID_COOKIE;
-      inputRestrictions_[i]->Release(); inputRestrictions_[i].p = nullptr;
-    }
-    if (inputContext_.p) {
-      Ptr<ITfSource> source;
-      if (inputEditCookie_ != TF_INVALID_COOKIE && SUCCEEDED(inputContext_->QueryInterface(IID_ITfSource, reinterpret_cast<void**>(&source.p))))
-        source->UnadviseSink(inputEditCookie_);
-      inputEditCookie_ = TF_INVALID_COOKIE;
-      inputContext_->Release(); inputContext_.p = nullptr;
-    }
-  }
-  void RefreshInputContext(ITfDocumentMgr* focused = nullptr, bool focusEvent = false) {
-    ClearInputContext();
-    Ptr<ITfDocumentMgr> document;
-    if (focusEvent) { document.p = focused; if (document.p) document->AddRef(); }
-    else if (thread_) thread_->GetFocus(&document.p);
-    if (document.p)
-      document->GetTop(&inputContext_.p);
-    if (inputContext_.p) {
-      Ptr<ITfSource> source;
-      if (SUCCEEDED(inputContext_->QueryInterface(IID_ITfSource, reinterpret_cast<void**>(&source.p))))
-        source->AdviseSink(IID_ITfTextEditSink, static_cast<ITfTextEditSink*>(this), &inputEditCookie_);
-      Ptr<ITfCompartmentMgr> manager;
-      if (SUCCEEDED(inputContext_->QueryInterface(IID_ITfCompartmentMgr, reinterpret_cast<void**>(&manager.p)))) {
-        const GUID* ids[]{&GUID_COMPARTMENT_KEYBOARD_DISABLED, &GUID_COMPARTMENT_EMPTYCONTEXT};
-        for (size_t i = 0; i < inputRestrictions_.size(); ++i) {
-          Ptr<ITfSource> source;
-          if (SUCCEEDED(manager->GetCompartment(*ids[i], &inputRestrictions_[i].p)) &&
-              SUCCEEDED(inputRestrictions_[i]->QueryInterface(IID_ITfSource, reinterpret_cast<void**>(&source.p))))
-            source->AdviseSink(IID_ITfCompartmentEventSink, static_cast<ITfCompartmentEventSink*>(this), &inputCookies_[i]);
-        }
+  bool ReadConversionInput(ITfContext* context, bool reconvert, std::wstring& selectionText, LONG& position) {
+    std::wstring beforeText;
+    auto* reader = new Edit([&](TfEditCookie cookie) {
+      Ptr<ITfRange> range;
+      BOOL empty = FALSE;
+      if (!ReadSelection(context, cookie, range) || FAILED(range->IsEmpty(cookie, &empty))) return E_FAIL;
+      if (reconvert) {
+        WCHAR buffer[4097]{};
+        ULONG read = 0;
+        if (empty || FAILED(range->GetText(cookie, 0, buffer, 4097, &read)) || read > 4096) return E_FAIL;
+        selectionText.assign(buffer, read);
+      } else {
+        if (!empty || !ReadPosition(range.p, position)) return E_FAIL;
+        LONG shifted = 0;
+        if (FAILED(range->ShiftStart(cookie, -directTextLimit, &shifted, nullptr))) return E_FAIL;
+        WCHAR buffer[directTextLimit]{};
+        ULONG read = 0;
+        if (FAILED(range->GetText(cookie, 0, buffer, directTextLimit, &read))) return E_FAIL;
+        beforeText.assign(buffer, read);
       }
+      return S_OK;
+    });
+    HRESULT result = E_FAIL;
+    HRESULT hr = context->RequestEditSession(client_, reader, TF_ES_SYNC | TF_ES_READ, &result);
+    reader->Release();
+    if (FAILED(hr) || FAILED(result)) {
+      channel_.Close();
+      directCaret_ = -1;
+      return false;
     }
-    NotifyInputMode();
+    if (reconvert) return true;
+    directReadPosition_ = position;
+    Reply status;
+    const bool moved = directCaret_ >= 0 && position != directCaret_;
+    return channel_.Call(4, 0, 0, 0, moved ? 16 : 0, status, beforeText);
   }
-  bool InputContextAvailable() {
-    // With no editor Windows owns the disabled indicator; preserve the selected mode.
-    if (!inputContext_.p) return true;
-    inputAvailable_ = ContextAllowsInput(inputContext_.p, false);
-    return inputAvailable_;
+  HRESULT ReplaceDirectText(ITfContext* context, TfEditCookie cookie, const Reply& reply, size_t& index) {
+    const auto& text = reply.actions[index].text;
+    size_t replacement = index + 1;
+    while (replacement < reply.actions.size() && reply.actions[replacement].kind == 2) ++replacement;
+    if (composition_->Active() || text.empty() || text.size() > directTextLimit ||
+        replacement >= reply.actions.size() || reply.actions[replacement].kind != 0) return E_ABORT;
+
+    Ptr<ITfRange> range;
+    BOOL empty = FALSE;
+    LONG start = 0;
+    if (!ReadSelection(context, cookie, range) || FAILED(range->IsEmpty(cookie, &empty)) || !empty ||
+        !ReadPosition(range.p, start) || start != directReadPosition_) return E_ABORT;
+    Ptr<ITfRange> originalCaret;
+    HRESULT hr = range->Clone(&originalCaret.p);
+    if (FAILED(hr)) return hr;
+    LONG shifted = 0;
+    const LONG offset = -static_cast<LONG>(text.size());
+    if (FAILED(range->ShiftStart(cookie, offset, &shifted, nullptr)) || shifted != offset) return E_ABORT;
+    WCHAR buffer[directTextLimit]{};
+    ULONG read = 0;
+    if (FAILED(range->GetText(cookie, 0, buffer, directTextLimit, &read)) || std::wstring(buffer, read) != text)
+      return E_ABORT;
+
+    // Replace as a composition only after the application accepts it. Deleting
+    // the old letters first would lose them when StartComposition is rejected.
+    TF_SELECTION replace{range.p, {TF_AE_NONE, FALSE}};
+    hr = context->SetSelection(cookie, 1, &replace);
+    if (SUCCEEDED(hr)) hr = composition_->Update(context, cookie, reply.actions[replacement].text);
+    if (FAILED(hr)) {
+      if (composition_->Active()) composition_->Cancel(context, cookie);
+      TF_SELECTION restore{originalCaret.p, {TF_AE_NONE, FALSE}};
+      context->SetSelection(cookie, 1, &restore);
+      return hr;
+    }
+    preedit_ = reply.actions[replacement].text;
+    index = replacement;
+    return hr;
   }
-  bool AutomaticForDisplay() { return japanese_ && InputContextAvailable(); }
-  static bool Toggle(WPARAM vk) { return vk == VK_KANJI || vk == VK_IME_ON || vk == VK_IME_OFF || vk == 0xf3 || vk == 0xf4; }
-  struct FinishState { bool pending = false; };
-  std::shared_ptr<FinishState> finishing_ = std::make_shared<FinishState>();
-  // KeyboardMonitor.InjectedMarker: MK already handled these replayed keys.
-  static constexpr LPARAM replayMarker = 0x4D454C54;
-  static bool ReplayedByMeltype() { return GetMessageExtraInfo() == replayMarker; }
+
+  // Key filtering and dispatch.
   bool Eligible(ITfContext* context, WPARAM vk) {
     if (ReplayedByMeltype()) return false;
     if (!context || vk >= 256 || finishing_->pending) return false;
@@ -973,91 +1154,20 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
     }
     if (TrackingBracket() && PlainEnter(vk)) return true;
     if (Toggle(vk)) return true;
+    if (japanese_ && composition_->Active()) return true;
+    if (ShortcutModifierDown()) return false;
     if (!japanese_) {
-      if (!testing_ && (GetKeyState(VK_CONTROL) < 0 || GetKeyState(VK_MENU) < 0 || GetKeyState(VK_LWIN) < 0 || GetKeyState(VK_RWIN) < 0)) return false;
       Reply status; WCHAR path[MAX_PATH]{}; GetModuleFileNameW(nullptr, path, MAX_PATH);
       std::wstring process(path); auto split = process.find_last_of(L"\\/"); if (split != std::wstring::npos) process.erase(0, split + 1);
       return channel_.Call(2, 0, 0, 0, 0, status, process) && status.directDetection &&
           ((vk >= 'A' && vk <= 'Z') || vk == VK_SPACE || vk == VK_OEM_MINUS || vk == VK_OEM_PERIOD || vk == VK_OEM_COMMA);
     }
-    if (composition_->Active()) return true;
-    if (!testing_ && (GetKeyState(VK_CONTROL) < 0 || GetKeyState(VK_MENU) < 0 || GetKeyState(VK_LWIN) < 0 || GetKeyState(VK_RWIN) < 0)) return false;
     if (vk == VK_CONVERT) return true;
     if (vk == VK_SPACE && GetKeyState(VK_SHIFT) < 0) return true;
     return (vk >= 'A' && vk <= 'Z') || (vk >= '0' && vk <= '9') || (vk >= VK_NUMPAD0 && vk <= VK_NUMPAD9) ||
       vk == VK_OEM_1 || vk == VK_OEM_PLUS ||
       ((vk == VK_OEM_4 || vk == VK_OEM_6) && (testing_ || GetKeyState(VK_SHIFT) >= 0)) ||
       ((vk == VK_OEM_COMMA || vk == VK_OEM_PERIOD) && (testing_ || GetKeyState(VK_SHIFT) >= 0));
-  }
-  bool ContextAllowsInput(ITfContext* context, bool inspectBoundary, TfEditCookie readCookie = TF_INVALID_COOKIE) {
-    TF_STATUS status{};
-    if (FAILED(context->GetStatus(&status)) || (status.dwDynamicFlags & TF_SD_READONLY)) return false;
-    Ptr<ITfCompartmentMgr> manager;
-    if (SUCCEEDED(context->QueryInterface(IID_ITfCompartmentMgr, reinterpret_cast<void**>(&manager.p)))) {
-      for (const GUID* id : {&GUID_COMPARTMENT_KEYBOARD_DISABLED, &GUID_COMPARTMENT_EMPTYCONTEXT}) {
-        Ptr<ITfCompartment> compartment;
-        VARIANT value; VariantInit(&value);
-        if (SUCCEEDED(manager->GetCompartment(*id, &compartment.p)) && SUCCEEDED(compartment->GetValue(&value))) {
-          bool disabled = value.vt == VT_I4 && value.lVal != 0;
-          VariantClear(&value);
-          if (disabled) return false;
-        }
-      }
-    }
-    bool protectedInput = false, privateInput = false;
-    if (inspectBoundary) snippetBoundary_ = false;
-    auto* scopeEdit = new Edit([&](TfEditCookie cookie) {
-      TF_SELECTION selection{}; ULONG fetched = 0;
-      HRESULT hr = context->GetSelection(cookie, TF_DEFAULT_SELECTION, 1, &selection, &fetched);
-      Ptr<ITfRange> range; range.p = selection.range;
-      if (FAILED(hr) || fetched != 1 || !range.p) return E_FAIL;
-      if (inspectBoundary && bracketStart_.p && !composition_->Active() && !AtBracket(cookie, context, range.p)) {
-        CancelBracketCaret();
-        ForgetBracket();
-      }
-      Ptr<ITfRange> before;
-      if (inspectBoundary && SUCCEEDED(range->Clone(&before.p)) && SUCCEEDED(before->Collapse(cookie, TF_ANCHOR_START))) {
-        LONG shifted = 0;
-        if (SUCCEEDED(before->ShiftStart(cookie, -1, &shifted, nullptr))) {
-          WCHAR character = 0; ULONG read = 0;
-          if (SUCCEEDED(before->GetText(cookie, 0, &character, 1, &read)))
-            snippetBoundary_ = read == 0 || iswspace(character);
-        }
-      }
-      auto inspectScope = [&](ITfReadOnlyProperty* property) {
-        VARIANT value; VariantInit(&value);
-        HRESULT result = property->GetValue(cookie, range.p, &value);
-        if (SUCCEEDED(result) && value.vt == VT_UNKNOWN && value.punkVal) {
-          Ptr<ITfInputScope> scope;
-          if (FAILED(value.punkVal->QueryInterface(IID_ITfInputScope, reinterpret_cast<void**>(&scope.p)))) protectedInput = true;
-          else {
-            InputScope* values = nullptr; UINT count = 0;
-            if (FAILED(scope->GetInputScopes(&values, &count)) || (count && !values)) protectedInput = true;
-            else for (UINT i = 0; i < count; ++i) {
-              if (ProtectedInputScope(values[i])) protectedInput = true;
-              if (values[i] == IS_PRIVATE) privateInput = true;
-            }
-            CoTaskMemFree(values);
-          }
-        } else if (SUCCEEDED(result) && value.vt != VT_EMPTY && value.vt != VT_NULL && value.vt != VT_UNKNOWN) protectedInput = true;
-        VariantClear(&value);
-      };
-      Ptr<ITfReadOnlyProperty> appScope;
-      if (SUCCEEDED(context->GetAppProperty(GUID_PROP_INPUTSCOPE, &appScope.p)) && appScope.p) inspectScope(appScope.p);
-      Ptr<ITfProperty> systemScope;
-      if (SUCCEEDED(context->GetProperty(GUID_PROP_INPUTSCOPE, &systemScope.p)) && systemScope.p) inspectScope(systemScope.p);
-      return S_OK;
-    });
-    HRESULT scopeResult = E_FAIL;
-    HRESULT scopeRequest = S_OK;
-    if (readCookie != TF_INVALID_COOKIE) scopeResult = scopeEdit->DoEditSession(readCookie);
-    else scopeRequest = context->RequestEditSession(client_, scopeEdit, TF_ES_SYNC | TF_ES_READ, &scopeResult);
-    scopeEdit->Release();
-    if (SUCCEEDED(scopeRequest) && SUCCEEDED(scopeResult)) privateField_ = privateInput;
-    // The shell can request an icon while the application already owns a TSF lock.
-    // Keep the last inspected state for display; key handling still requires a successful read.
-    if (!inspectBoundary && (FAILED(scopeRequest) || FAILED(scopeResult))) return inputAvailable_;
-    return SUCCEEDED(scopeRequest) && SUCCEEDED(scopeResult) && !protectedInput;
   }
   HRESULT Key(ITfContext* context, WPARAM vk, LPARAM lparam, bool up, BOOL* eaten) {
     *eaten = FALSE;
@@ -1088,59 +1198,39 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
     int scan = static_cast<int>((lparam >> 16) & 0xff);
     int count = up ? 0 : ToUnicodeEx(static_cast<UINT>(vk), scan, keyboard, translated, 8, 4, GetKeyboardLayout(0));
     WCHAR character = count == 1 ? translated[0] : 0;
-    std::wstring selectionText, beforeText; LONG position = -1;
-    bool reconvert = !up && vk == VK_CONVERT && !composition_->Active();
-    if (!up && (!japanese_ || reconvert)) {
-      auto* reader = new Edit([&](TfEditCookie cookie) {
-        TF_SELECTION selection{}; ULONG fetched = 0;
-        HRESULT hr = context->GetSelection(cookie, TF_DEFAULT_SELECTION, 1, &selection, &fetched);
-        Ptr<ITfRange> range; range.p = selection.range;
-        if (FAILED(hr) || fetched != 1 || !range.p) return E_FAIL;
-        BOOL empty = FALSE; if (FAILED(range->IsEmpty(cookie, &empty))) return E_FAIL;
-        if (reconvert) {
-          WCHAR buffer[4097]{}; ULONG read = 0;
-          if (empty || FAILED(range->GetText(cookie, 0, buffer, 4097, &read)) || read > 4096) return E_FAIL;
-          selectionText.assign(buffer, read);
-        } else {
-          if (!empty) return E_FAIL; // never delete across a selected range
-          Ptr<ITfRangeACP> acp; LONG length = 0;
-          if (FAILED(range->QueryInterface(IID_ITfRangeACP, reinterpret_cast<void**>(&acp.p))) || FAILED(acp->GetExtent(&position, &length))) return E_FAIL;
-          LONG shifted = 0; if (FAILED(range->ShiftStart(cookie, -256, &shifted, nullptr))) return E_FAIL;
-          WCHAR buffer[256]{}; ULONG read = 0;
-          if (FAILED(range->GetText(cookie, 0, buffer, 256, &read))) return E_FAIL;
-          beforeText.assign(buffer, read);
-        }
-        return S_OK;
-      });
-      HRESULT result = E_FAIL; HRESULT hr = context->RequestEditSession(client_, reader, TF_ES_SYNC | TF_ES_READ, &result); reader->Release();
-      if (FAILED(hr) || FAILED(result)) { channel_.Close(); directCaret_ = -1; return S_OK; }
-      if (!reconvert) {
-        directReadPosition_ = position;
-        Reply status;
-        bool moved = directCaret_ >= 0 && position != directCaret_;
-        if (!channel_.Call(4, 0, 0, 0, moved ? 16 : 0, status, beforeText)) return S_OK;
-      }
-    }
+    std::wstring selectionText;
+    LONG position = -1;
+    const bool reconvert = !up && vk == VK_CONVERT && !composition_->Active();
+    if (!up && (!japanese_ || reconvert) && !ReadConversionInput(context, reconvert, selectionText, position))
+      return S_OK;
     Reply reply;
     if (!channel_.Call(reconvert ? 3 : 0, static_cast<int>(vk), scan, character, (up ? 1 : 0) | (keyboard[VK_SHIFT] & 0x80 ? 2 : 0) | (snippetBoundary_ ? 4 : 0) | (!japanese_ ? 8 : 0) | (privateField_ ? 64 : 0), reply, selectionText)) {
       FinishCurrent(); captured_.fill(false); return S_OK;
     }
-    auto* edit = new Edit([&, reply](TfEditCookie cookie) { return Apply(context, cookie, reply, !up && PlainEnter(vk)); });
-    HRESULT status = E_FAIL;
-    HRESULT hr = context->RequestEditSession(client_, edit, TF_ES_SYNC | TF_ES_READWRITE, &status);
-    edit->Release();
+    const bool applied = ApplyReply(context, reply, !up && PlainEnter(vk));
     // Application/IMM notifications can restore the selection after this key returns.
     // Move once after the message queue has settled, without replaying Enter.
-    if (SUCCEEDED(hr) && SUCCEEDED(status) && bracketCaret_.p) ScheduleBracketCaret(context);
+    if (applied && bracketCaret_.p) ScheduleBracketCaret(context);
     if (bracketCaret_.p) { bracketCaret_.p->Release(); bracketCaret_.p = nullptr; }
-    if (FAILED(hr) || FAILED(status)) { channel_.Close(); FinishCurrent(); captured_.fill(false); return S_OK; }
+    if (!applied) { channel_.Close(); FinishCurrent(); captured_.fill(false); return S_OK; }
     if (reply.switchToJapanese) { SetInputModeAfterDetection(); directCaret_ = -1; }
     else if (!up && !japanese_) directCaret_ = position >= 0 && reply.replay && character >= L' ' ? position + 1 : -1;
     *eaten = !reply.replay;
     captured_[vk] = !up && *eaten;
     return S_OK;
   }
-  HRESULT Apply(ITfContext* context, TfEditCookie cookie, const Reply& reply, bool enter = false) {
+
+  // Key events and asynchronous candidate results use the same synchronous TSF edit.
+  bool ApplyReply(ITfContext* context, const Reply& reply, bool enter) {
+    auto* edit = new Edit([this, context, reply, enter](TfEditCookie cookie) {
+      return Apply(context, cookie, reply, enter);
+    });
+    HRESULT status = E_FAIL;
+    HRESULT hr = context->RequestEditSession(client_, edit, TF_ES_SYNC | TF_ES_READWRITE, &status);
+    edit->Release();
+    return SUCCEEDED(hr) && SUCCEEDED(status);
+  }
+  HRESULT Apply(ITfContext* context, TfEditCookie cookie, const Reply& reply, bool enter) {
     for (size_t index = 0; index < reply.actions.size(); ++index) {
       const auto& action = reply.actions[index];
       HRESULT hr = E_INVALIDARG;
@@ -1153,43 +1243,14 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
         preedit_.clear();
       }
       else if (action.kind == 2) { hr = composition_->Cancel(context, cookie); preedit_.clear(); }
-      else if (action.kind == 3) {
-        size_t replacement=index+1;
-        while(replacement<reply.actions.size()&&reply.actions[replacement].kind==2)++replacement;
-        if (composition_->Active() || action.text.empty() || action.text.size() > 256 || replacement >= reply.actions.size() || reply.actions[replacement].kind != 0) return E_ABORT;
-        TF_SELECTION selection{}; ULONG fetched = 0;
-        hr = context->GetSelection(cookie, TF_DEFAULT_SELECTION, 1, &selection, &fetched);
-        Ptr<ITfRange> range; range.p = selection.range; BOOL empty = FALSE;
-        if (FAILED(hr) || fetched != 1 || !range.p || FAILED(range->IsEmpty(cookie, &empty)) || !empty) return E_ABORT;
-        Ptr<ITfRangeACP> acp;LONG start=0,length=0;
-        if (FAILED(range->QueryInterface(IID_ITfRangeACP,reinterpret_cast<void**>(&acp.p))) || FAILED(acp->GetExtent(&start,&length)) || start!=directReadPosition_) return E_ABORT;
-        Ptr<ITfRange> originalCaret;hr=range->Clone(&originalCaret.p);if(FAILED(hr))return hr;
-        LONG shifted = 0; hr = range->ShiftStart(cookie, -static_cast<LONG>(action.text.size()), &shifted, nullptr);
-        if (FAILED(hr) || shifted != -static_cast<LONG>(action.text.size())) return E_ABORT;
-        WCHAR buffer[256]{}; ULONG read = 0; hr = range->GetText(cookie, 0, buffer, 256, &read);
-        if (FAILED(hr) || std::wstring(buffer, read) != action.text) return E_ABORT;
-        // Replace as a composition only after the application accepts it. Deleting
-        // the old letters first would lose them when StartComposition is rejected.
-        TF_SELECTION replace{range.p,{TF_AE_NONE,FALSE}};hr=context->SetSelection(cookie,1,&replace);
-        if (SUCCEEDED(hr)) hr=composition_->Update(context,cookie,reply.actions[replacement].text);
-        if (FAILED(hr)) {
-          if(composition_->Active())composition_->Cancel(context,cookie);
-          TF_SELECTION restore{originalCaret.p,{TF_AE_NONE,FALSE}};context->SetSelection(cookie,1,&restore);return hr;
-        }
-        preedit_=reply.actions[replacement].text;index=replacement;
-      }
+      else if (action.kind == 3) hr = ReplaceDirectText(context, cookie, reply, index);
       if (FAILED(hr)) return hr;
     }
     visible_ = reply;
+    // Both key replies and polled replies schedule their next evaluation here.
     ScheduleEvaluation(reply.evaluationPending);
     UpdatePopup(context, cookie);
     return S_OK;
-  }
-  void SetInputModeAfterDetection() {
-    // Keep the connection and the composition just created by the broker.
-    japanese_ = true;
-    if (openClose_.p) { VARIANT value; VariantInit(&value); value.vt = VT_I4; value.lVal = 1; openClose_->SetValue(client_, &value); }
-    NotifyInputMode();
   }
   void FinishCurrent() {
     ForgetBracket();
@@ -1217,6 +1278,8 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
     edit->Release();
     channel_.Close(); preedit_.clear(); captured_.fill(false);
   }
+
+  // Candidate window layout and painting.
   static LRESULT CALLBACK Window(HWND window, UINT message, WPARAM wp, LPARAM lp) {
     auto* self = reinterpret_cast<TextService*>(GetWindowLongPtrW(window, GWLP_USERDATA));
     if (message == WM_NCCREATE) { self = static_cast<TextService*>(reinterpret_cast<CREATESTRUCTW*>(lp)->lpCreateParams); SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(self)); }
@@ -1250,9 +1313,9 @@ class TextService final : public MeltypeTextInputProcessorEx, public ITfKeyEvent
     Ptr<ITfRange> range;
     RECT rect{}; BOOL clipped = FALSE;
     if (FAILED(context->GetActiveView(&view.p)) || FAILED(composition_->Context()->GetStart(cookie, &range.p))) { PopupLayoutResult(E_FAIL, {}); return; }
-    TF_SELECTION selection{}; ULONG fetched = 0;
-    if (SUCCEEDED(context->GetSelection(cookie, TF_DEFAULT_SELECTION, 1, &selection, &fetched)) && fetched == 1) { range.p->Release(); range.p = selection.range; }
-    PopupLayoutResult(view->GetTextExt(cookie, range.p, &rect, &clipped), rect);
+    Ptr<ITfRange> selection;
+    ITfRange* anchor = ReadSelection(context, cookie, selection) ? selection.p : range.p;
+    PopupLayoutResult(view->GetTextExt(cookie, anchor, &rect, &clipped), rect);
   }
   void PopupLayoutResult(HRESULT result, const RECT& anchor) {
     // Candidate data already changed. Keep geometry in sync even if the editor

@@ -1,5 +1,10 @@
 # 現在の状態
 
+## Windowsの入力処理（2026-12-24）
+
+NativeTextService.cppで選択範囲とフォーカスの取得、修飾キー判定、入力モードの同期、変換結果の反映を共通化。再変換と英字の自動判定で文字を読み取る処理を、置換前の検証と復元処理の近くに配置した。候補の再評価タイマーはApplyで一度だけ設定する。
+848a93d9と整理後のDLLを隔離した環境で比較した。Prerelease、UpstreamFeatures、ModeButton、CandidateRefresh、CandidatePlacement、ローカルZenzを使う文脈評価の6種類がすべて通過し、出力も一致した。PCへの適用と実アプリでの動作確認は未実施。
+
 ## Windowsの括弧処理（2026-12-24）
 
 NativeTextService.cppに括弧の追跡、文字列の確定、空のペアの置換、遅延移動をまとめた。操作仕様は維持。稼働版rc.9と整理後のDLLでTest-NativePrerelease.ps1の15件が通過し、出力が一致した。整理後のDLLは未適用で、実アプリでは未検証。

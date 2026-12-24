@@ -8,20 +8,7 @@ $fixture=Join-Path $build ('feature-fixture-'+[Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory $fixture|Out-Null
 # Settings/histories are isolated. Learning stays off until the Microsoft-only privacy test.
 [IO.File]::WriteAllText((Join-Path $fixture 'config.json'),'{"directModeAutoDetect":true,"tabConversion":true}')
-$source=[IO.File]::ReadAllText((Join-Path $root 'native/tsf/NativeBroker.cs'))
-$original=@'
-private static readonly string DataDirectory =
-        Environment.GetEnvironmentVariable("MELTYPE_DATA_DIR") is { Length: > 0 } dataDir ? dataDir
-        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Meltype");
-'@.Trim()
-if(-not $source.Contains($original)){
-    $nl=if($source.Contains("`r`n")){"`r`n"}else{"`n"}
-    $original=$original.Replace("`n",$nl)
-}
-if(-not $source.Contains($original)){throw 'Broker fixture substitution no longer matches'}
-$source=$source.Replace($original,('private static readonly string DataDirectory = @"'+$fixture.Replace('"','""')+'";'))
-$source=$source.Replace('Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MeltypeNativeGoogle", "input-preferences.json"',('@"'+$fixture.Replace('"','""')+'", "input-preferences.json"'))
-$broker=Join-Path $fixture 'NativeBroker.cs';[IO.File]::WriteAllText($broker,$source)
+$broker = & (Join-Path $PSScriptRoot 'New-NativeBrokerFixture.ps1') -Fixture $fixture
 $refs=@((Join-Path $build 'Meltype.Core.dll'),(Join-Path $build 'Meltype.dll'))+@(Get-ChildItem (Join-Path $PSHOME 'ref') -Filter '*.dll'|ForEach-Object FullName)
 Add-Type -Path @($broker,(Join-Path $PSScriptRoot 'NativeFeatureTransportTest.cs')) -ReferencedAssemblies $refs
 if($Baseline){[NativeFeatureTransportTest]::Baseline().GetAwaiter().GetResult();return}

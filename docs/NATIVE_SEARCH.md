@@ -1,5 +1,9 @@
 ﻿# Windows検索欄への対応調査
 
+## 登録済みの入力サービスの検査（2.1.3）
+
+`Test-NativeSearchSandbox.ps1` は、テスト用の AppContainer から登録済みの DLL と通常の通信パイプを検査する。PC 全体に登録した場合は、保護された配置先とアクセス権を確認し、DLL の読み取りと読み込みが成功することを確かめる。旧ユーザー登録では引き続き読み取りを拒否する。どちらも通常のパイプへの接続は拒否する。検索用パイプの許可と拒否は `Test-NativeSearchTransport.ps1` で検査する。
+
 ## Windows 11の検索パッケージ（1.0.7-rc.3統合候補）
 
 ThinkPadのWindows 11 build26200ではSearchHost.exeのパッケージがMicrosoftWindows.Client.CBS_cw5n1h2txyewyだった。Windows 10のMicrosoft.Windows.Searchに固定した通信許可では接続できないため、OSビルド22000以上はClient.CBS、未満は従来のWindows.Searchを選ぶ。brokerの許可SID、登録状態と診断試験を同じ選択に揃える。更新ではペイロード交換の有無にかかわらず状態のSearchPackageを更新する。

@@ -15,6 +15,13 @@ Add-Type -Path (Join-Path $workspace 'native/tsf/NativeBroker.cs') -ReferencedAs
 $context=Get-NativeGuiContext $workspace
 if(-not $context.Installed){throw 'This diagnostic requires an installed IME'}
 $dll=Join-Path $context.State.PackageRoot 'MeltypeNative64.dll'
+$machine=$context.State.NativeRegistration -eq 'Machine'
+if($machine){
+    . (Join-Path $PSScriptRoot 'NativeProtectedPackage.ps1')
+    Assert-NativeProtectedDestination $context.State.PackageRoot | Out-Null
+    Assert-NativeProtectedAcl $context.State.PackageRoot
+    Assert-NativeProtectedAcl $dll
+}
 $name='Meltype.Search.Sandbox.'+[Guid]::NewGuid().ToString('N')
 $listener=[MeltypeNativeBroker]::CreateListener($name,$true)
 try {
@@ -24,8 +31,14 @@ try {
     if(-not $result.appContainer){throw 'Probe did not run in an AppContainer'}
     $output|Set-Content (Join-Path $build 'search-sandbox-result.json')
     $output
-    if($result.fileReadError -ne 5 -or $result.pipeConnectError -ne 5){throw 'Expected current DLL/pipe access denial was not reproduced'}
-    Write-Output 'REPRODUCED: AppContainer cannot read the installed DLL or connect to the current broker pipe policy. No input was sent.'
+    if($result.pipeConnectError -ne 5){throw 'AppContainer must be denied access to the ordinary broker pipe'}
+    if($machine){
+        if($result.fileReadError -ne 0 -or $result.dllLoadError -ne 0){throw 'AppContainer cannot read and load the protected machine DLL'}
+        Write-Output 'PASS: protected machine DLL is readable and loads; ordinary broker pipe access denied.'
+    } else {
+        if($result.fileReadError -ne 5 -or $result.dllLoadError -eq 0){throw 'Legacy user DLL unexpectedly accessible to AppContainer'}
+        Write-Output 'PASS: legacy user DLL and ordinary broker pipe access denied.'
+    }
 } finally {
     $listener.Dispose()
     $resolved=(Resolve-Path -LiteralPath $fixture).Path

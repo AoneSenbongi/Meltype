@@ -1,4 +1,4 @@
-Meltype Native 2.0.0
+Meltype Native 2.1.3
 
 Google日本語入力の辞書を使い、変換の区切りを自分で直せる日英混在IME。
 
@@ -10,7 +10,7 @@ Googleや本家作者の公式配布版ではありません。
 Mac・Linux：未対応
 
 ダウンロード
-https://github.com/AoneSenbongi/Meltype/releases/tag/native-google-2.0.0
+https://github.com/AoneSenbongi/Meltype/releases/tag/native-google-2.1.3
 
 主な機能
 
@@ -79,14 +79,13 @@ https://github.com/AoneSenbongi/Meltype/releases/tag/native-google-2.0.0
 ・本家1.3.0の「雪の結晶＋M」アイコン
 
 これらを独自のWindows入力処理へ接続しています。
-括弧内移動は、確定後にカーソルが外へ戻るNative側の不具合も修正しました。
-本家の基準版は1.3.0、このForkの配布版は2.0.0です。
+本家の基準版は1.3.0、このForkの配布版は2.1.3です。
 
 このForkで追加・変更した部分
 
 ・Googleとの接続、既存辞書・履歴の利用、確定結果の学習
 ・Google変換の区切り変更後の候補取得と、英語誤判定からの修正
-・Google／Microsoftの選択
+・Google／Microsoftの選択、Nazuna／Zenzaiによる変換補助
 ・独自TSFによる、元の入力欄への未確定表示と候補表示
 ・ローカルzenzによる文脈に応じた候補選択、ローマ字誤字の検出・修正変換、モデルのSetup同梱
 ・独自管理画面、入力設定の直接配置、EXE導入、更新確認、更新前バックアップ
@@ -106,12 +105,12 @@ https://github.com/AoneSenbongi/Meltype/releases/tag/native-google-2.0.0
 インストール
 
 1. Google日本語入力をインストールし、日本語を入力して動作を確認します。
-2. ReleaseからMeltype-Native-Google-2.0.0-Setup.exeを取得して開きます。
+2. ReleaseからMeltype-Native-Google-2.1.3-Setup.exeを取得して開きます。
 3. 保存先とショートカットを確認し、必要なWindowsの管理者確認を承認します。
 4. スタートメニューかデスクトップの「Meltypeの管理画面」を開きます。
    更新した場合は、入力に使うアプリも開き直してください。
 
-ランタイムとzenzモデルは同梱しています。別途.NETや開発環境を入れる必要はありません。
+ランタイムとNazuna・Zenzaiのモデルは同梱しています。別途.NETや開発環境を入れる必要はありません。
 ARM用・32ビット用パッケージは提供していません。
 従来のMeltype常駐版が動いている場合は先に終了してください。
 
@@ -126,7 +125,9 @@ ARM用・32ビット用パッケージは提供していません。
 ・文字を選択して変換キー：再変換。Enterで確定、Escで元に戻す
 ・行頭か空白の直後で;名前をSpace／Tab：登録済み定型文を展開
 ・計算候補を有効にして1+2*3をSpace：7や1+2*3=7を候補から選択
-・括弧内移動を有効にして()をEnter：内側へ移動。全角設定ONなら（ ）になる
+・括弧内移動と全角設定を有効にして () を Enter で確定すると、カーソルが（）の内側に移動します。
+   空のままもう一度 Enter を押すと半角の () に変わり、カーソルが右側に移動します。
+   中に文字を入力して確定した場合は、全角の括弧を保ったまま右側に移動します。
 
 英語直接入力中のShift＋左右は、入力先の範囲選択として扱います。
 Google選択時は、日本語の読みが4文字以上になるとSpaceの前にも表示を更新します。
@@ -168,10 +169,8 @@ Googleを直接使う場合の学習設定は変更しません。
 検証と制限
 
 入力操作・変換・誤字補正の自動試験、実モデルと入力サービス経由の確定試験を実施しています。
-括弧内移動はWindows EDITで再現・修正を確認し、利用者の実操作でも成功報告を受領しました。
-モデルの別フォルダー配置・推論・終了・移動後起動と、同梱元からのTSF連携も検証しています。
-モデル同梱の前回Setupは、利用者から別PCでの導入成功の報告を受けています。
-今回追加した誤字補正を含むSetupの別PCでの実入力は未確認です。
+LINE と Discord では、先行版で確定後もカーソルが括弧内に残ることがありました。
+両アプリでの解消と、別の PC での 2.1.3 の新規導入は未確認です。
 
 32ビットアプリ、一般のストアアプリ、複数モニターは網羅試験していません。
 Google連携は非公式IPCのため、Googleの更新で接続できなくなる可能性があります。
@@ -185,7 +184,7 @@ Google連携は非公式IPCのため、Googleの更新で接続できなくな�
 導入・更新の詳細
    docs/NATIVE_IME_TRANSFER.md
 変更点・検証
-   docs/RELEASE_2_0_0.md
+   docs/RELEASE_2_1_3.md
 文節編集の仕様
    docs/GOOGLE_SEGMENT_CANDIDATES.md
    docs/CONTROL_PANEL_AND_ENGLISH_BOUNDARY.md
@@ -202,6 +201,6 @@ https://github.com/lnkiai/Meltype/releases/tag/ime-1.0.1-2
 
 MeltypeとこのForkはGNU GPL v3以降です。LICENSEを参照してください。
 Setupにはcorresponding-source.zipとして対応ソースを同梱します。
-モデルと推論runtimeのライセンス・出典はZENZの説明を参照してください。
+モデルと推論ランタイムのライセンス・出典は、experimental-build 内の nazuna、zenzai、native-ime-package にあります。
 同梱PowerShellの通知はruntime/LICENSE.txtとruntime/ThirdPartyNotices.txtにあります。
 無保証で提供します。

@@ -108,13 +108,7 @@ public sealed class ConversionHistory
     {
         if (reading.Length == 0 || text.Length == 0) return;
         _entries[reading] = new Entry { Text = text, Used = DateTime.UtcNow };
-        if (_entries.Count > MaxEntries)
-        {
-            foreach (var old in _entries.OrderBy(e => e.Value.Used).Take(_entries.Count - MaxEntries * 9 / 10).Select(e => e.Key).ToList())
-            {
-                _entries.Remove(old);
-            }
-        }
+        HistoryLimit.Trim(_entries, MaxEntries, entry => entry.Used);
         Version++;
         Save();
     }
@@ -164,8 +158,7 @@ public sealed class ConversionHistory
 
 
 /// <summary>
-/// ????? Shift+?/? ???????????????????????????????????????
-/// %LOCALAPPDATA%\Meltype\segment-boundaries.json ???? ? ??(???????)?????????
+/// 文節を伸縮して確定したときの区切りを、読みごとに記録する。
 /// </summary>
 public sealed class SegmentBoundaryHistory
 {
@@ -197,7 +190,7 @@ public sealed class SegmentBoundaryHistory
         }
         catch (Exception ex)
         {
-            Diagnostics.Log.Warn($"???????????????????: {ex.Message}");
+            Diagnostics.Log.Warn($"文節の区切りを読み込めませんでした: {ex.Message}");
         }
     }
 
@@ -212,11 +205,7 @@ public sealed class SegmentBoundaryHistory
         if (!IsValid(reading, array)) return;
         var count = _entries.TryGetValue(reading, out var existing) ? existing.Count + 1 : 1;
         _entries[reading] = new Entry { Boundaries = array, Used = DateTime.UtcNow, Count = count };
-        if (_entries.Count > MaxEntries)
-        {
-            foreach (var old in _entries.OrderBy(e => e.Value.Used).Take(_entries.Count - MaxEntries * 9 / 10).Select(e => e.Key).ToList())
-                _entries.Remove(old);
-        }
+        HistoryLimit.Trim(_entries, MaxEntries, entry => entry.Used);
         Version++;
         Save();
     }
@@ -255,14 +244,22 @@ public sealed class SegmentBoundaryHistory
         if (_path is null) return;
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            var temp = _path + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(_entries));
-            File.Move(temp, _path, overwrite: true);
+            Config.DataFile.Write(_path, temp => File.WriteAllText(temp, JsonSerializer.Serialize(_entries)));
         }
         catch (Exception ex)
         {
-            Diagnostics.Log.Warn($"?????????????????????: {ex.Message}");
+            Diagnostics.Log.Warn($"文節の区切りを保存できませんでした: {ex.Message}");
         }
+    }
+}
+
+internal static class HistoryLimit
+{
+    // 上限を超えたときだけ、古い順に削除して上限の9割まで減らす。
+    internal static void Trim<T>(Dictionary<string, T> entries, int limit, Func<T, DateTime> used)
+    {
+        if (entries.Count <= limit) return;
+        var oldest = entries.OrderBy(e => used(e.Value)).Take(entries.Count - limit * 9 / 10).Select(e => e.Key).ToArray();
+        foreach (var key in oldest) entries.Remove(key);
     }
 }

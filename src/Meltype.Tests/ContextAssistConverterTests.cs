@@ -33,6 +33,37 @@ internal static class ContextAssistConverterTests
     }
 
     [Test]
+    public static void AssistBundles_KeepModelDirectoriesAndOverridesSeparate()
+    {
+        var root = Directory.CreateTempSubdirectory("meltype-assist-");
+        var nazuna = Environment.GetEnvironmentVariable("MELTYPE_NAZUNA_MODEL");
+        var zenzai = Environment.GetEnvironmentVariable("MELTYPE_ZENZAI_MODEL");
+        try
+        {
+            Environment.SetEnvironmentVariable("MELTYPE_NAZUNA_MODEL", null);
+            Environment.SetEnvironmentVariable("MELTYPE_ZENZAI_MODEL", null);
+            foreach (var name in new[] { "nazuna", "zenzai" })
+            {
+                var dir = root.CreateSubdirectory(name);
+                File.WriteAllText(Path.Combine(dir.FullName, "b.gguf"), "");
+                File.WriteAllText(Path.Combine(dir.FullName, "a.gguf"), "");
+            }
+            Assert.Equal(Path.Combine(root.FullName, "nazuna", "a.gguf"), NazunaBundle.ModelPath(root.FullName));
+            Assert.Equal(Path.Combine(root.FullName, "zenzai", "a.gguf"), ZenzaiBundle.ModelPath(root.FullName));
+            Environment.SetEnvironmentVariable("MELTYPE_NAZUNA_MODEL", "custom-n.gguf");
+            Environment.SetEnvironmentVariable("MELTYPE_ZENZAI_MODEL", "custom-z.gguf");
+            Assert.Equal("custom-n.gguf", NazunaBundle.ModelPath(root.FullName));
+            Assert.Equal("custom-z.gguf", ZenzaiBundle.ModelPath(root.FullName));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("MELTYPE_NAZUNA_MODEL", nazuna);
+            Environment.SetEnvironmentVariable("MELTYPE_ZENZAI_MODEL", zenzai);
+            root.Delete(recursive: true);
+        }
+    }
+
+    [Test]
     public static void Rerank_NazunaComparesRawEnglishAndJapaneseWithoutZenz()
     {
         var client = new FakeClient([new ContextAssistChange("負け", ["負け", "make"])]);

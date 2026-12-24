@@ -3,7 +3,6 @@
 
 using System.IO.Pipes;
 using System.Diagnostics;
-using System.Security.Principal;
 using System.Text;
 using Meltype.Composition;
 using Meltype.Config;
@@ -16,9 +15,6 @@ namespace Meltype;
 /// </summary>
 public sealed class ContextAssistServer : IDisposable
 {
-    private const int ProtocolVersion = 2;
-    private const int WaitMs = 150;
-
     private readonly Func<Settings> _settings;
     private readonly string _pipeName;
     private readonly CancellationTokenSource _stop = new();
@@ -31,12 +27,12 @@ public sealed class ContextAssistServer : IDisposable
     public ContextAssistServer(Func<Settings> settings, bool nativeBroker = false)
     {
         _settings = settings;
-        _pipeName = nativeBroker ? PipeName + ".Native" : PipeName;
+        _pipeName = ContextAssistProtocol.PipeName(nativeBroker);
         _assistLearning = new AssistLearning(Path.Combine(AppPaths.DataDirectory, "assist-learning.jsonl"));
     }
 
     /// <summary>文脈補助サービスのパイプ名 (ログオンのユーザーごと)。</summary>
-    public static string PipeName => "Meltype.ContextAssist." + WindowsIdentity.GetCurrent().User!.Value;
+    public static string PipeName => ContextAssistProtocol.PipeName(false);
 
     public void Start()
     {
@@ -53,10 +49,7 @@ public sealed class ContextAssistServer : IDisposable
         try { _loop?.Wait(1000); } catch (AggregateException) { }
         lock (_gate)
         {
-            _nazuna?.Dispose();
-            _nazuna = null;
-            _zenzai?.Dispose();
-            _zenzai = null;
+            Reset(ContextAssist.None);
         }
         _stop.Dispose();
     }
@@ -105,16 +98,16 @@ public sealed class ContextAssistServer : IDisposable
             // 壊れた相手はクライアント側のタイムアウトで切れるので、読み取りはその切断で終わる。
             using var reader = new BinaryReader(pipe, Encoding.UTF8, leaveOpen: true);
             using var writer = new BinaryWriter(pipe, Encoding.UTF8, leaveOpen: true);
-            if (reader.ReadInt32() != ProtocolVersion) { WriteResponse(writer, false, "protocol_version_mismatch", timer, 0, 0, 0, 0, 0); return; }
+            if (reader.ReadInt32() != ContextAssistProtocol.Version) { WriteResponse(writer, false, "protocol_version_mismatch", timer, 0, 0, 0, 0, 0); return; }
             var left = reader.ReadString();
             // 第3フィールドは以前は表記スタイルだったが、現在はクライアントの残り時間 (ms)。
             // 大きすぎる生成を裏で続けさせないよう、クライアントの制限をそのまま期限にする。
             var budgetMs = reader.ReadInt32();
-            deadline = startedAt + (budgetMs is > 0 and <= 1500 ? budgetMs : WaitMs);
+            deadline = startedAt + (budgetMs is > 0 and <= 1500 ? budgetMs : ContextAssistClient.TimeoutMs);
             var right = reader.ReadString();
             var reading = reader.ReadString();
             var count = reader.ReadInt32();
-            if (count < 0 || count > 100) { WriteResponse(writer, false, "invalid_clause_count", timer, 0, 0, 0, 0, 0); return; }
+            if (count < 0 || count > ContextAssistProtocol.MaxClauses) { WriteResponse(writer, false, "invalid_clause_count", timer, 0, 0, 0, 0, 0); return; }
             clauseCount = count;
             var totalCandidates = 0;
             var clauses = new ConversionClause[count];
@@ -124,7 +117,7 @@ public sealed class ContextAssistServer : IDisposable
                 var clauseReading = reader.ReadString();
                 var text = reader.ReadString();
                 var itemCandidateCount = reader.ReadInt32();
-                if (itemCandidateCount < 0 || itemCandidateCount > 1000) { WriteResponse(writer, false, "invalid_candidate_count", timer, clauseCount, totalCandidates, eligibleCount, processedCount, changedCount); return; }
+                if (itemCandidateCount < 0 || itemCandidateCount > ContextAssistProtocol.MaxCandidates) { WriteResponse(writer, false, "invalid_candidate_count", timer, clauseCount, totalCandidates, eligibleCount, processedCount, changedCount); return; }
                 var list = new string[itemCandidateCount];
                 for (var j = 0; j < itemCandidateCount; j++) list[j] = reader.ReadString();
                 clauses[i] = new ConversionClause(clauseReading, text);
@@ -141,8 +134,10 @@ public sealed class ContextAssistServer : IDisposable
                 _ => None,
             };
             var (texts, lists) = result;
-            if (texts.Length == 0) { WriteResponse(writer, false, outcome == "invalid_request" ? "no_result" : outcome, timer, clauseCount, totalCandidates, eligibleCount, processedCount, changedCount); return; }
-            WriteResponse(writer, true, outcome == "invalid_request" ? "applied" : outcome, timer, clauseCount, totalCandidates, eligibleCount, processedCount, changedCount);
+            var hasChanges = texts.Length != 0;
+            if (outcome == "invalid_request") outcome = hasChanges ? "applied" : "no_result";
+            WriteResponse(writer, hasChanges, outcome, timer, clauseCount, totalCandidates, eligibleCount, processedCount, changedCount);
+            if (!hasChanges) return;
             writer.Write(texts.Length);
             for (var i = 0; i < texts.Length; i++)
             {
@@ -190,7 +185,6 @@ public sealed class ContextAssistServer : IDisposable
         var style = NazunaConverter.StyleTag(settings.NazunaStyle);
         var texts = new string?[clauses.Count];
         var lists = new IReadOnlyList<string>?[clauses.Count];
-        var changed = false;
         var modelAnswered = 0;
         var nazunaChanged = 0;
         var cachedChanges = 0;
@@ -217,15 +211,14 @@ public sealed class ContextAssistServer : IDisposable
             if (!boosted.SequenceEqual(reranked ?? list)) learningChanged++;
             texts[i] = boosted[0];
             lists[i] = boosted;
-            changed = true;
             changedClauses++;
         }
-        if (changed) outcome = nazunaChanged > 0 ? (nazunaChanged == cachedChanges ? "nazuna_model_cache_applied" : "nazuna_rerank_applied")
+        if (changedClauses > 0) outcome = nazunaChanged > 0 ? (nazunaChanged == cachedChanges ? "nazuna_model_cache_applied" : "nazuna_rerank_applied")
             : learningChanged > 0 ? "learning_applied_without_nazuna_order_change" : "applied";
         else if (Environment.TickCount64 > deadline) outcome = "server_deadline_exceeded";
         else if (processed == 0) outcome = "no_eligible_clauses";
         else outcome = modelAnswered == 0 ? "nazuna_no_candidate_scores" : "no_candidate_order_change";
-        return changed ? (texts, lists) : None;
+        return changedClauses > 0 ? (texts, lists) : None;
     }
 
     private (string?[] Texts, IReadOnlyList<string>?[] Lists) Generate(string left, string reading,
@@ -233,14 +226,9 @@ public sealed class ContextAssistServer : IDisposable
     {
         var zenzai = GetZenzai();
         if (zenzai is null) return None;
-        IReadOnlyList<string> converted = zenzai.Convert(reading, left, clauses, deadline) ?? [];
-        if (converted.Count != clauses.Count)
-        {
-            // 生成できなくても学習済みの選び直しだけは効かせる
-            var fallback = new List<string>(clauses.Count);
-            foreach (var clause in clauses) fallback.Add(clause.Text);
-            converted = fallback;
-        }
+        var converted = zenzai.Convert(reading, left, clauses, deadline);
+        // 生成結果を文節に対応付けられない場合も、学習済みの選択は反映する。
+        if (converted?.Count != clauses.Count) converted = null;
         var texts = new string?[clauses.Count];
         var lists = new IReadOnlyList<string>?[clauses.Count];
         var changed = false;
@@ -249,7 +237,7 @@ public sealed class ContextAssistServer : IDisposable
             // 学習済みの選び直しは生成結果より優先する
             var learned = _assistLearning.PickLearned(left, clauses[i].Reading);
             var chosen = learned is not null && learned != clauses[i].Text ? learned
-                : converted[i] != clauses[i].Text ? converted[i] : null;
+                : converted is not null && converted[i] != clauses[i].Text ? converted[i] : null;
             if (chosen is null) continue;
             texts[i] = chosen;
             changed = true;

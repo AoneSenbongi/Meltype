@@ -9,6 +9,18 @@ namespace Meltype.Tests;
 internal static class MemoryPersistenceTests
 {
     [Test]
+    public static void HistoryLimit_OnlyTrimsOldestEntriesAfterOverflow()
+    {
+        var entries = Enumerable.Range(0, 10).ToDictionary(i => i.ToString(), i => DateTime.UnixEpoch.AddDays(i));
+        HistoryLimit.Trim(entries, 10, date => date);
+        Assert.Equal(10, entries.Count);
+        entries["new"] = DateTime.UnixEpoch.AddDays(10);
+        HistoryLimit.Trim(entries, 10, date => date);
+        Assert.Equal(9, entries.Count);
+        Assert.True(!entries.ContainsKey("0") && !entries.ContainsKey("1") && entries.ContainsKey("new"), "古い履歴から削除する");
+    }
+
+    [Test]
     public static void MemoryFiles_ReadLegacySchemasAndPreserveEntriesAfterSaving()
     {
         var directory = Path.Combine(Path.GetTempPath(), "meltype-memory-json-" + Guid.NewGuid().ToString("N"));

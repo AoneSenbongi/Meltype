@@ -16,34 +16,16 @@ internal static class NazunaBundle
     /// <summary>同梱の llama.cpp の共有ライブラリのファイル名。</summary>
     public static string LibraryFileName => OperatingSystem.IsWindows() ? "llama.dll" : OperatingSystem.IsMacOS() ? "libllama.dylib" : "libllama.so";
 
-    // Meltype.exe からは AppContext.BaseDirectory がアプリのフォルダーになる。
-    // TSF の試作ホスト (PowerShell に Meltype.Core.dll を読み込ませる) では PowerShell のフォルダーになるので、
-    // 読み込まれている Meltype.Core.dll の隣をアプリのフォルダーとみなす。
-    private static string BaseDirectory => Path.GetDirectoryName(typeof(NazunaBundle).Assembly.Location) is { Length: > 0 } dir
-        ? dir
-        : AppContext.BaseDirectory;
-
     /// <summary>同梱の llama.cpp の共有ライブラリの場所。環境変数 MELTYPE_NAZUNA_LIBRARY があればそちらを優先する (テスト用)。</summary>
     public static string LibraryPath(string? baseDirectory = null) =>
         Environment.GetEnvironmentVariable("MELTYPE_NAZUNA_LIBRARY") is { Length: > 0 } configured
             ? configured
-            : Path.Combine(baseDirectory ?? BaseDirectory, FolderName, LibraryFileName);
+            : Path.Combine(baseDirectory ?? AssistBundle.BaseDirectory, FolderName, LibraryFileName);
 
     /// <summary>
     /// モデルの場所。環境変数 MELTYPE_NAZUNA_MODEL があればそちら、無ければ同梱の nazuna\ にある .gguf
     /// (名前は見ない: 版とファイル名は native/nazuna/nazuna.env だけに書く)。
     /// </summary>
-    public static string ModelPath(string? baseDirectory = null)
-    {
-        if (Environment.GetEnvironmentVariable("MELTYPE_NAZUNA_MODEL") is { Length: > 0 } configured) return configured;
-        var folder = Path.Combine(baseDirectory ?? BaseDirectory, FolderName);
-        try
-        {
-            if (Directory.Exists(folder) && Directory.EnumerateFiles(folder, "*.gguf").Order(StringComparer.Ordinal).FirstOrDefault() is { } bundled) return bundled;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-        }
-        return Path.Combine(folder, "model.gguf");
-    }
+    public static string ModelPath(string? baseDirectory = null) =>
+        AssistBundle.ModelPath("MELTYPE_NAZUNA_MODEL", FolderName, baseDirectory);
 }

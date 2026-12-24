@@ -13,6 +13,15 @@ using Meltype.Config;
 
 namespace Meltype.Composition;
 
+internal static class ContextAssistProtocol
+{
+    internal const int Version = 2;
+    internal const int MaxClauses = 100;
+    internal const int MaxCandidates = 1000;
+    internal static string PipeName(bool nativeBroker) =>
+        "Meltype.ContextAssist." + WindowsIdentity.GetCurrent().User!.Value + (nativeBroker ? ".Native" : "");
+}
+
 /// <summary>文脈補助に渡す文節。Candidates が空なら、その文節は並べ替えない (主変換の候補のまま)。</summary>
 public readonly record struct ContextAssistClause(string Reading, string Text, IReadOnlyList<string> Candidates);
 
@@ -42,10 +51,8 @@ public sealed class ContextAssistClient(bool nativeBroker = false) : IContextAss
     /// <summary>補助を待つ時間。変換キーを押してから結果を出すまでをこれ以上遅らせない。</summary>
     public const int TimeoutMs = 150;
 
-    private const int ProtocolVersion = 2;
-
     /// <summary>文脈補助サービスのパイプ名 (ログオンのユーザーごと)。</summary>
-    public static string PipeName => "Meltype.ContextAssist." + WindowsIdentity.GetCurrent().User!.Value;
+    public static string PipeName => ContextAssistProtocol.PipeName(false);
 
     // Core の Deadline と同じ計算 (TickCount64 基準)。このファイルは別アセンブリとして
     // コンパイルされるため internal な Deadline を参照できない。
@@ -75,7 +82,7 @@ public sealed class ContextAssistClient(bool nativeBroker = false) : IContextAss
 
             var writer = new BinaryWriter(pipe, Encoding.UTF8, leaveOpen: true);
             stage = "write";
-            writer.Write(ProtocolVersion);
+            writer.Write(ContextAssistProtocol.Version);
             writer.Write(leftContext ?? "");
             // 第3フィールドは表記スタイルの代わりに残り時間 (ms) を送る (サーバーは設定のスタイルを使う)。
             // ライブ中の短い制限をサーバー側の計算にも効かせ、切れたあとの無駄な生成を止める。
@@ -117,13 +124,13 @@ public sealed class ContextAssistClient(bool nativeBroker = false) : IContextAss
             var changedCount = reader.ReadInt32();
             if (!hasChanges) return new(null, outcome, timer.ElapsedMilliseconds, serverMs, clauseCount, totalCandidateCount, eligibleCount, processedCount, changedCount);
             var count = reader.ReadInt32();
-            if (count < 0 || count > 100) return new(null, "invalid_response_clause_count", timer.ElapsedMilliseconds, serverMs, clauseCount, totalCandidateCount, eligibleCount, processedCount, changedCount);
+            if (count < 0 || count > ContextAssistProtocol.MaxClauses) return new(null, "invalid_response_clause_count", timer.ElapsedMilliseconds, serverMs, clauseCount, totalCandidateCount, eligibleCount, processedCount, changedCount);
             var changes = new ContextAssistChange[count];
             for (var i = 0; i < count; i++)
             {
                 var text = reader.ReadString();
                 var responseCandidateCount = reader.ReadInt32();
-                if (responseCandidateCount < 0 || responseCandidateCount > 1000) return new(null, "invalid_response_candidate_count", timer.ElapsedMilliseconds, serverMs, clauseCount, totalCandidateCount, eligibleCount, processedCount, changedCount);
+                if (responseCandidateCount < 0 || responseCandidateCount > ContextAssistProtocol.MaxCandidates) return new(null, "invalid_response_candidate_count", timer.ElapsedMilliseconds, serverMs, clauseCount, totalCandidateCount, eligibleCount, processedCount, changedCount);
                 string[]? candidates = responseCandidateCount == 0 ? null : new string[responseCandidateCount];
                 for (var j = 0; j < responseCandidateCount; j++) candidates![j] = reader.ReadString();
                 changes[i] = new ContextAssistChange(text, candidates);
@@ -153,7 +160,7 @@ public sealed class ContextAssistClient(bool nativeBroker = false) : IContextAss
     {
         for (var attempt = 0; ; attempt++)
         {
-            var pipe = new NamedPipeClientStream(".", nativeBroker ? PipeName + ".Native" : PipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
+            var pipe = new NamedPipeClientStream(".", ContextAssistProtocol.PipeName(nativeBroker), PipeDirection.InOut, PipeOptions.Asynchronous);
             try
             {
                 pipe.ConnectAsync(timeout.Token).GetAwaiter().GetResult();

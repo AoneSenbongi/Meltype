@@ -66,10 +66,7 @@ Get-ChildItem -LiteralPath $extract -Filter 'LICENSE*' -File | Copy-Item -Destin
 # 「Visual C++ 再頒布可能パッケージ」が入っていない PC でも llama-server が起動できるよう、Visual Studio の Redist から横に置く
 # (Mozc の変換ヘルパーの app\mozc とはフォルダーが別なので、そちらのランタイムは使われない)。
 # どれが要るかは llama-server と DLL を dumpbin で調べて決める (llama.cpp の版で変わるので決め打ちしない)。
-$vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
-$vs = if (Test-Path -LiteralPath $vswhere) { & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath }
-if (-not $vs) { throw 'Visual Studio (C++) が見つかりません。llama-server と一緒に置く Visual C++ のランタイムを取れません。' }
-$vcPath = Join-Path $vs 'VC'
+$vcPath = & (Join-Path $PSScriptRoot 'Get-VcPath.ps1')
 $crt = Get-ChildItem (Join-Path $vcPath 'Redist\MSVC\*\x64\Microsoft.VC*.CRT') -Directory -ErrorAction SilentlyContinue |
     Sort-Object { $v = $null; if ([version]::TryParse($_.Parent.Parent.Name, [ref]$v)) { $v } else { [version]'0.0' } } -Descending |
     Select-Object -First 1

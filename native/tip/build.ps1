@@ -9,15 +9,11 @@ param([ValidateSet('Release', 'Debug')][string]$Configuration = 'Release')
 
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
-$vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
-if (-not (Test-Path -LiteralPath $vswhere)) { throw 'Visual Studio (Build Tools) の C++ ビルドツールが見つかりません。Meltype IME をビルドするには、Visual Studio Build Tools の「C++ によるデスクトップ開発」を入れてください。' }
-$vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-if (-not $vs) { throw 'Visual Studio の C++ ビルドツールが見つかりません。' }
-$vcvars = Join-Path $vs 'VC\Auxiliary\Build\vcvarsall.bat'
-# vcvarsall.bat は vswhere.exe を PATH から探すので、見つからないという表示が出ないように足しておく
-$env:PATH = (Split-Path $vswhere) + ';' + $env:PATH
+$vcPath = & (Join-Path $here '../Get-VcPath.ps1')
+$vcvars = Join-Path $vcPath 'Auxiliary\Build\vcvarsall.bat'
+$env:PATH = (Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer') + ';' + $env:PATH
 
-# ファイルの SHA-256 (Get-FileHash は、ほかのシェルから起動した PowerShell では読み込めないことがあるので .NET で計算する)
+# 署名前の DLL を比較するための SHA-256
 function Get-Sha256([string]$path) {
     $sha = [System.Security.Cryptography.SHA256]::Create()
     try { return [BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes($path))).Replace('-', '') }

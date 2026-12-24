@@ -14,7 +14,7 @@ param(
     [string]$MozcSource = (Join-Path $env:USERPROFILE 'mozc'),
     [string]$Python = 'python',
     [string]$Bazelisk = 'bazelisk',
-    # Visual Studio の VC フォルダー。省略すると vswhere で探す (Mozc の自動検出は一部の構成で失敗するため)。
+    # Visual Studio の VC フォルダー。省略すると VCINSTALLDIR、vswhere の順で探す (Mozc の自動検出は一部の構成で失敗するため)。
     [string]$VcPath = '',
     # Bazel の結果を保存しておく場所 (GitHub Actions でビルドを速くするため)。省略すると使わない。
     [string]$DiskCache = ''
@@ -36,10 +36,7 @@ $bin = Join-Path $here 'bin'
 $commit = (Get-Content -Raw -LiteralPath (Join-Path $here 'MOZC_COMMIT')).Trim()
 
 if (-not $VcPath) {
-    $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
-    $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-    if (-not $vs) { throw 'Visual Studio (C++) が見つかりません。' }
-    $VcPath = Join-Path $vs 'VC'
+    $VcPath = & (Join-Path $here '../Get-VcPath.ps1')
 }
 
 # ヘルパーが使う Visual C++ のランタイム (MSVCP140.dll など) は、ビルドに使った Visual Studio から横に置く。

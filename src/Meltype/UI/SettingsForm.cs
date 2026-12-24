@@ -496,16 +496,7 @@ internal sealed class SettingsForm : Form, IMessageFilter
 
     private DataGridView AppKindsGrid()
     {
-        var grid = new DataGridView
-        {
-            Height = 140,
-            Dock = DockStyle.Fill,
-            AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-            RowHeadersWidth = 24,
-            BackgroundColor = SystemColors.Window,
-            AllowUserToAddRows = true,
-            AllowUserToDeleteRows = true,
-        };
+        var grid = FormGrids.EditableSettings(140);
         grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "名前 (例: チャット)", FillWeight = 26 });
         grid.Columns.Add(Choices("元にする種類", 18, Enum.GetValues<AppProfile>().Select(p => EnumName(typeof(AppProfile), p))));
         grid.Columns.Add(Choices("判定の強さ", 20, [SameAsGlobal, .. Enum.GetValues<DetectionLevel>().Select(l => EnumName(typeof(DetectionLevel), l))]));
@@ -656,16 +647,7 @@ internal sealed class SettingsForm : Form, IMessageFilter
 
     private static DataGridView AppRulesGrid()
     {
-        var grid = new DataGridView
-        {
-            Height = 200,
-            Dock = DockStyle.Fill,
-            AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-            RowHeadersWidth = 24,
-            BackgroundColor = SystemColors.Window,
-            AllowUserToAddRows = true,
-            AllowUserToDeleteRows = true,
-        };
+        var grid = FormGrids.EditableSettings(200);
         grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "プロセス名 (例: code.exe)", FillWeight = 55 });
         grid.Columns.Add(new ToggleSwitchColumn("自動切替", 22));
         // 種類: 一般 / コード (コメント・文字列の中だけ日本語)

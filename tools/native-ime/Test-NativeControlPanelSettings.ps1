@@ -31,6 +31,13 @@ $source=$source.Replace($needle,('$form.ShowInTaskbar=$false; $form.StartPositio
             if($inputScroll.HorizontalScroll.Visible){$issues+="horizontal scroll $($inputScroll.ClientSize) display=$($inputScroll.DisplayRectangle)"}
             if($issues){throw ($issues -join '; ')}
         }
+        $commaChoice.SelectedIndex=0
+        $periodChoice.SelectedIndex=2
+        $punctuationSave.PerformClick()
+        $learningButton.PerformClick()
+        if (!(Get-NativeInputPreferences).LearningEnabled) { throw 'Learning did not resume.' }
+        $learningButton.PerformClick()
+        $tabToggle.Checked=$false
         $inputChecks.CalculatorCandidates.Checked=$false
         $inputChecks.EscStepsBack.Checked=$true
         $inputChecks.CursorIntoBrackets.Checked=$true
@@ -42,6 +49,9 @@ try {
     & ([scriptblock]::Create($source)) -RenderTo (Join-Path $fixture 'panel.png') -RenderInputBottom
     $saved=Get-Content $path -Raw|ConvertFrom-Json
     if($saved.CalculatorCandidates -or -not $saved.EscStepsBack -or -not $saved.CursorIntoBrackets -or $saved.ControlKeyBindings -ne 'T=F6;Y=F7'){throw 'Inline Save button did not save the selected values'}
+    if ($saved.Comma -ne [string][char]0x3001 -or $saved.Period -ne '.' -or $saved.TabConversion -ne $false) {
+        throw 'Other panel actions lost punctuation or Tab settings.'
+    }
     if($saved.LearningEnabled -or $saved.DirectModeAutoDetect -or $saved.FutureOption -ne 'keep'){throw 'Inline Save lost existing settings'}
     Write-Output 'PASS: main-window inline checkboxes and Control field saved by actual Save handler; existing fields retained; no separate settings link'
 } finally {

@@ -59,13 +59,16 @@ function Get-NativeInputOptionDefaults {
         CursorIntoBrackets=$false; EnglishFirstInput=$false; ControlKeyBindings=''
     }
 }
-function Get-NativeInputPreferences {
+function Get-NativeInputPreferences([hashtable]$ExistingFields) {
     $path = Get-NativeInputPreferencesPath
     $result = [pscustomobject]@{ Comma='，'; Period='．'; LearningEnabled=$true; ConversionEngine='Google'; NazunaEnabled=$false; ContextAssist='None'; DirectModeAutoDetect=$true; TabConversion=$true }
     foreach($entry in (Get-NativeInputOptionDefaults).GetEnumerator()) { $result | Add-Member NoteProperty $entry.Key $entry.Value }
     if (-not [IO.File]::Exists($path)) { return $result }
     try {
         $value = [IO.File]::ReadAllText($path) | ConvertFrom-Json
+        if ($null -ne $ExistingFields) {
+            foreach ($property in $value.PSObject.Properties) { $ExistingFields[$property.Name] = $property.Value }
+        }
         if ($value.Comma -in @('、','，',',')) { $result.Comma = $value.Comma }
         if ($value.Period -in @('。','．','.')) { $result.Period = $value.Period }
         if ($value.ConversionEngine -in @('Google','Microsoft')) { $result.ConversionEngine = $value.ConversionEngine }
@@ -81,14 +84,26 @@ function Get-NativeInputPreferences {
     } catch { $result.LearningEnabled = $false }
     return $result
 }
-function Save-NativeInputPreferences([ValidateSet('、','，',',')][string]$Comma, [ValidateSet('。','．','.')][string]$Period, [bool]$LearningEnabled, [ValidateSet('Google','Microsoft')][string]$ConversionEngine = (Get-NativeInputPreferences).ConversionEngine, [bool]$NazunaEnabled = (Get-NativeInputPreferences).NazunaEnabled, [ValidateSet('None','Zenzai','Nazuna')][string]$ContextAssist = (Get-NativeInputPreferences).ContextAssist, [bool]$DirectModeAutoDetect = (Get-NativeInputPreferences).DirectModeAutoDetect, [bool]$TabConversion = (Get-NativeInputPreferences).TabConversion, [hashtable]$Options = @{}) {
+function Save-NativeInputPreferences(
+    [ValidateSet('、','，',',')][string]$Comma,
+    [ValidateSet('。','．','.')][string]$Period,
+    [bool]$LearningEnabled,
+    [ValidateSet('Google','Microsoft')][string]$ConversionEngine,
+    [bool]$NazunaEnabled,
+    [ValidateSet('None','Zenzai','Nazuna')][string]$ContextAssist,
+    [bool]$DirectModeAutoDetect,
+    [bool]$TabConversion,
+    [hashtable]$Options = @{}
+) {
     $path = Get-NativeInputPreferencesPath
-    $current=Get-NativeInputPreferences
-    $data=@{}
-    if([IO.File]::Exists($path)) {
-        try { $old=[IO.File]::ReadAllText($path)|ConvertFrom-Json; foreach($p in $old.PSObject.Properties){$data[$p.Name]=$p.Value} } catch {}
+    # 未知の項目を残し、今回指定された値だけを上書きする。
+    $data = @{}
+    $current = Get-NativeInputPreferences -ExistingFields $data
+    foreach ($property in $current.PSObject.Properties) { $data[$property.Name] = $property.Value }
+    foreach ($name in 'Comma','Period','LearningEnabled','ConversionEngine','ContextAssist','DirectModeAutoDetect','TabConversion') {
+        if ($PSBoundParameters.ContainsKey($name)) { $data[$name] = $PSBoundParameters[$name] }
     }
-    foreach($p in $current.PSObject.Properties){$data[$p.Name]=$p.Value}
+    $data.NazunaEnabled = $data.ContextAssist -eq 'Nazuna'
     $defaults=Get-NativeInputOptionDefaults
     foreach($name in $Options.Keys) {
         if(-not $defaults.ContainsKey($name)){throw "Unknown input option: $name"}
@@ -100,7 +115,6 @@ function Save-NativeInputPreferences([ValidateSet('、','，',',')][string]$Comm
         } elseif($Options[$name] -isnot [bool]){throw "Invalid boolean option: $name"}
         $data[$name]=$Options[$name]
     }
-    $data.Comma=$Comma;$data.Period=$Period;$data.LearningEnabled=$LearningEnabled;$data.ConversionEngine=$ConversionEngine;$data.NazunaEnabled=($ContextAssist -eq 'Nazuna');$data.ContextAssist=$ContextAssist;$data.DirectModeAutoDetect=$DirectModeAutoDetect;$data.TabConversion=$TabConversion
     [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($path)) | Out-Null
     $temp = $path + '.' + [Guid]::NewGuid().ToString('N') + '.tmp'
     try {

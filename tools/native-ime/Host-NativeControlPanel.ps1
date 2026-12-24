@@ -70,9 +70,8 @@ $engineChoice.Items.AddRange([object[]]@('Google日本語入力','Microsoft IME'
 $engineChoice.SelectedIndex = if ((Get-NativeInputPreferences).ConversionEngine -eq 'Microsoft') { 1 } else { 0 }
 $engineChoice.Add_SelectionChangeCommitted({
     try {
-        $current = Get-NativeInputPreferences
         $selectedEngine = if ($engineChoice.SelectedIndex -eq 1) { 'Microsoft' } else { 'Google' }
-        Save-NativeInputPreferences $current.Comma $current.Period $current.LearningEnabled -ConversionEngine $selectedEngine
+        Save-NativeInputPreferences -ConversionEngine $selectedEngine
         $message.Text='変換エンジンを保存しました。入力先へ戻ると反映します。'
     } catch { Show-NativeGuiError ($_ | Out-String) }
 })
@@ -101,9 +100,8 @@ function Sync-NativeAssistToConfig([string]$Mode) {
 }
 $assistChoice.Add_SelectionChangeCommitted({
     try {
-        $current = Get-NativeInputPreferences
         $selectedAssist = switch ($assistChoice.SelectedIndex) { 1 { 'Zenzai' } 2 { 'Nazuna' } default { 'None' } }
-        Save-NativeInputPreferences $current.Comma $current.Period $current.LearningEnabled -ContextAssist $selectedAssist
+        Save-NativeInputPreferences -ContextAssist $selectedAssist
         Sync-NativeAssistToConfig $selectedAssist
         $message.Text='変換補助の設定を保存しました。入力先へ戻ると反映します。'
     } catch { Show-NativeGuiError ($_ | Out-String) }
@@ -116,8 +114,7 @@ $fineClausesChoice.Margin = [Windows.Forms.Padding]::new(8,7,4,4)
 $fineClausesChoice.Checked = (Get-NativeInputPreferences).NazunaFineClauses
 $fineClausesChoice.Add_CheckedChanged({
     try {
-        $current = Get-NativeInputPreferences
-        Save-NativeInputPreferences $current.Comma $current.Period $current.LearningEnabled -Options @{NazunaFineClauses=$fineClausesChoice.Checked}
+        Save-NativeInputPreferences -Options @{NazunaFineClauses=$fineClausesChoice.Checked}
     } catch { Show-NativeGuiError ($_ | Out-String) }
 })
 $engineRow.Controls.Add($fineClausesChoice)
@@ -250,8 +247,7 @@ $periodChoice=Add-PunctuationChoice '句点' @('。（句点）','．（全角�
 $punctuationSave=[Windows.Forms.Button]::new();$punctuationSave.Text='句読点を保存';$punctuationSave.AutoSize=$true;$punctuationSave.Margin=[Windows.Forms.Padding]::new(3,1,0,0)
 $punctuationSave.Add_Click({
     try {
-        $current=Get-NativeInputPreferences
-        Save-NativeInputPreferences $commaValues[$commaChoice.SelectedIndex] $periodValues[$periodChoice.SelectedIndex] $current.LearningEnabled
+        Save-NativeInputPreferences -Comma $commaValues[$commaChoice.SelectedIndex] -Period $periodValues[$periodChoice.SelectedIndex]
         $message.Text='句読点を保存しました。次の入力から反映します。'
     } catch { Show-NativeGuiError ($_ | Out-String) }
 });$punctuationRow.Controls.Add($punctuationSave)
@@ -262,8 +258,7 @@ $layout.Controls.Add($learningStatus,0,9)
 $learningButton=[Windows.Forms.Button]::new();$learningButton.Dock='Fill';$learningButton.Margin=[Windows.Forms.Padding]::new(4);$learningButton.FlatStyle='Flat'
 $learningButton.Add_Click({
     try {
-        $current=Get-NativeInputPreferences
-        Save-NativeInputPreferences $current.Comma $current.Period (-not $current.LearningEnabled)
+        Save-NativeInputPreferences -LearningEnabled (-not (Get-NativeInputPreferences).LearningEnabled)
         Refresh-NativeLearningState
         $message.Text='学習設定を保存しました。既存の辞書・履歴は残ります。'
     } catch { Show-NativeGuiError ($_ | Out-String) }
@@ -283,8 +278,7 @@ $tabToggle=[Windows.Forms.CheckBox]::new();$tabToggle.Text='Tabで変換';$tabTo
 $directToggle.Checked=$preferences.DirectModeAutoDetect;$tabToggle.Checked=$preferences.TabConversion
 $saveFeatures={
     try {
-        $current=Get-NativeInputPreferences
-        Save-NativeInputPreferences $current.Comma $current.Period $current.LearningEnabled -DirectModeAutoDetect $directToggle.Checked -TabConversion $tabToggle.Checked
+        Save-NativeInputPreferences -DirectModeAutoDetect $directToggle.Checked -TabConversion $tabToggle.Checked
         $message.Text='入力設定を保存しました。次の入力から反映します。'
     } catch { Show-NativeGuiError ($_ | Out-String) }
 }
@@ -340,8 +334,7 @@ $inputSave.Add_Click({
     if($script:actionProcess){return}
     try {
         $options=@{};foreach($name in $inputChecks.Keys){$options[$name]=$inputChecks[$name].Checked};$options.ControlKeyBindings=$bindingText.Text.Trim()
-        $current=Get-NativeInputPreferences
-        Save-NativeInputPreferences $current.Comma $current.Period $current.LearningEnabled -Options $options
+        Save-NativeInputPreferences -Options $options
         $message.Text='入力設定を保存しました。次の入力から反映します。'
     } catch {Show-NativeGuiError ($_ | Out-String)}
 })

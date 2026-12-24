@@ -62,47 +62,11 @@ if ($Name -eq 'Zenzai') {
 Get-ChildItem -LiteralPath $extract -Filter '*.dll' -File | Copy-Item -Destination $OutDir -Force
 Get-ChildItem -LiteralPath $extract -Filter 'LICENSE*' -File | Copy-Item -Destination $OutDir -Force
 
-# llama.cpp の Windows 版は Visual C++ のランタイム (VCRUNTIME140.dll など) を使うが、zip には入っていない。
-# 「Visual C++ 再頒布可能パッケージ」が入っていない PC でも llama-server が起動できるよう、Visual Studio の Redist から横に置く
-# (Mozc の変換ヘルパーの app\mozc とはフォルダーが別なので、そちらのランタイムは使われない)。
-# どれが要るかは llama-server と DLL を dumpbin で調べて決める (llama.cpp の版で変わるので決め打ちしない)。
-$vcPath = & (Join-Path $PSScriptRoot 'Get-VcPath.ps1')
-$crt = Get-ChildItem (Join-Path $vcPath 'Redist\MSVC\*\x64\Microsoft.VC*.CRT') -Directory -ErrorAction SilentlyContinue |
-    Sort-Object { $v = $null; if ([version]::TryParse($_.Parent.Parent.Name, [ref]$v)) { $v } else { [version]'0.0' } } -Descending |
-    Select-Object -First 1
-if (-not $crt) { throw "Visual C++ のランタイム (Redist\MSVC) が見つかりません ($vcPath)。" }
-$dumpbin = Get-ChildItem (Join-Path $vcPath 'Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe') -ErrorAction SilentlyContinue |
-    Sort-Object { $v = $null; if ([version]::TryParse($_.Directory.Parent.Parent.Parent.Name, [ref]$v)) { $v } else { [version]'0.0' } } -Descending |
-    Select-Object -First 1
-if (-not $dumpbin) { throw "dumpbin.exe が見つかりません ($vcPath)。" }
-
-$system = [Environment]::GetFolderPath('System')
-$seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
-$placed = New-Object 'System.Collections.Generic.List[string]'
-$queue = New-Object 'System.Collections.Generic.Queue[string]'
-# 起点は zip から置いた llama-server と DLL。$OutDir には前回置いたランタイムも残っているので、それを起点にすると調べ済み扱いになって置き直せない
-Get-ChildItem -LiteralPath $extract -File | Where-Object { $_.Extension -in '.exe', '.dll' } | ForEach-Object { [void]$seen.Add($_.Name); $queue.Enqueue($_.FullName) }
-while ($queue.Count -gt 0) {
-    $file = $queue.Dequeue()
-    $dependents = & $dumpbin.FullName /nologo /dependents $file | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^[\w.-]+\.dll$' }
-    if ($LASTEXITCODE -ne 0) { throw "dumpbin で $file を調べられませんでした。" }
-    foreach ($dll in $dependents) {
-        if (-not $seen.Add($dll)) { continue }
-        $runtime = Get-ChildItem -LiteralPath $crt.FullName -Filter $dll -File -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($runtime) {
-            Copy-Item -LiteralPath $runtime.FullName -Destination $OutDir -Force
-            $placed.Add($runtime.Name)
-            $queue.Enqueue($runtime.FullName)
-        }
-        elseif ($dll -notlike 'api-ms-win-*' -and $dll -notlike 'ext-ms-*' -and -not (Test-Path -LiteralPath (Join-Path $system $dll))) {
-            throw "llama.cpp が使う $dll が、Visual C++ のランタイム ($($crt.FullName)) にも Windows にもありません。"
-        }
-    }
-}
-if ($placed.Count -eq 0) { throw 'llama.cpp が Visual C++ のランタイムを使っていません (dumpbin の出力を読めなかった可能性があります)。' }
-# 置いたランタイムの一覧 (Build-Package.ps1 が、全部そろっているかを確かめるのに使う)
+# 前回のランタイムや、配布しないツールは検査の起点に含めない。
+$binaries = @(Get-ChildItem -LiteralPath $extract -Filter '*.dll' -File)
+if ($Name -eq 'Zenzai') { $binaries += Get-Item -LiteralPath (Join-Path $extract 'llama-server.exe') }
+$placed = @(& (Join-Path $PSScriptRoot 'Copy-VcRuntime.ps1') -Binaries $binaries -OutDir $OutDir)
 Set-Content -LiteralPath (Join-Path $OutDir 'VC-RUNTIME.txt') -Value $placed -Encoding ASCII
-Write-Host "Visual C++ のランタイムを置きました ($($crt.FullName)): $($placed -join ', ')"
 
 # zip に llama.cpp 自身のライセンスは入っていないので、同じ版のものを置く
 Invoke-WebRequest -Uri "https://raw.githubusercontent.com/ggml-org/llama.cpp/$llamaBuild/LICENSE" -OutFile (Join-Path $OutDir 'LICENSE-llama.cpp.txt') -UseBasicParsing

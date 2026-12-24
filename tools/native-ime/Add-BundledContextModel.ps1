@@ -11,6 +11,15 @@ foreach($asset in $config.Assets){
     $asset.Path=$name
     $files+=$name
 }
+$binaries=foreach($name in $files){
+    if([IO.Path]::GetExtension($name) -in '.exe','.dll'){Get-Item -LiteralPath (Join-Path $Stage $name)}
+}
+$runtime=@(& (Join-Path $root 'native/Copy-VcRuntime.ps1') -Binaries $binaries -OutDir $Stage)
+foreach($name in $runtime){
+    $hash=(Get-FileHash -LiteralPath (Join-Path $Stage $name)).Hash
+    $config.Assets += [pscustomobject]@{Path=$name;SHA256=$hash}
+    $files+=$name
+}
 $config.ServerPath=[IO.Path]::GetFileName($config.ServerPath)
 $config.ModelPath=[IO.Path]::GetFileName($config.ModelPath)
 $config|Add-Member NoteProperty RequireAvx2 $true -Force

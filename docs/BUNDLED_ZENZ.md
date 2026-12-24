@@ -2,6 +2,10 @@
 
 2026年10月20日、利用者がSetup.exeでモデルも一緒にインストールするよう指定した。モデルの別途取得・手動設定を不要にする。文節編集とGoogle連携をREADMEの主要機能として説明し、計算は本家由来の対応機能に置く。
 
+## Windows 版 2.1.3 の依存 DLL
+
+配布時には、変換ブローカーの zenz と、常駐アプリの Nazuna・Zenzai の各フォルダーで、必要な DLL を個別に調べる。`native/Copy-VcRuntime.ps1` が dumpbin で依存先をたどり、Visual Studio の x64 再頒布用フォルダーから必要な CRT と OpenMP をコピーする。ブローカーのモデル資産と配布用の一覧の両方に SHA-256 を記録する。`Test-BundledContextModel.ps1` では、モデルが同梱の DLL を読み込んだことをプロセスのモジュール一覧で確認する。
+
 ## 配置と起動
 
 追加のリファクタリング指定により、設定読込・パス解決・資産検証をGet-NativeVerifiedContextModelへ分離する。Startは起動と所有プロセスの管理に専念し、配布時も同じ検証関数で完成したパッケージを確認する。

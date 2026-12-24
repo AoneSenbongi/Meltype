@@ -4,7 +4,7 @@
 
 Windows 10 x64 で .NET 10 の Release ビルドは警告・エラーともに0件。Core 625件、Windows固有の57件、配布用DLLのTSF入力テスト15件が通過した。ローカルではクリップボードを使う2件を除外した。実モデルでNazunaの候補順位とZenzaiの変換、ブローカーの異常終了後の再起動、更新失敗時の復旧を確認した。
 
-MSVC 19.44 と Windows SDK 10.0.26100.0 をユーザー用に配置し、VCINSTALLDIR から参照した。旧TIPのx64・x86ビルドと、dumpbin による変換補助の依存関係検査に合格した。配布用の3つのランタイムDLLは2.1.2同梱版と同じものを使う。管理画面のUTF-8 BOMを復元し、Windows PowerShell 5.1でも構文エラーがないことを確認した。LINEとDiscordの括弧内確定は未解決。
+MSVC 19.44 と Windows SDK 10.0.26100.0 をユーザー用に配置し、VCINSTALLDIR から参照した。旧TIPのx64・x86ビルドと、dumpbin による変換補助の依存関係検査に合格した。常駐側のNazuna・Zenzaiのランタイム3件は2.1.2と同じ。別プロセスで動くローマ字補正用のzenzはVisual C++のDLL 5件を同梱し、実際に5件を読み込んで推論することを確認した。管理画面のUTF-8 BOMを復元し、Windows PowerShell 5.1でも構文エラーがないことを確認した。LINEとDiscordの括弧内確定は未解決。
 
 ## Windows版フォークの対象範囲（2026-12-24）
 

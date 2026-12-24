@@ -1,4 +1,4 @@
-param([switch]$Tray, [string]$RenderTo, [switch]$RenderInputBottom)
+﻿param([switch]$Tray, [string]$RenderTo, [switch]$RenderInputBottom)
 $ErrorActionPreference = 'Stop'
 $workspace = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 . (Join-Path $PSScriptRoot 'NativeGuiCommon.ps1')

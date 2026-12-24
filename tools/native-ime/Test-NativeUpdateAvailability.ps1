@@ -9,7 +9,7 @@ $package=Join-Path $installed 'experimental-build/installed'
 foreach($dir in @($stage,$package,(Join-Path $source 'tools/native-ime'),(Join-Path $installed 'tools/native-ime'))){New-Item -ItemType Directory -Force $dir|Out-Null}
 $context=@{Installed=$true;Root=$installed;State=@{PackageRoot=$package}}
 try {
-    $files=foreach($name in @('Meltype.Core.dll','Meltype.dll','NativeBroker.cs','MeltypeNative64.dll')){
+    $files=foreach($name in @('Meltype.Core.dll','Meltype.dll','NativeBroker.cs','ContextAssistClient.cs','ContextAssistConverter.cs','MeltypeNative64.dll')){
         [IO.File]::WriteAllText((Join-Path $stage $name),'same payload')
         Copy-Item (Join-Path $stage $name) (Join-Path $package $name)
         @{Name=$name;SHA256=Get-NativeFileSha256 (Join-Path $stage $name)}

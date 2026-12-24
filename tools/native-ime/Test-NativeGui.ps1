@@ -18,7 +18,7 @@ if ($context.Installed) {
 if (-not (Test-Path -LiteralPath (Get-NativeGoogleTool))) { throw 'Google dictionary tool is missing.' }
 $fixture = Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) ('experimental-build/gui-test-'+[Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $fixture -Force | Out-Null
-$files = foreach ($name in @('Meltype.Core.dll','Meltype.dll','NativeBroker.cs')) {
+$files = foreach ($name in @('Meltype.Core.dll','Meltype.dll','NativeBroker.cs','ContextAssistClient.cs','ContextAssistConverter.cs')) {
     $path = Join-Path $fixture $name
     Set-Content -LiteralPath $path -Value 'fixture' -Encoding ASCII
     @{ Name = $name; SHA256 = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([IO.File]::ReadAllBytes($path))) }

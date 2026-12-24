@@ -252,6 +252,82 @@ public static class MeltypeNativeBroker
                     DirectMode = () => host.Direct, ClassifyDirect = ClassifyDirect,
                     DirectDecided = japanese => { host.Direct = !japanese; host.DirectEnglishWord = !japanese; host.SwitchedToJapanese |= japanese; },
                     DirectHoldCleared = () => host.DirectReplay.Clear() });
+
+            void DispatchKey(int vk, int scan, bool up, long time)
+            {
+                gate.OnKey(new KeyEvent(vk, scan, false, up, false, time), e => !e.IsUp);
+                controller.Pump();
+            }
+
+            void HandleKey(int vk, int scan, int flags, long time)
+            {
+                bool up = (flags & 1) != 0;
+                var wasDirect = host.Direct;
+                host.Direct = (flags & 8) != 0;
+                if (wasDirect && !host.Direct)
+                {
+                    controller.AbandonDirectHold();
+                    host.DirectEnglishWord = false;
+                }
+                if (host.Direct && host.DirectEnglishWord && host.Character != 0 &&
+                    !char.IsAsciiLetterOrDigit(host.Character) && host.Character is not ('@' or '_'))
+                    host.DirectEnglishWord = false;
+
+                var hadSnippet = snippets.Active;
+                if (host.Direct && (!DirectDetection() || host.DirectEnglishWord))
+                {
+                    host.ReplayCurrent = true;
+                    return;
+                }
+                if (!host.Direct && (hadSnippet || host.View == null) &&
+                    snippets.Handle(vk, host.Character, up, (flags & 4) != 0)) return;
+                if ((hadSnippet && vk is 0x20 or 0x09) || (!hadSnippet && host.View == null && host.Character == ';'))
+                {
+                    host.ReplayCurrent = true;
+                    return;
+                }
+
+                DispatchKey(vk, scan, up, time);
+                if (host.Direct && host.ReplayCurrent && !up)
+                {
+                    DispatchKey(vk, scan, true, time);
+                    host.ReplayCurrent = true;
+                }
+            }
+
+            void UpdateDirectContext(string text, bool moved)
+            {
+                if (moved || (host.DirectReplay.Length > 0 && !text.EndsWith(host.DirectReplay.ToString(), StringComparison.Ordinal)))
+                {
+                    controller.AbandonDirectHold();
+                    controller.ResetContext();
+                    host.DirectEnglishWord = false;
+                }
+                host.Before = text;
+            }
+
+            void Reconvert(string text, long time)
+            {
+                if (controller.IsComposing || snippets.Active || string.IsNullOrWhiteSpace(text))
+                {
+                    host.ReplayCurrent = true;
+                    return;
+                }
+                string reading;
+                try { reading = text.All(c => c is >= ' ' and <= '~') ? text : converter.Reading(text); }
+                catch { reading = null; }
+                if (string.IsNullOrWhiteSpace(reading))
+                {
+                    host.ReplayCurrent = true;
+                    return;
+                }
+                host.Selection = new ReconversionSelection(text, reading);
+                host.Character = '\0';
+                host.Direct = false;
+                DispatchKey(0x1c, 0, false, time);
+                DispatchKey(0x1c, 0, true, time);
+            }
+
             var request = new byte[32];
             try
             {
@@ -272,72 +348,33 @@ public static class MeltypeNativeBroker
                     host.Actions.Clear();
                     host.ReplayCurrent = false;
                     host.SwitchedToJapanese = false;
-                    if (operation == 0)
+                    switch (operation)
                     {
-                        var wasDirect = host.Direct;
-                        host.Direct = (flags & 8) != 0;
-                        if (wasDirect && !host.Direct) { controller.AbandonDirectHold(); host.DirectEnglishWord = false; }
-                        if (host.Direct && host.DirectEnglishWord && host.Character != 0 && !char.IsAsciiLetterOrDigit(host.Character) && host.Character is not ('@' or '_'))
-                            host.DirectEnglishWord = false;
-                        var hadSnippet = snippets.Active;
-                        if (host.Direct && (!DirectDetection() || host.DirectEnglishWord)) host.ReplayCurrent = true;
-                        else if (host.Direct || (!snippets.Active && host.View != null) || !snippets.Handle(vk, host.Character, (flags & 1) != 0, (flags & 4) != 0))
-                        {
-                            if (hadSnippet && (vk == 0x20 || vk == 0x09) || !hadSnippet && host.View == null && host.Character == ';') host.ReplayCurrent = true;
-                            else {
-                                gate.OnKey(new KeyEvent(vk, scan, false, (flags & 1) != 0, false, time), e => !e.IsUp);
-                                controller.Pump();
-                                if (host.Direct && host.ReplayCurrent && (flags & 1) == 0) {
-                                    gate.OnKey(new KeyEvent(vk, scan, false, true, false, time), e => !e.IsUp); controller.Pump();
-                                    host.ReplayCurrent = true;
-                                }
-                            }
-                        }
+                        case 0:
+                            HandleKey(vk, scan, flags, time);
+                            break;
+                        case 1:
+                            snippets.Commit();
+                            controller.CommitPending();
+                            break;
+                        case 2:
+                            host.ProcessName = await ReadContext(pipe, host.Character, stop);
+                            settings = Settings.Load(Path.Combine(DataDirectory, "config.json"));
+                            break;
+                        case 3:
+                            Reconvert(await ReadContext(pipe, host.Character, stop), time);
+                            break;
+                        case 4:
+                            UpdateDirectContext(await ReadContext(pipe, host.Character, stop), (flags & 16) != 0);
+                            break;
+                        case 5:
+                            controller.PollContextEvaluation(Environment.TickCount64);
+                            break;
+                        default:
+                            throw new InvalidDataException("Operation");
                     }
-                    else if (operation == 1) { snippets.Commit(); controller.CommitPending(); }
-                    else if (operation == 5) { controller.PollContextEvaluation(Environment.TickCount64); }
-                    else if (operation is 2 or 3 or 4) {
-                        int length = host.Character;
-                        if (length > 4096) throw new InvalidDataException("Context too large");
-                        var textBytes = new byte[length * 2]; await pipe.ReadExactlyAsync(textBytes, stop);
-                        var text = Encoding.Unicode.GetString(textBytes);
-                        if (operation == 2) { host.ProcessName = text; settings = Settings.Load(Path.Combine(DataDirectory, "config.json")); }
-                        else if (operation == 4) {
-                            if ((flags & 16) != 0 || host.DirectReplay.Length > 0 && !text.EndsWith(host.DirectReplay.ToString(), StringComparison.Ordinal)) {
-                                controller.AbandonDirectHold(); controller.ResetContext(); host.DirectEnglishWord = false;
-                            }
-                            host.Before = text;
-                        }
-                        else if (!controller.IsComposing && !snippets.Active && !string.IsNullOrWhiteSpace(text)) {
-                            string reading;
-                            try { reading = text.All(c => c is >= ' ' and <= '~') ? text : converter.Reading(text); }
-                            catch { reading = null; }
-                            if (string.IsNullOrWhiteSpace(reading)) host.ReplayCurrent = true;
-                            else {
-                                host.Selection = new ReconversionSelection(text, reading); host.Character = '\0'; host.Direct = false;
-                                gate.OnKey(new KeyEvent(0x1c, 0, false, false, false, time), e => !e.IsUp); controller.Pump();
-                                gate.OnKey(new KeyEvent(0x1c, 0, false, true, false, time), e => !e.IsUp); controller.Pump();
-                            }
-                        } else host.ReplayCurrent = true;
-                    }
-                    else throw new InvalidDataException("Operation");
-                    using var buffer = new MemoryStream();
-                    using (var output = new BinaryWriter(buffer, Encoding.Unicode, leaveOpen: true))
-                    {
-                        output.Write((host.ReplayCurrent ? 1 : 0) | (host.SwitchedToJapanese ? 2 : 0) | (operation == 2 && DirectDetection() ? 4 : 0) | (controller.ContextEvaluationPending ? 8 : 0));
-                        output.Write(host.Actions.Count);
-                        foreach (var action in host.Actions)
-                        {
-                            output.Write(action.Kind);
-                            WriteText(output, action.Text);
-                        }
-                        WriteCandidateView(output, host.View, (flags & 32) != 0);
-                    }
-                    if (buffer.Length > 1048576) throw new InvalidDataException("Response too large");
-                    var payload = buffer.ToArray();
-                    await pipe.WriteAsync(BitConverter.GetBytes(payload.Length), stop);
-                    await pipe.WriteAsync(payload, stop);
-                    await pipe.FlushAsync(stop);
+                    await WriteReply(pipe, host, operation == 2 && DirectDetection(),
+                        controller.ContextEvaluationPending, (flags & 32) != 0, stop);
                 }
             }
             catch (Exception e) when (e is IOException || e is OperationCanceledException) { }
@@ -346,6 +383,37 @@ public static class MeltypeNativeBroker
             // A disconnected client has no submit/learning operation. Its controller is discarded.
         }
     }
+
+    private static async Task<string> ReadContext(NamedPipeServerStream pipe, int length, CancellationToken stop)
+    {
+        if (length > 4096) throw new InvalidDataException("Context too large");
+        var bytes = new byte[length * 2];
+        await pipe.ReadExactlyAsync(bytes, stop);
+        return Encoding.Unicode.GetString(bytes);
+    }
+
+    private static async Task WriteReply(NamedPipeServerStream pipe, Host host, bool directDetection,
+        bool evaluationPending, bool includeTyped, CancellationToken stop)
+    {
+        using var buffer = new MemoryStream();
+        using (var output = new BinaryWriter(buffer, Encoding.Unicode, leaveOpen: true))
+        {
+            output.Write((host.ReplayCurrent ? 1 : 0) | (host.SwitchedToJapanese ? 2 : 0) | (directDetection ? 4 : 0) | (evaluationPending ? 8 : 0));
+            output.Write(host.Actions.Count);
+            foreach (var action in host.Actions)
+            {
+                output.Write(action.Kind);
+                WriteText(output, action.Text);
+            }
+            WriteCandidateView(output, host.View, includeTyped);
+        }
+        if (buffer.Length > 1048576) throw new InvalidDataException("Response too large");
+        var payload = buffer.ToArray();
+        await pipe.WriteAsync(BitConverter.GetBytes(payload.Length), stop);
+        await pipe.WriteAsync(payload, stop);
+        await pipe.FlushAsync(stop);
+    }
+
     // Keep protocol v1: TSF draws either Google conversion candidates or typing predictions.
     public static void WriteCandidateView(BinaryWriter output, CompositionView view, bool includeTyped = false)
     {

@@ -6,6 +6,8 @@ if(-not $match.Success){throw 'Installer version is missing'}
 $version=$match.Groups[1].Value
 if($iss -match 'VersionInfoVersion=([^\r\n]+)' -and $Matches[1] -ne ($version.Split('-')[0]+'.0')){throw 'Installer binary version differs'}
 if($ExpectedVersion -and $version -ne $ExpectedVersion){throw "Expected version $ExpectedVersion, got $version"}
+$appInfo=[IO.File]::ReadAllText((Join-Path $PSScriptRoot '../../src/Meltype/AppInfo.cs'))
+if($appInfo -notmatch '(?m)^\s*public const string ForkWindowsVersion = "([^"]+)";' -or $Matches[1] -ne $version){throw 'Version mismatch: AppInfo.cs'}
 $checks=@{
     'Host-NativeControlPanel.ps1'="Meltype $version · Windows IME"
     'Install-NativeIme.ps1'="NativeVersion = '$version'"

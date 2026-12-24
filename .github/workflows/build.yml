@@ -84,7 +84,7 @@ jobs:
           & $iscc /Q "/DAppVersion=0.0.0-check-ime" "/DSourceDir=$stage" "/DOutputDir=$env:RUNNER_TEMP" packaging\Meltype.iss
           if ($LASTEXITCODE -ne 0) { throw "IME 同梱のインストーラーを Inno Setup で通せませんでした (exit code $LASTEXITCODE)。" }
 
-  # OS に依存しない部分 (Meltype.Core) を Linux と Mac でもテストする (Mac 版・Linux 版の土台)。
+  # OS に依存しない部分 (Meltype.Core) を Linux と Mac でもテストする。
   core:
     strategy:
       fail-fast: false
@@ -99,8 +99,6 @@ jobs:
           dotnet-version: 10.0.x
       - name: Test
         run: dotnet run --project src/Meltype.Core.Tests/Meltype.Core.Tests.csproj -c Release
-      - name: Linux Unicode key mapping (without IBus)
-        run: python3 linux/tests/test_virtual_key.py
 
   # Mozc の変換ヘルパー (native/mozc) をビルドする。初回は 30〜40 分かかるので、配布用の zip を作るとき
   # (タグ・手動実行) と、ヘルパーのソースを変えたときだけ。Bazel の結果はキャッシュして次から速くする。

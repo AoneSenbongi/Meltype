@@ -16,8 +16,6 @@ body:
       options:
         - Windows 11
         - Windows 10
-        - Mac (プレビュー版)
-        - Linux (プレビュー版)
     validations:
       required: true
 
@@ -25,8 +23,7 @@ body:
     id: os-detail
     attributes:
       label: OS の詳細 (分かれば)
-      description: "Mac: macOS 15.2 / M2 など。Linux: Ubuntu 24.04 / GNOME / Wayland など"
-      placeholder: Ubuntu 24.04 / GNOME / Wayland
+      placeholder: Windows 10 Pro 22H2
 
   - type: input
     id: version
@@ -44,7 +41,7 @@ body:
       options:
         - Meltype キーボード (変換ボックスで入力)
         - IME 自動切替 (Microsoft IME を使う)
-        - 分からない / Mac・Linux
+        - 分からない
 
   - type: input
     id: app
@@ -93,7 +90,6 @@ body:
       label: ログ (あれば)
       description: |
         Windows: トレイのアイコンを右クリック →「ログ / 判定理由...」→「コピー」
-        Mac: ターミナルで log stream --predicate 'process == "Meltype"' --level debug を実行してから操作
         見られて困る部分は消してください。
       render: text
 

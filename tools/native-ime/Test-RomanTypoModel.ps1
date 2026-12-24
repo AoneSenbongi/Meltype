@@ -8,7 +8,7 @@ Copy-Item -LiteralPath (Join-Path $root 'native/tsf/context-model.json') -Destin
 $model = $null
 try {
     $model = Start-NativeContextModel $(if ($PackageRoot) { $PackageRoot } else { $fixture }) $fixture
-    foreach ($name in @('Meltype.Core','Meltype.Mac.Native','Meltype.Core.Tests','Meltype','Meltype.Tests')) {
+    foreach ($name in @('Meltype.Core','Meltype.Core.Tests','Meltype','Meltype.Tests')) {
         $assembly = [Reflection.Assembly]::LoadFrom((Join-Path $root ('experimental-build/' + $name + '.dll')))
     }
     $runner = $assembly.GetType('Meltype.Tests.TestRunner').GetMethod('Main')

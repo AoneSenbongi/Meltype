@@ -1,5 +1,9 @@
 # 現在の状態
 
+## Windows版フォークの対象範囲（2026-12-24）
+
+55d051f7 の追跡対象702件から、Linux・macOS専用の実装、C API、テスト、CI、資料など承認済み73件を除外した。Windows向けのビルド参照を更新し、共通コアをUbuntuとmacOSでテストするCIは維持した。変更前のソースと著作権表示はGit履歴に残る（Copyright (C) 2026 Yukishiro、0924haruto12、hrmcngs、aster-void）。LICENSE、THIRD-PARTY-NOTICES.md、licenses/ は維持した。Windows用のソリューションを.NET SDK 10.0.401でReleaseビルドし、同梱コンパイラでもビルドとNazunaのテストを確認した。
+
 ## Windowsの変換ブローカー、文脈補正、設定画面（2026-12-24）
 
 NativeBroker.csでキー処理と再変換、パイプの読み書きを分離した。ContextAssistConverter.csでライブ変換と確定変換の順位計算、重複リクエストの抑止、キャッシュの保存を共通化した。ライブ変換は結果を待たず、候補の反映は次回に行う。

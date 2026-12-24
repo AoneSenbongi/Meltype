@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Yukishiro
 //
-// 公開版のリリースから、パッケージマネージャーに出すマニフェストを作る (winget・Scoop・Homebrew)。
-//   node tools/make-manifests.mjs <版> <Windows の zip> [Mac の zip] [Windows のインストーラー (setup.exe)]
-//   例: node tools/make-manifests.mjs 1.2.0 dist/Meltype-1.2.0-windows.zip dist/Meltype-1.2.0-mac.zip dist/Meltype-1.2.0-setup.exe
+// 公開版のリリースから、パッケージマネージャーに出すマニフェストを作る (winget・Scoop)。
+//   node tools/make-manifests.mjs <版> <Windows の zip> [Windows のインストーラー (setup.exe)]
+//   例: node tools/make-manifests.mjs 1.2.0 dist/Meltype-1.2.0-windows.zip dist/Meltype-1.2.0-setup.exe
 // zip・setup.exe は GitHub のリリース (v<版>) に同じ名前で上げたもの。SHA-256 をここで計算する。
 // winget はインストーラー (setup.exe) があればそれを使う (Meltype IME・起動時の起動・Meltype の自動更新と同じ場所に入る: issue #367)。
 // できたものは dist/manifests/ に置く。出し方は docs/RELEASE.md。
@@ -13,9 +13,8 @@ import path from 'node:path';
 
 const [version, windowsZip, ...rest] = process.argv.slice(2);
 const windowsSetup = rest.find(file => file.endsWith('-setup.exe'));
-const macZip = rest.find(file => file.endsWith('.zip'));
 if (!version || !windowsZip) {
-  console.error('使い方: node tools/make-manifests.mjs <版> <Windows の zip> [Mac の zip] [Windows の setup.exe]');
+  console.error('使い方: node tools/make-manifests.mjs <版> <Windows の zip> [Windows の setup.exe]');
   process.exit(1);
 }
 const repo = 'https://github.com/yksr-melt/Meltype';
@@ -106,28 +105,3 @@ Tags:
 ManifestType: defaultLocale
 ManifestVersion: 1.6.0
 `);
-
-// --- Homebrew (自分の tap yksr-melt/homebrew-tap に置く想定) ---
-if (macZip) {
-  const macName = path.basename(macZip);
-  write('homebrew/Casks/meltype.rb', `cask "meltype" do
-  version "${version}"
-  sha256 "${sha256(macZip)}"
-
-  url "${release}/${macName.replace(version, '#{version}')}"
-  name "Meltype"
-  desc "${description}"
-  homepage "${repo}"
-
-  depends_on macos: ">= :ventura"
-  depends_on arch: :arm64
-
-  input_method "Meltype-mac/Meltype.app"
-
-  caveats <<~EOS
-    ログアウトしてログインし直してから、システム設定 → キーボード → 入力ソース →「編集…」→「+」→ 日本語 → Meltype を追加してください。
-    Meltype for Mac はプレビュー版です。
-  EOS
-end
-`);
-}

@@ -13,11 +13,8 @@
 
 | フォルダー | 中身 |
 |---|---|
-| `src/Meltype.Core/` | OS に依存しない部分 (Windows・Mac・Linux 共通)。英語 / 日本語の判定・ローマ字・変換ボックスの中身・辞書・学習・設定 |
+| `src/Meltype.Core/` | OS に依存しない部分 (Windows 版の共通コア)。英語 / 日本語の判定・ローマ字・変換ボックスの中身・辞書・学習・設定 |
 | `src/Meltype/` | Windows 版 (キーボードフック・変換ボックスの画面・Microsoft IME の変換エンジン・IMM32 / TSF・UI Automation・スペルチェッカー・トレイ) |
-| `src/Meltype.Mac.Native/` | Mac 版の IME から呼ぶ C の関数 (Meltype.Core を NativeAOT で dylib にする) |
-| `mac/` | Mac 版の IME (Swift、Input Method Kit。漢字変換は azooKey) |
-| `linux/` | Linux 版 (IBus・fcitx5 のエンジン) |
 | `native/` | Meltype IME (Windows の TSF の DLL) と Mozc のヘルパー |
 | `src/Meltype.Core.Tests/` | 共通部分のテスト (判定・入力セッション・変換ボックス・学習・品質テスト)。Mac・Linux でも動く |
 | `src/Meltype.Tests/` | Windows 版のテストと調査用の道具 (共通部分のテストもまとめて流す) |
@@ -52,15 +49,6 @@ powershell -ExecutionPolicy Bypass -File .\Uninstall-Meltype.ps1 -RemoveData # �
 - .NET 10 SDK
 - Microsoft IME (漢字変換に使います)
 - Meltype IME も入れるときは、Visual Studio Build Tools の「C++ によるデスクトップ開発」(MSVC と Windows SDK)。無ければ Meltype IME を入れずに続けます (ARM64 では入れません)
-
-<br>
-
-<a name="maclinux-でビルドする"></a>
-<img src="images/headings/development/03.svg" alt="Mac・Linux でビルドする" height="53"><br>
-
-
-- Mac 版: [MAC-CLI.md](MAC-CLI.md)
-- Linux 版 (WSL を含む): [WSL.md](WSL.md)
 
 <br>
 

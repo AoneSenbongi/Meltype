@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
 $root=Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-foreach($name in @('Meltype.Core','Meltype.Mac.Native','Meltype.Core.Tests','Meltype','Meltype.Tests')) {
+foreach($name in @('Meltype.Core','Meltype.Core.Tests','Meltype','Meltype.Tests')) {
     $assembly=[Reflection.Assembly]::LoadFrom((Join-Path $root ('experimental-build/'+$name+'.dll')))
 }
 $runner=$assembly.GetType('Meltype.Tests.TestRunner').GetMethod('Main')

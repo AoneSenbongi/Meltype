@@ -1,25 +1,16 @@
-<p align="center">
-  <img src="docs/images/logo.png" width="340" alt="Meltype"><br>
-  <sub>Logo by <a href="https://github.com/Crysta1221">@Crysta1221</a></sub>
-</p>
+# Meltype Native for Windows
 
-<h1 align="center">Meltype Native for Windows</h1>
+Google 日本語入力のユーザー辞書や学習履歴をそのまま使える、[Meltype](https://github.com/yksr-melt/Meltype) の非公式 Windows 版です。
 
-<p align="center">
-  <strong>日本語と英語を切り替えずに入力。いつもの Google 日本語入力の辞書が使えます。</strong><br>
-  Windows 10 / 11（x64）向けの <a href="https://github.com/yksr-melt/Meltype">Meltype</a> 非公式フォークです。
-</p>
+**[Windows 10 / 11（x64）版をダウンロード](https://github.com/AoneSenbongi/Meltype/releases/latest)**　 [インストール](#インストール) · [基本操作](#基本操作) · [設定と更新](#設定と更新)
 
-<p align="center">
-  <a href="https://github.com/AoneSenbongi/Meltype/releases/latest"><b>最新版をダウンロード</b></a>　·　
-  <a href="#インストール">インストール</a>　·　
-  <a href="#基本操作">基本操作</a>　·　
-  <a href="#設定と更新">設定と更新</a>
-</p>
+## 「荷台」が候補に出てこないとき
 
-![日英混在の変換例。kyouha google de kensaku → 今日はgoogleで検索。ローマ字補正の例。onegaishimsu → お願いします。](docs/images/native-typing.svg)
+「に」と「だい」に分かれていたら、「に」を選んで <kbd>Shift</kbd> + <kbd>→</kbd> で「にだい」まで広げます。
 
-英単語は英字のまま残し、日本語の部分を変換します。下の例では、PC 内で動く zenz がローマ字の打ち間違いを補正しています。変換結果は文脈や辞書によって変わります。
+![「に」だけを選択 → Shift と右矢印で「にだい」に広げる → Space で「荷台」を選ぶ](docs/images/native-segment.svg)
+
+区切りを変えると、選んだ範囲で Google 日本語入力から候補を取り直します。 英語と判定された部分も、日本語の読みがあれば同じ操作で変換し直せます。
 
 ## インストール
 
@@ -33,15 +24,15 @@
 
 ## 基本操作
 
-### 欲しい候補が出ないときは、区切りを変える
+### 日英混在とローマ字の補正
 
-「に」と「だい」に分かれて「荷台」が出ないときは、「に」を選んで <kbd>Shift</kbd> + <kbd>→</kbd> で範囲を広げます。
+![日英混在の変換例。kyouha google de kensaku → 今日はgoogleで検索。ローマ字補正の例。onegaishimsu → お願いします。](docs/images/native-typing.svg)
 
-![に｜だい → にだい → 荷台。範囲を広げると Google 日本語入力から候補を取得し直します。](docs/images/native-2-boundary.svg)
+英単語は英字のまま残し、日本語の部分を変換します。下の例では、PC 内で動く zenz がローマ字の打ち間違いを補正しています。変換結果は文脈や辞書によって変わります。
 
 ### 丸括弧の中から外へ移動する
 
-入力設定で全角の丸括弧と、確定後にカーソルを内側へ移す設定を有効にします。図のピンクの縦線がカーソルです。
+入力設定で全角の丸括弧と、確定後にカーソルを内側へ移す設定を有効にします。図のオレンジの縦線がカーソルです。
 
 ![（│）で Enter を押すと ()│ に変わります。中に「今日」を入力して確定すると（今日）│になります。](docs/images/native-parentheses.svg)
 

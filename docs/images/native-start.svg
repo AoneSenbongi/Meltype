@@ -2,26 +2,26 @@
 <title id="title">導入の3ステップ</title>
 <desc id="desc">Google日本語入力、Meltypeの順に導入し、メモ帳で変換を確認。</desc>
 <g font-family="Yu Gothic, Meiryo, Noto Sans JP, sans-serif">
-<rect x="0" y="0" width="960" height="239" rx="24" fill="#edf6fc"/>
-<rect x="18" y="18" width="284" height="203" rx="20" fill="white"/>
-<rect x="135" y="35" width="50" height="50" rx="25" fill="#1667aa"/>
+<rect x="0" y="0" width="960" height="239" rx="14" fill="#edf2ef"/>
+<rect x="18" y="18" width="284" height="203" rx="8" fill="white"/>
+<rect x="135" y="35" width="50" height="50" rx="25" fill="#00694f"/>
 <text x="160" y="69" text-anchor="middle" font-size="26" font-weight="600" fill="white">1</text>
-<text x="160" y="122" text-anchor="middle" font-size="25" font-weight="600" fill="#193553">Google日本語入力</text>
-<text x="160" y="162" text-anchor="middle" font-size="21" font-weight="600" fill="#1667aa">先にインストール</text>
-<text x="160" y="196" text-anchor="middle" font-size="19" font-weight="500" fill="#193553">日本語が打てれば準備完了</text>
-<path d="M312 111l9 9 -9 9" stroke="#1667aa" stroke-width="4" fill="none"/>
-<rect x="338" y="18" width="284" height="203" rx="20" fill="white"/>
-<rect x="455" y="35" width="50" height="50" rx="25" fill="#1667aa"/>
+<text x="160" y="122" text-anchor="middle" font-size="25" font-weight="600" fill="#182725">Google日本語入力</text>
+<text x="160" y="162" text-anchor="middle" font-size="21" font-weight="600" fill="#00694f">先にインストール</text>
+<text x="160" y="196" text-anchor="middle" font-size="19" font-weight="500" fill="#182725">日本語が打てれば準備完了</text>
+<path d="M312 111l9 9 -9 9" stroke="#00694f" stroke-width="4" fill="none"/>
+<rect x="338" y="18" width="284" height="203" rx="8" fill="white"/>
+<rect x="455" y="35" width="50" height="50" rx="25" fill="#00694f"/>
 <text x="480" y="69" text-anchor="middle" font-size="26" font-weight="600" fill="white">2</text>
-<text x="480" y="122" text-anchor="middle" font-size="25" font-weight="600" fill="#193553">Meltype</text>
-<text x="480" y="162" text-anchor="middle" font-size="21" font-weight="600" fill="#1667aa">Setup.exe を開く</text>
-<text x="480" y="196" text-anchor="middle" font-size="19" font-weight="500" fill="#193553">管理者確認で「はい」</text>
-<path d="M632 111l9 9 -9 9" stroke="#1667aa" stroke-width="4" fill="none"/>
-<rect x="658" y="18" width="284" height="203" rx="20" fill="white"/>
-<rect x="775" y="35" width="50" height="50" rx="25" fill="#1667aa"/>
+<text x="480" y="122" text-anchor="middle" font-size="25" font-weight="600" fill="#182725">Meltype</text>
+<text x="480" y="162" text-anchor="middle" font-size="21" font-weight="600" fill="#00694f">Setup.exe を開く</text>
+<text x="480" y="196" text-anchor="middle" font-size="19" font-weight="500" fill="#182725">管理者確認で「はい」</text>
+<path d="M632 111l9 9 -9 9" stroke="#00694f" stroke-width="4" fill="none"/>
+<rect x="658" y="18" width="284" height="203" rx="8" fill="white"/>
+<rect x="775" y="35" width="50" height="50" rx="25" fill="#00694f"/>
 <text x="800" y="69" text-anchor="middle" font-size="26" font-weight="600" fill="white">3</text>
-<text x="800" y="122" text-anchor="middle" font-size="25" font-weight="600" fill="#193553">入力を確認</text>
-<text x="800" y="162" text-anchor="middle" font-size="21" font-weight="600" fill="#1667aa">メモ帳で「きょう」</text>
-<text x="800" y="196" text-anchor="middle" font-size="19" font-weight="500" fill="#193553">Space で「今日」を選ぶ</text>
+<text x="800" y="122" text-anchor="middle" font-size="25" font-weight="600" fill="#182725">入力を確認</text>
+<text x="800" y="162" text-anchor="middle" font-size="21" font-weight="600" fill="#00694f">メモ帳で「きょう」</text>
+<text x="800" y="196" text-anchor="middle" font-size="19" font-weight="500" fill="#182725">Space で「今日」を選ぶ</text>
 </g>
 </svg>

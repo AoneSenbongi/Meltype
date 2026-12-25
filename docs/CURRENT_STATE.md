@@ -8,7 +8,11 @@ Setup、配布フォルダー、転送用 ZIP を Microsoft Defender で検査�
 
 Windows 10 x64 で .NET 10 の Release ビルドは警告・エラーともに0件。Core 625件、Windows固有の57件、配布用DLLのTSF入力テスト15件が通過した。ローカルではクリップボードを使う2件を除外した。実モデルでNazunaの候補順位とZenzaiの変換、ブローカーの異常終了後の再起動、更新失敗時の復旧を確認した。
 
-MSVC 19.44 と Windows SDK 10.0.26100.0 をユーザー用に配置し、VCINSTALLDIR から参照した。旧TIPのx64・x86ビルドと、dumpbin による変換補助の依存関係検査に合格した。常駐側のNazuna・Zenzaiのランタイム3件は2.1.2と同じ。別プロセスで動くローマ字補正用のzenzはVisual C++のDLL 5件を同梱し、実際に5件を読み込んで推論することを確認した。管理画面のUTF-8 BOMを復元し、Windows PowerShell 5.1でも構文エラーがないことを確認した。LINEとDiscordの括弧内確定は未解決。
+MSVC 19.44 と Windows SDK 10.0.26100.0 をユーザー用に配置し、VCINSTALLDIR から参照した。旧TIPのx64・x86ビルドと、dumpbin による変換補助の依存関係検査に合格した。常駐側のNazuna・Zenzaiのランタイム3件は2.1.2と同じ。別プロセスで動くローマ字補正用のzenzはVisual C++のDLL 5件を同梱し、実際に5件を読み込んで推論することを確認した。管理画面のUTF-8 BOMを復元し、Windows PowerShell 5.1でも構文エラーがないことを確認した。LINEとDiscordで、括弧内の文字を確定してもカーソルが外へ移動しない問題の解消は未確認。
+
+Windows 10 x64 で 2.1.3-rc.9 から公開版へ更新した。Setup の終了コードは0で、Windows の再起動は不要だった。展開した812件、登録先の24件、Nazuna と Zenzai の関連ファイル77件を配布元と照合した。入力設定とユーザーデータの確認対象6件は内容が一致し、自動起動の設定も4項目の値が一致した。
+
+新規プロセスで COM 経由の入力 DLL の読み込みを確認した。登録先の DLL で TSF 入力テスト15件が通過した。変換ブローカーと補正サーバーの起動を確認した。補正サーバーは同梱の Visual C++ ランタイム5件を読み込んだ。更新先のモデルで Nazuna の候補順位と Zenzai の「きょうははれ」から「今日は晴れ」への変換を確認した。
 
 ## Windows版フォークの対象範囲（2026-12-24）
 
@@ -29,11 +33,11 @@ NativeBroker.csでキー処理と再変換、パイプの読み書きを分離�
 ## Windowsの入力処理（2026-12-24）
 
 NativeTextService.cppで選択範囲とフォーカスの取得、修飾キー判定、入力モードの同期、変換結果の反映を共通化。再変換と英字の自動判定で文字を読み取る処理を、置換前の検証と復元処理の近くに配置した。候補の再評価タイマーはApplyで一度だけ設定する。
-848a93d9と整理後のDLLを隔離した環境で比較した。Prerelease、UpstreamFeatures、ModeButton、CandidateRefresh、CandidatePlacement、ローカルZenzを使う文脈評価の6種類がすべて通過し、出力も一致した。PCへの適用と実アプリでの動作確認は未実施。
+848a93d9と整理後のDLLを隔離した環境で比較した。Prerelease、UpstreamFeatures、ModeButton、CandidateRefresh、CandidatePlacement、ローカルZenzを使う文脈評価の6種類がすべて通過し、出力も一致した。
 
 ## Windowsの括弧処理（2026-12-24）
 
-NativeTextService.cppに括弧の追跡、文字列の確定、空のペアの置換、遅延移動をまとめた。操作仕様は維持。稼働版rc.9と整理後のDLLでTest-NativePrerelease.ps1の15件が通過し、出力が一致した。整理後のDLLは未適用で、実アプリでは未検証。
+NativeTextService.cppに括弧の追跡、文字列の確定、空のペアの置換、遅延移動をまとめた。操作仕様は維持。稼働版rc.9と整理後のDLLでTest-NativePrerelease.ps1の15件が通過し、出力が一致した。
 通常のTSF経路ではPrepareExit失敗時も追跡が終了し、空の丸括弧の置換後にカーソル移動が失敗してもEnterを消費する。LINEは再起動後にrc.9を読み込んだが、確定後にカーソルが内側に残る原因は未特定。
 
 ## Chromiumの括弧内確定（2026-12-21）

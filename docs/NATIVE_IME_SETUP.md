@@ -16,7 +16,7 @@
 
 旧TIPのビルドと変換補助の配布準備にはMSVCが必要です。開発者コマンドプロンプトで設定した `VCINSTALLDIR`（Visual Studio の `VC` フォルダー）を優先し、未設定なら `vswhere.exe` で検索します。旧TIPではWindows SDKと `Auxiliary\Build\vcvarsall.bat`、変換補助では `dumpbin.exe` とx64の再頒布用ランタイムを使います。
 
-文脈補助 (Nazuna / Zenzai) も使う場合は、ビルド前に`native\nazuna\Get-Nazuna.ps1`と`native\zenzai\Get-Zenzai.ps1`を実行する。llama.cpp・モデル・Visual C++のランタイムを`native\<名前>\bin`へ置くと、Native試作の`tools\native-ime\Build-Package.ps1`が常駐の読み込む`experimental-build\nazuna`と`experimental-build\nzenzai`へ入れる。取得していない場合は警告だけを出し、Googleの変換だけで動く。どちらを使うかは設定「変換の補助」で選ぶ (既定はNazuna)。通常版の配布ZIPを作るルートの`Build-Package.ps1`は、`app\nazuna`と`app\zenzai`へ入れる。
+文脈補助 (Nazuna / Zenzai) も使う場合は、ビルド前に`native\nazuna\Get-Nazuna.ps1`と`native\zenzai\Get-Zenzai.ps1`を実行する。llama.cpp・モデル・Visual C++のランタイムを`native\<名前>\bin`へ置くと、Native試作の`tools\native-ime\Build-Package.ps1`が常駐の読み込む`experimental-build\nazuna`と`experimental-build\nzenzai`へ入れる。取得していない場合は警告だけを出し、Googleの変換だけで動く。管理画面の「変換補助」で「なし」（初期設定）、Zenzai、Nazuna から選ぶ。通常版の配布ZIPを作るルートの`Build-Package.ps1`は、`app\nazuna`と`app\zenzai`へ入れる。
 
 1. リポジトリのルートで次を実行する。パスは自分の環境に合わせる。
 

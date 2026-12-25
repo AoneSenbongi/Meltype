@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 230" width="880" height="230" role="img" aria-labelledby="title desc">
+  <title id="title">日本語と英語を続けて入力する</title>
+  <desc id="desc">kyouha、google、de、kensaku の順に入力すると、google は英字のまま、前後は「今日は」「で検索」に変換されます。</desc>
+  <rect width="880" height="230" fill="#fff"/>
+  <g font-family="BIZ UDGothic, Yu Gothic, Meiryo, Noto Sans CJK JP, sans-serif">
+  <text x="24" y="55" fill="#526175" font-size="22" font-weight="600" text-anchor="start">入力</text>
+  <text x="24" y="193" fill="#526175" font-size="22" font-weight="600" text-anchor="start">変換例</text>
+  <path d="M170 77H316 C316 114 340 106 340 141H218 C218 106 170 114 170 77Z" fill="#edf0f5"/>
+  <path d="M170 77H316M218 141H340" stroke="#93a2b7" stroke-width="2.5" fill="none"/>
+  <text x="168" y="57" fill="#182435" font-size="42" font-weight="600" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" textLength="150" lengthAdjust="spacingAndGlyphs">kyouha</text>
+  <text x="216" y="196" fill="#182435" font-size="42" font-weight="600" text-anchor="start" textLength="126" lengthAdjust="spacingAndGlyphs">今日は</text>
+  <path d="M320 77H466 C466 114 496 106 496 141H344 C344 106 320 114 320 77Z" fill="#cfdefe"/>
+  <path d="M320 77H466M344 141H496" stroke="#174fc9" stroke-width="2.5" fill="none"/>
+  <text x="318" y="57" fill="#174fc9" font-size="42" font-weight="600" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" textLength="150" lengthAdjust="spacingAndGlyphs">google</text>
+  <text x="342" y="196" fill="#174fc9" font-size="42" font-weight="600" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" textLength="156" lengthAdjust="spacingAndGlyphs">google</text>
+  <path d="M470 77H516 C516 114 538 106 538 141H500 C500 106 470 114 470 77Z" fill="#edf0f5"/>
+  <path d="M470 77H516M500 141H538" stroke="#93a2b7" stroke-width="2.5" fill="none"/>
+  <text x="468" y="57" fill="#182435" font-size="42" font-weight="600" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" textLength="50" lengthAdjust="spacingAndGlyphs">de</text>
+  <text x="498" y="196" fill="#182435" font-size="42" font-weight="600" text-anchor="start" textLength="42" lengthAdjust="spacingAndGlyphs">で</text>
+  <path d="M520 77H691 C691 114 622 106 622 141H542 C542 106 520 114 520 77Z" fill="#edf0f5"/>
+  <path d="M520 77H691M542 141H622" stroke="#93a2b7" stroke-width="2.5" fill="none"/>
+  <text x="518" y="57" fill="#182435" font-size="42" font-weight="600" text-anchor="start" font-family="Consolas, DejaVu Sans Mono, monospace" textLength="175" lengthAdjust="spacingAndGlyphs">kensaku</text>
+  <text x="540" y="196" fill="#182435" font-size="42" font-weight="600" text-anchor="start" textLength="84" lengthAdjust="spacingAndGlyphs">検索</text>
+  </g>
+</svg>

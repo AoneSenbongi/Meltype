@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 297" width="880" height="297" role="img" aria-labelledby="title desc">
+  <title id="title">変換する範囲を広げる</title>
+  <desc id="desc">青い下線が選択中の文節です。「に」から「にだい」まで広げて「荷台」を選びます。</desc>
+  <rect width="880" height="297" fill="#fff"/>
+  <g font-family="BIZ UDGothic, Yu Gothic, Meiryo, Noto Sans CJK JP, sans-serif">
+  <text x="23" y="50" fill="#182435" font-size="25" font-weight="700" text-anchor="start">変換中</text>
+  <text x="23" y="82" fill="#526175" font-size="19" font-weight="500" text-anchor="start">「に」だけを選択</text>
+  <text x="476" y="63" fill="#526175" font-size="34" font-weight="500" text-anchor="end">トラックの</text>
+  <rect x="484" y="29" width="36" height="44" fill="#e1eaff"/>
+  <text x="484" y="64" fill="#174fc9" font-size="36" font-weight="700" text-anchor="start">に</text>
+  <path d="M484 74h36" stroke="#174fc9" stroke-width="4" fill="none"/>
+  <text x="520" y="64" fill="#182435" font-size="36" font-weight="500" text-anchor="start">だい</text>
+  <path d="M522 74h70" stroke="#182435" stroke-width="1.5" fill="none"/>
+  <text x="597" y="63" fill="#526175" font-size="34" font-weight="500" text-anchor="start">に積む</text>
+  <path d="M22 99H858" stroke="#dce2eb" stroke-width="1" fill="none"/>
+  <text x="23" y="149" fill="#182435" font-size="25" font-weight="700" text-anchor="start">Shift + →</text>
+  <text x="23" y="181" fill="#526175" font-size="19" font-weight="500" text-anchor="start">「にだい」まで広げる</text>
+  <text x="476" y="162" fill="#526175" font-size="34" font-weight="500" text-anchor="end">トラックの</text>
+  <rect x="484" y="128" width="108" height="44" fill="#e1eaff"/>
+  <text x="484" y="163" fill="#174fc9" font-size="36" font-weight="700" text-anchor="start">にだい</text>
+  <path d="M484 173h108" stroke="#174fc9" stroke-width="4" fill="none"/>
+  <text x="597" y="162" fill="#526175" font-size="34" font-weight="500" text-anchor="start">に積む</text>
+  <path d="M22 198H858" stroke="#dce2eb" stroke-width="1" fill="none"/>
+  <text x="23" y="248" fill="#182435" font-size="25" font-weight="700" text-anchor="start">Space</text>
+  <text x="23" y="280" fill="#526175" font-size="19" font-weight="500" text-anchor="start">「荷台」を選ぶ</text>
+  <text x="476" y="261" fill="#526175" font-size="34" font-weight="500" text-anchor="end">トラックの</text>
+  <text x="484" y="262" fill="#174fc9" font-size="36" font-weight="700" text-anchor="start">荷台</text>
+  <path d="M484 272h72" stroke="#174fc9" stroke-width="4" fill="none"/>
+  <text x="561" y="261" fill="#526175" font-size="34" font-weight="500" text-anchor="start">に積む</text>
+  </g>
+</svg>

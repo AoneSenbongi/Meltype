@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 270" width="880" height="270" role="img" aria-labelledby="title desc">
+  <title id="title">Enter を押したときのカーソル位置</title>
+  <desc id="desc">赤い線がカーソルです。空のときだけ半角になり、文字があれば全角のまま、どちらも閉じ括弧の後ろへ移動します。</desc>
+  <rect width="880" height="270" fill="#fff"/>
+  <g font-family="BIZ UDGothic, Yu Gothic, Meiryo, Noto Sans CJK JP, sans-serif">
+  <text x="275" y="35" fill="#526175" font-size="20" font-weight="600" text-anchor="middle">確定前</text>
+  <text x="668" y="35" fill="#526175" font-size="20" font-weight="600" text-anchor="middle">確定後</text>
+  <path d="M22 54H858M22 162H858" stroke="#dce2eb" stroke-width="1" fill="none"/>
+  <text x="22" y="114" fill="#182435" font-size="21" font-weight="600" text-anchor="start">空のまま</text>
+  <text x="467" y="103" fill="#526175" font-size="22" font-weight="600" text-anchor="middle" font-family="Consolas, DejaVu Sans Mono, monospace">Enter</text>
+  <path d="M417 118h100l-8 -7m8 7 -8 7" stroke="#526175" stroke-width="1.8" fill="none"/>
+  <path d="M262 85q-21 21 0 42" stroke="#182435" stroke-width="3.4" fill="none"/>
+  <path d="M288 85q21 21 0 42" stroke="#182435" stroke-width="3.4" fill="none"/>
+  <path d="M275 81v51" stroke="#ce3a20" stroke-width="3.5" fill="none"/>
+  <path d="M664 85q-12 21 0 42" stroke="#182435" stroke-width="3.4" fill="none"/>
+  <path d="M672 85q12 21 0 42" stroke="#182435" stroke-width="3.4" fill="none"/>
+  <path d="M686 81v51" stroke="#ce3a20" stroke-width="3.5" fill="none"/>
+  <text x="22" y="224" fill="#182435" font-size="21" font-weight="600" text-anchor="start">文字あり</text>
+  <text x="467" y="213" fill="#526175" font-size="22" font-weight="600" text-anchor="middle" font-family="Consolas, DejaVu Sans Mono, monospace">Enter</text>
+  <path d="M417 228h100l-8 -7m8 7 -8 7" stroke="#526175" stroke-width="1.8" fill="none"/>
+  <text x="275" y="232" fill="#182435" font-size="43" font-weight="500" text-anchor="middle">今日</text>
+  <path d="M217 195q-21 21 0 42" stroke="#182435" stroke-width="3.4" fill="none"/>
+  <path d="M333 195q21 21 0 42" stroke="#182435" stroke-width="3.4" fill="none"/>
+  <path d="M320 191v51" stroke="#ce3a20" stroke-width="3.5" fill="none"/>
+  <text x="668" y="232" fill="#182435" font-size="43" font-weight="500" text-anchor="middle">今日</text>
+  <path d="M610 195q-21 21 0 42" stroke="#182435" stroke-width="3.4" fill="none"/>
+  <path d="M726 195q21 21 0 42" stroke="#182435" stroke-width="3.4" fill="none"/>
+  <path d="M747 191v51" stroke="#ce3a20" stroke-width="3.5" fill="none"/>
+  </g>
+</svg>

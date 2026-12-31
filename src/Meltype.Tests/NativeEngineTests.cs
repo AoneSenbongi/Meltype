@@ -23,7 +23,9 @@ internal static class NativeEngineTests
     {
         Assert.Equal("CoreV2", (new InputPreferences { ConversionEngine = "CoreV2" }).Validate().ConversionEngine);
         var detector = CompositionDetector.CreateNative();
-        var mixed = detector.Segment([], "kyouhagoogledekensaku", final: true);
+        var text = new CompositionText(detector);
+        foreach (var c in "kyouhagoogledekensaku") text.Append(c);
+        var mixed = text.ConversionSegments();
         Assert.Equal("きょうはgoogleでけんさく", string.Concat(mixed.Select(s => s.IsEnglish ? s.Raw : s.Kana)));
         using var engine = new NativeEngineConverter("CoreV2", false, () => false);
         Assert.Equal("日本語", engine.Convert("にほんご"));
@@ -31,6 +33,36 @@ internal static class NativeEngineTests
         Assert.Equal("にほんご", engine.Reading("日本語"));
         var parts = engine.ConvertClauses("きょうはいいてんき")!;
         Assert.Equal("きょうはいいてんき", string.Concat(parts.Select(c => c.Reading)));
+    }
+
+    [Test]
+    public static void NativeEngine_CoreV2Sokuon()
+    {
+        var text = new CompositionText(CompositionDetector.CreateNative());
+        foreach (var (keys, expected) in new[] {
+            ("yatte", "やって"), ("atte", "あって"), ("nacchau", "なっちゃう"),
+            ("natchau", "なっちゃう"), ("kitte", "きって"), ("matte", "まって"), ("gakkou", "がっこう"),
+            ("kekka", "けっか"), ("zasshi", "ざっし"), ("ippai", "いっぱい"),
+            ("konnichihayatte", "こんにちはやって"), ("googledeyatte", "googleでやって"),
+            ("apple", "apple"), ("coffee", "coffee"), ("github", "github"), ("nihongo", "にほんご"), ("nihon", "にほん")
+        })
+        {
+            text.Clear();
+            foreach (var c in keys) text.Append(c);
+            Assert.Equal(expected, text.Display(final: true), keys);
+            Assert.Equal(keys, string.Concat(text.Segments().Select(s => s.Raw)), keys);
+        }
+        text.Clear();
+        foreach (var (key, expected) in new[] { ('y', "y"), ('a', "や"), ('t', "やt"), ('t', "やっt"), ('e', "やって") })
+        {
+            text.Append(key);
+            Assert.Equal(expected, text.Display(final: false));
+        }
+        text.RemoveLast();
+        Assert.Equal("やっ", text.Display(final: false));
+        text.Append('t');
+        text.Append('a');
+        Assert.Equal("やった", text.Display(final: true));
     }
 
     [Test]

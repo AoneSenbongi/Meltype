@@ -167,7 +167,8 @@ public sealed partial class CompositionDetector
             return [new CompositionSegment(true, "", token)];
         if (nativeV2 is not null && !kanaInput && level == DetectionLevel.Balanced &&
             token.Length is > 0 and <= 256 && token.All(char.IsAsciiLetter))
-            return nativeV2.Split(token, precedingEnglish ?? englishSentence, final, Memory);
+            return nativeV2.Split(token, precedingEnglish ?? englishSentence, Memory,
+                _preparedRawOffsets, _preparedKanaOffsets, _preparedKana);
 
         // A romaji token can cross an English boundary (reflect + sa becomes tsa).
         // Recognize an unambiguous English verb before parsing its Japanese conjugation.

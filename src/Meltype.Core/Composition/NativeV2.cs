@@ -27,21 +27,40 @@ internal sealed class NativeV2
         };
     }
 
-    public IReadOnlyList<CompositionSegment> Split(string raw, bool beforeEnglish, bool final, LanguageMemory? memory)
+    public IReadOnlyList<CompositionSegment> Split(string raw, bool beforeEnglish, LanguageMemory? memory,
+        int[] rawOffsets, int[] kanaOffsets, string preparedKana)
     {
         var words = detector.ReadWords(raw, new DetectionOptions { BeforeEnglish = beforeEnglish },
             memory is null ? null : new Decisions(memory)).Words;
         var result = new List<CompositionSegment>();
-        foreach (var word in words)
+        for (int i = 0; i < words.Count;)
         {
-            var keys = raw[word.Start..word.End];
-            bool latin = word.Kind != SpanKind.Japanese;
+            var word = words[i];
+            var start = word.Start;
+            bool latin = word.Kind is SpanKind.English or SpanKind.Verbatim;
+            var first = i++;
+            // 促音の子音を次の語とまとめて読む。入力途中の子音は表示側が一度だけ足す。
+            if (!latin && word.Reading is null)
+                while (i < words.Count && words[i].Kind == SpanKind.Japanese && words[i].Reading is null) i++;
+            int end = words[i - 1].End;
+            var keys = raw[start..end];
             string kana = "";
-            if (!latin)
+            int complete = Math.Min(end, rawOffsets[^1]);
+            if (!latin && start < complete)
             {
-                var converted = detector.Romaji.Convert(keys.ToLowerInvariant(), final || word.End < raw.Length,
-                    word.LoneNs.Select(n => n - word.Start).ToArray());
-                kana = word.Reading ?? converted.Kana + converted.Pending;
+                if (word.Reading is { } reading)
+                    kana = reading[..Math.Max(0, reading.Length - (end - complete))];
+                else
+                {
+                    var from = Array.BinarySearch(rawOffsets, start);
+                    var to = Array.BinarySearch(rawOffsets, complete);
+                    List<int>? loneNs = null;
+                    for (int j = first; j < i; j++)
+                        foreach (int n in words[j].LoneNs) (loneNs ??= []).Add(n - start);
+                    kana = from >= 0 && to >= 0 && loneNs is null
+                        ? preparedKana[kanaOffsets[from]..kanaOffsets[to]]
+                        : detector.Romaji.Convert(raw.AsSpan(start, complete - start), true, loneNs?.ToArray() ?? []).Kana;
+                }
             }
             if (result.Count > 0 && result[^1].IsEnglish == latin)
             {

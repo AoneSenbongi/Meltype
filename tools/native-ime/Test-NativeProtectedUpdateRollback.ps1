@@ -62,16 +62,22 @@ function Invoke-NativeProtectedDeploy {
 }
 '@.Replace('__PROTECTED__',$actualProtected)
 $eventScript=@'
-param([switch]$NoStartOriginal)
+param([switch]$NoStartOriginal,[int]$KeepResidentId)
 $caseRoot=Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent
 Add-Content (Join-Path $caseRoot 'events.log') '__EVENT__'
+if ('__EVENT__' -eq 'new-start') {
+    Copy-Item (Join-Path $caseRoot 'installed/experimental-build/runtime-path.txt') (Join-Path $caseRoot 'startup-runtime.txt')
+    if ((Get-Content (Join-Path $caseRoot 'mode.txt')) -eq 'StartupFailure') { throw 'fixture startup failure' }
+}
 '@
-foreach($mode in @('Cancel','StartupFailure','RecoveryNeeded')) {
+foreach($mode in @('Cancel','StartupFailure','RecoveryNeeded','Success')) {
  $caseRoot=Join-Path $fixture $mode
  $source=Join-Path $caseRoot 'source';$installed=Join-Path $caseRoot 'installed'
  $sourceScripts=Join-Path $source 'tools/native-ime';$installedScripts=Join-Path $installed 'tools/native-ime'
  $stage=Join-Path $source 'experimental-build/native-ime-package';$package=Join-Path $installed 'experimental-build/old'
  foreach($path in @($sourceScripts,$installedScripts,$stage,$package)){New-Item -ItemType Directory -Path $path -Force|Out-Null}
+ $bundled=Join-Path $source 'runtime/pwsh.exe'
+ New-Item -ItemType File -Path $bundled -Force|Out-Null
  Set-Content (Join-Path $caseRoot 'mode.txt') $mode
  Set-Content (Join-Path $caseRoot 'tag.txt') ''
  $state=@{PackageRoot=$package;UserSid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value;NativeRegistration='User';Portable=$true}
@@ -94,13 +100,23 @@ foreach($mode in @('Cancel','StartupFailure','RecoveryNeeded')) {
  Set-Content (Join-Path $sourceScripts 'Backup-State.ps1') 'Write-Output "fixture backup"'
  Set-Content (Join-Path $sourceScripts 'Set-InstalledNativeAutoStart.ps1') ($eventScript.Replace('__EVENT__','auto-restored'))
  Set-Content (Join-Path $sourceScripts 'Set-NativeShortcuts.ps1') 'param([string]$WorkspaceRoot)'
- Set-Content (Join-Path $sourceScripts 'Start-NativeIme.ps1') ($eventScript.Replace('__EVENT__','new-start')+"`nthrow 'fixture startup failure'")
+ Set-Content (Join-Path $sourceScripts 'Start-NativeIme.ps1') ($eventScript.Replace('__EVENT__','new-start'))
  Set-Content (Join-Path $installedScripts 'Start-NativeIme.ps1') ($eventScript.Replace('__EVENT__','old-start'))
  Set-Content (Join-Path $installedScripts 'Stop-NativeIme.ps1') ($eventScript.Replace('__EVENT__','old-stop'))
  Set-Content (Join-Path $installedScripts 'NativeGuiCommon.ps1') '# old management fixture'
  $oldHash=(Get-FileHash (Join-Path $package 'MeltypeNative64.dll')).Hash
  $failed=$false
- try{& (Join-Path $sourceScripts 'Update-NativeIme.ps1')}catch{$failed=$true;Write-Output ('Injected failure: '+$_.Exception.Message)}
+ try{& (Join-Path $sourceScripts 'Update-NativeIme.ps1') -NoRestartPanel}catch{$failed=$true;Write-Output ('Injected failure: '+$_.Exception.Message)}
+ $active=(Get-Content (Join-Path $installed 'experimental-build/runtime-path.txt') -Raw).Trim()
+ if($mode -in 'StartupFailure','Success'){
+    if((Get-Content (Join-Path $caseRoot 'startup-runtime.txt') -Raw).Trim() -ne $bundled){throw 'New broker started with the old runtime'}
+ }
+ if($mode -eq 'Success'){
+    if($failed -or $active -ne $bundled){throw 'Updated runtime was not retained'}
+    Write-Output 'PASS: update selected the bundled runtime before startup and retained it'
+    continue
+ }
+ if($active -ne $runtime){throw 'Rollback did not restore the previous runtime'}
  if(-not $failed){throw 'Injected update failure was ignored'}
  $restored=Get-Content $stateFile -Raw|ConvertFrom-Json
  if($restored.PackageRoot -ne $package -or $restored.NativeRegistration -ne 'User'){throw 'Old installation state was not restored'}

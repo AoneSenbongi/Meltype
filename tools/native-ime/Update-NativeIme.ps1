@@ -32,12 +32,16 @@ $autoEnabled = $runProperties -and $runProperties.PSObject.Properties['MeltypeNa
 if ($package -eq $stage) { throw 'Cannot update directly from installed files.' }
 $runtimeFile = Join-Path $context.Root 'experimental-build/runtime-path.txt'
 $runtime = (Get-Content -LiteralPath $runtimeFile -Raw).Trim()
+$bundledRuntime = Join-Path $workspace 'runtime/pwsh.exe'
+$changeRuntime = [IO.File]::Exists($bundledRuntime) -and $runtime -ne $bundledRuntime
 & $runtime -NoProfile -File (Join-Path $PSScriptRoot 'Backup-State.ps1')
 if ($LASTEXITCODE -ne 0) { throw 'Backup failed. Update stopped.' }
 $backup = Join-Path $context.Root ('backups/version-update-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 New-Item -ItemType Directory -Path $backup -Force | Out-Null
 $updates = @('Meltype.Core.dll','Meltype.dll','NativeBroker.cs')
 foreach ($name in $updates) { Copy-Item -LiteralPath (Join-Path $package $name) -Destination (Join-Path $backup $name) }
+$runtimeBackup = Join-Path $backup 'runtime-path.txt'
+if ($changeRuntime) { Copy-Item -LiteralPath $runtimeFile -Destination $runtimeBackup }
 $keepResidentId = Get-NativeCompanionId
 & (Join-Path $context.Scripts 'Stop-NativeIme.ps1') -NoStartOriginal
 $pidFile = Join-Path $context.Root 'experimental-build/native-broker.pid'
@@ -84,6 +88,7 @@ try {
     $context.State | Add-Member NoteProperty SearchPackage (Get-NativeSearchPackageName) -Force
     $context.State | Add-Member NoteProperty NativeVersion '2.2.0' -Force
     $context.State | ConvertTo-Json | Set-Content (Join-Path $context.Root 'experimental-build/native-ime-install.json') -Encoding UTF8
+    if ($changeRuntime) { Set-Content -LiteralPath $runtimeFile -Value $bundledRuntime -Encoding UTF8 }
     if ($autoEnabled) { & (Join-Path $PSScriptRoot 'Set-InstalledNativeAutoStart.ps1') }
     & (Join-Path $PSScriptRoot 'Set-NativeShortcuts.ps1') -WorkspaceRoot $context.Root
     foreach ($model in @('nazuna','zenzai')) {
@@ -101,6 +106,7 @@ try {
     Write-Output 'Updated to Meltype Native Google 2.2.0. Google dictionaries and learning data were preserved. Reopen input applications to load the new native DLL.'
 } catch {
     $failure = $_
+    if ($changeRuntime) { Copy-Item -LiteralPath $runtimeBackup -Destination $runtimeFile -Force }
     if($failure.Exception.Data['NativeRegistrationMayHaveChanged']){$registrationChanged=$true}
     if ($registrationChanged) {
         $oldState=$previousState|ConvertFrom-Json

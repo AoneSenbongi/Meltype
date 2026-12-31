@@ -52,6 +52,11 @@ foreach ($name in @('NativeBroker.cs', 'ContextAssistClient.cs', 'ContextAssistC
     Copy-Item -LiteralPath (Join-Path $workspace "native/tsf/$name") -Destination (Join-Path $stage $name) -Force
 }
 Copy-Item -LiteralPath (Join-Path $workspace 'LICENSE') -Destination (Join-Path $stage 'LICENSE') -Force
+$dic = Join-Path $build 'meltype.dic'
+Copy-Item -LiteralPath $dic -Destination (Join-Path $stage 'meltype.dic') -Force
+Copy-Item -LiteralPath (Join-Path $workspace 'native/mozc/MOZC-UT-NOTICE.txt') -Destination $stage -Force
+Copy-Item -LiteralPath (Join-Path $workspace 'native/mozc/MOZC-LICENSE.txt') -Destination $stage -Force
+$files += @('meltype.dic', 'MOZC-LICENSE.txt', 'MOZC-UT-NOTICE.txt')
 $files += @('NativeBroker.cs', 'ContextAssistClient.cs', 'ContextAssistConverter.cs', 'LICENSE')
 if(Test-Path (Join-Path $workspace 'native/tsf/context-model.json')){
     Copy-Item (Join-Path $workspace 'native/tsf/context-model.json') (Join-Path $stage 'context-model.json') -Force

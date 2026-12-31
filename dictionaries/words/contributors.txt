@@ -1,0 +1,8 @@
+# Meltype 語の辞書: Meltype (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# Meltype のマスコットと、協力してくださった方々 (README) の名前。かな・カタカナのままで出る名前 (しぐれ・あげちゃ・ウパー …) は入れない (issue #156)。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>SPELLING 綴り<Tab>READING 読み …)
+めるちゃん	CLASS NOUN	READING めるちゃん
+くらいど！	CLASS NOUN	READING くらいど
+琴音Link	CLASS PROPER_NOUN	READING ことねりんく
+Ray	CLASS PROPER_NOUN	SPELLING ray	READING れい

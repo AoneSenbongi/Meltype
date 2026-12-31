@@ -1,0 +1,36 @@
+# Meltype 分野の辞書: 麻雀の用語 (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# Mozc (変換エンジン) が出せない麻雀の用語と、日英の判定で英語に取られる用語を手で書いた。Mozc が候補に出せて判定も正しい語 (一翻・立直・四暗刻) は入れない。
+# 人の呼び名と同じ読みの語 (純チャン・嵌張) は、呼び名 (順ちゃん・菅ちゃん) の変換を変えないように入れない。
+# 雀魂の人名・作品の語は wikipedia-mahjongsoul.txt。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>READING 読み …)
+# りゃん の語。Mozc は知っているが、読みが判定の語彙に無いと ryan が人名の Ryan になる (ryanhann → Ryan版)。
+# RARE の読みの重さでは Ryan + 日本語の語に負けるので、RARE を付けない。
+# そのため、人名の Ryan の直後に助詞なしで はん・わん・ぴん・そー で始まる語を打つと りゃん になることがある (ryanhannninn → リャン犯人。ryanhahannninn → Ryanは犯人)
+二翻	CLASS NOUN	READING りゃんはん
+二萬	CLASS NOUN	READING りゃんわん
+二筒	CLASS NOUN	READING りゃんぴん
+二索	CLASS NOUN	READING りゃんそー
+# 役
+一盃口	CLASS NOUN	READING いーぺーこう
+二盃口	CLASS NOUN	READING りゃんぺーこう
+字一色	CLASS NOUN	READING ついーそう
+門前清自摸和	CLASS NOUN	READING めんぜんちんつも RARE
+門前ツモ	CLASS NOUN	READING めんぜんつも RARE
+海底	CLASS NOUN	READING はいてい RARE
+四暗刻単騎	CLASS NOUN	READING すーあんこうたんき RARE
+# 進行・流局
+振聴	CLASS NOUN	READING ふりてん RARE
+向聴数	CLASS NOUN	READING しゃんてんすう RARE
+東南戦	CLASS NOUN	READING とんなんせん RARE
+四風連打	CLASS NOUN	READING すーふーれんだ RARE
+四家立直	CLASS NOUN	READING すーちゃりーち RARE
+四槓散了	CLASS NOUN	READING すーかんさんら RARE
+# 牌・点棒
+字牌	CLASS NOUN	READING じーはい RARE
+待ち牌	CLASS NOUN	READING まちはい RARE
+筋牌	CLASS NOUN	READING すじはい RARE
+連風牌	CLASS NOUN	READING れんぷうはい RARE
+嶺上牌	CLASS NOUN	READING りんしゃんはい RARE
+槓裏	CLASS NOUN	READING かんうら RARE
+千点棒	CLASS NOUN	READING せんてんぼう RARE

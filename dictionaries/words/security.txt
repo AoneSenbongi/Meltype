@@ -1,0 +1,12 @@
+# Meltype 語の辞書: セキュリティ (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# セキュリティの企業、資格の名前。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>SPELLING 綴り<Tab>READING 読み …)
+# 企業・団体
+OffSec	CLASS PROPER_NOUN	SPELLING offsec
+OWASP	CLASS PROPER_NOUN	SPELLING owasp
+# 試験、資格
+OSCP	CLASS PROPER_NOUN	SPELLING oscp
+OSEP	CLASS PROPER_NOUN	SPELLING osep
+OSWE	CLASS PROPER_NOUN	SPELLING oswe
+CISSP	CLASS PROPER_NOUN	SPELLING cissp

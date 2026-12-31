@@ -60,7 +60,7 @@ Google 日本語入力のユーザー辞書や学習履歴をそのまま使え�
 | 更新する | 「最新版を確認」。更新後は入力に使うアプリを完全に終了して開き直す |
 | 通常の Google 日本語入力に戻す | 「停止してGoogleに戻る」 |
 
-変換には Google 日本語入力を使います。管理画面から Microsoft IME に切り替えることもできます。[変換エンジンの違い](docs/NATIVE_ENGINE_MODE.md)
+変換には Google 日本語入力を使います。管理画面の「変換エンジン」で Microsoft IME または Meltype Core V2 に切り替えられます。Core V2 は同梱辞書で変換し、Google 日本語入力の学習履歴は使いません。[変換エンジンの違い](docs/NATIVE_ENGINE_MODE.md)
 
 ## 変換補助
 

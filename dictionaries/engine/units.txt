@@ -1,0 +1,13 @@
+# 数字のすぐ後ろに書く単位 (10mm・5min・50cc)。数字の後ろでは、ローマ字として読めても英字のままにする。
+# 1 文字の単位 (g・m・l など) は、数字の後ろの 1 文字としてどれも読めるので書かない。
+mm cm km nm um mg kg ml dl cc mmhg hpa kpa mpa gpa pa
+ms ns us sec min hr hrs
+hz khz mhz ghz thz
+kb mb gb tb pb kib mib gib tib bps kbps mbps gbps
+px pt em rem dpi ppi fps rpm page pages
+kcal cal kj mj kw mw gw kwh mwh mah wh
+mv kv ma db dba lux lm
+ppm ppb ppt mol mmol
+fl oz lb lbs ft yd mi mph kph kmh
+# 序数 (2nd・3rd)
+st nd rd th

@@ -221,7 +221,7 @@ public static class MeltypeNativeBroker
             var userDictionary = new UserDictionary(Path.Combine(DataDirectory, "userdict.txt"));
             var history = new ConversionHistory(Path.Combine(DataDirectory, "conversions.json"));
             var snippets = new NativeSnippetSession(() => new SnippetStore(Path.Combine(DataDirectory, "snippets.json")), host);
-            var controller = new CompositionController(gate, CompositionDetector.CreateDefault(legacyGoogleConversion: engine == "Google"), assist, host,
+            var controller = new CompositionController(gate, engine == "CoreV2" ? CompositionDetector.CreateNative() : CompositionDetector.CreateDefault(legacyGoogleConversion: engine == "Google"), assist, host,
                 new CompositionOptions { FullWidthCommaPeriod = true, Comma = () => preferences.Current.Comma[0],
                     ContextEvaluator = evaluator, ContextCandidates = converter.CachedCandidates,
                     RomanEvaluator = new NativeContextEvaluator(evaluator, client, () => !host.Private && preferences.Current.ContextAssist == "Nazuna"),

@@ -15,6 +15,11 @@ public sealed class NativeEngineConverter : IKanjiConverter, ILearningConverter,
 
     public NativeEngineConverter(string engine, bool learning, Func<bool> learningEnabled, Func<bool>? fineClauses = null)
     {
+        if (engine == "CoreV2")
+        {
+            _v2 = new NativeV2();
+            return;
+        }
         if (engine != "Microsoft")
         {
             _google = new GoogleImeConverter(learning) { LearningEnabled = learningEnabled, FineClauses = fineClauses ?? (() => false) };
@@ -46,16 +51,25 @@ public sealed class NativeEngineConverter : IKanjiConverter, ILearningConverter,
         });
         return result.Task.GetAwaiter().GetResult();
     }
-    public string? Convert(string reading) => _google is not null
-        ? _google.Convert(reading) : OnMicrosoft(() => _microsoft!.Convert(reading));
-    public IReadOnlyList<ConversionClause>? ConvertClauses(string reading, string? context = null) => _google is not null
-        ? _google.ConvertClauses(reading, context) : OnMicrosoft(() => _microsoft!.ConvertClauses(reading, context));
-    public IReadOnlyList<string> Candidates(string reading) => _google is not null
-        ? _google.Candidates(reading) : OnMicrosoft(() => _candidates!.Get(reading));
+    private readonly NativeV2? _v2;
+
+    public string? Convert(string reading) => _v2 is not null
+        ? string.Concat(_v2.Convert(reading, null).Select(c => c.Text))
+        : _google is not null ? _google.Convert(reading) : OnMicrosoft(() => _microsoft!.Convert(reading));
+
+    public IReadOnlyList<ConversionClause>? ConvertClauses(string reading, string? context = null) =>
+        _v2 is not null ? _v2.Convert(reading, context) : _google is not null
+            ? _google.ConvertClauses(reading, context) : OnMicrosoft(() => _microsoft!.ConvertClauses(reading, context));
+
+    public IReadOnlyList<string> Candidates(string reading) => _v2 is not null
+        ? _v2.Candidates(reading).ToArray() : _google is not null
+            ? _google.Candidates(reading) : OnMicrosoft(() => _candidates!.Get(reading));
+
     public string? Reading(string text)
     {
         if (text.All(c => c is >= 'ぁ' and <= 'ゖ' or >= 'ァ' and <= 'ヶ' or 'ー'))
             return new string(text.Select(c => c is >= 'ァ' and <= 'ヶ' ? (char)(c - 0x60) : c).ToArray());
+        if (_v2 is not null) return _v2.Reading(text);
         EnsureMicrosoft();
         return OnMicrosoft(() => _microsoft!.Reading(text));
     }

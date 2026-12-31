@@ -1,0 +1,333 @@
+# Meltype 分野の辞書: 音楽理論の用語 (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# 和声・終止・旋法・調・対位法・拍子・記譜の用語を手で書いた。
+# 普段の文と読みが重なる用語 (短二度 と 簡単にどうぞ) には RARE を付け、前後の語から選ぶときは dictionaries/special/contexts.txt に書く。
+# Zenzai が間違える用語のうち、Mozc の辞書にある語 (長音階) と、語でない句 (次の和音) は dictionaries/special/zenzai-guesses-wrong.txt に入れる。
+# RARE の用語 (短二度・大楽節・アルト記号 など) を zenzai-guesses-wrong.txt に入れると、普段の文 (大学設備・ある時合格した) を壊す。
+# 次の語は、普段の文を壊すので入れない: 変終止 (編集した)、3拍子 (3秒したら・3秒しがみつく。3拍子の曲 は入れる)、反行 (犯行に使われた)、ワルツ (変わるつもり)、声部進行 (西部侵攻)、男性終止・女性終止 (男性修士)、強進行 (今日進行中)、反行形 (犯行計画)、中強拍 (途中脅迫)、第一転回形 (第一展開計画。に・の の付いた形は zenzai-guesses-wrong.txt に入れる)。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>READING 読み …)
+# 進行
+丸サ	CLASS NOUN	READING まるさ RARE
+# 終止
+全終止	CLASS NOUN	READING ぜんしゅうし RARE
+半終止	CLASS NOUN	READING はんしゅうし RARE
+# 和音・和声
+減七	CLASS NOUN	READING げんしち RARE
+短七	CLASS NOUN	READING たんしち RARE
+長七	CLASS NOUN	READING ちょうしち RARE
+和音	CLASS NOUN	READING わおん RARE
+下属和音	CLASS NOUN	READING かぞくわおん RARE
+付加音	CLASS NOUN	READING ふかおん RARE
+転回形	CLASS NOUN	READING てんかいけい RARE
+サスツー	CLASS NOUN	READING さすつー RARE
+# 非和声音・音階の中の音
+逸音	CLASS NOUN	READING いつおん RARE
+下属音	CLASS NOUN	READING かぞくおん RARE
+上主音	CLASS NOUN	READING じょうしゅおん RARE
+下主音	CLASS NOUN	READING かしゅおん RARE
+# 音階・旋法
+ニロ抜き	CLASS NOUN	READING にろぬき RARE
+固定ド	CLASS NOUN	READING こていど RARE
+音組織	CLASS NOUN	READING おんそしき RARE
+# 調・転調
+# 下属調 は Mozc の辞書にあるので mozc.data に入らない。RARE を外して読み全体の候補に出す (最初の候補は 家族長 のまま)
+下属調	CLASS NOUN	READING かぞくちょう
+関係調	CLASS NOUN	READING かんけいちょう RARE
+移旋	CLASS NOUN	READING いせん RARE
+# 音程・音律
+増一度	CLASS NOUN	READING ぞういちど RARE
+長二度	CLASS NOUN	READING ちょうにど RARE
+短二度	CLASS NOUN	READING たんにど RARE
+減五度	CLASS NOUN	READING げんごど RARE
+増五度	CLASS NOUN	READING ぞうごど RARE
+短九度	CLASS NOUN	READING たんきゅうど RARE
+複音程	CLASS NOUN	READING ふくおんてい RARE
+四分音	CLASS NOUN	READING しぶんおん RARE	READING しぶおん RARE
+# 対位法・楽式
+対旋律	CLASS NOUN	READING たいせんりつ RARE
+答唱	CLASS NOUN	READING とうしょう RARE
+並行五度	CLASS NOUN	READING へいこうごど RARE
+並行八度	CLASS NOUN	READING へいこうはちど RARE
+# 拍子・リズム・音符
+切分音	CLASS NOUN	READING せつぶんおん RARE
+# 楽典・記譜・演奏
+顫音	CLASS NOUN	READING せんおん RARE
+# 編曲のハモり
+主旋	CLASS NOUN	READING しゅせん RARE
+字ハモ	CLASS NOUN	READING じはも RARE
+上ハモ	CLASS NOUN	READING うえはも RARE
+# 数字の後の わおん・わるつ は日英の判定で WAON・war になるので、数字の付いた形も書く
+3和音	CLASS NOUN	READING 3わおん RARE
+4和音	CLASS NOUN	READING 4わおん RARE
+7の和音	CLASS NOUN	READING 7のわおん
+9の和音	CLASS NOUN	READING 9のわおん
+3拍子のワルツ	CLASS NOUN	READING 3びょうしのわるつ
+# 進行・和音・調・音程・拍子などの用語の続き
+クリシェ進行	CLASS NOUN	READING くりしぇしんこう
+アーメン終止	CLASS NOUN	READING あーめんしゅうし
+根音省略形	CLASS NOUN	READING こんおんしょうりゃくけい
+弱進行	CLASS NOUN	READING じゃくしんこう RARE
+小室進行	CLASS NOUN	READING こむろしんこう
+逆循環	CLASS NOUN	READING ぎゃくじゅんかん
+逆循環コード	CLASS NOUN	READING ぎゃくじゅんかんこーど
+逆循環進行	CLASS NOUN	READING ぎゃくじゅんかんしんこう
+ブルース進行	CLASS NOUN	READING ぶるーすしんこう
+ポップパンク進行	CLASS NOUN	READING ぽっぷぱんくしんこう
+五度進行	CLASS NOUN	READING ごどしんこう
+四和音	CLASS NOUN	READING よんわおん RARE
+短三和音	CLASS NOUN	READING たんさんわおん
+減三和音	CLASS NOUN	READING げんさんわおん
+七の和音	CLASS NOUN	READING しちのわおん
+属七	CLASS NOUN	READING ぞくしち RARE
+属和音	CLASS NOUN	READING ぞくわおん
+副三和音	CLASS NOUN	READING ふくさんわおん
+主要三和音	CLASS NOUN	READING しゅようさんわおん
+副属和音	CLASS NOUN	READING ふくぞくわおん
+増六の和音	CLASS NOUN	READING ぞうろくのわおん
+ナポリの六	CLASS NOUN	READING なぽりのろく RARE
+根音省略	CLASS NOUN	READING こんおんしょうりゃく
+保続音	CLASS NOUN	READING ほぞくおん
+自然短音階	CLASS NOUN	READING しぜんたんおんかい
+自然的短音階	CLASS NOUN	READING しぜんてきたんおんかい
+六音音階	CLASS NOUN	READING ろくおんおんかい
+ヨナ抜き長音階	CLASS NOUN	READING よなぬきちょうおんかい
+律音階	CLASS NOUN	READING りつおんかい
+陰音階	CLASS NOUN	READING いんおんかい
+陽音階	CLASS NOUN	READING ようおんかい
+陰旋法	CLASS NOUN	READING いんせんぽう RARE
+陽旋法	CLASS NOUN	READING ようせんぽう RARE
+イオニア旋法	CLASS NOUN	READING いおにあせんぽう
+ドリア旋法	CLASS NOUN	READING どりあせんぽう
+フリギア旋法	CLASS NOUN	READING ふりぎあせんぽう
+リディア旋法	CLASS NOUN	READING りでぃあせんぽう
+ミクソリディア旋法	CLASS NOUN	READING みくそりでぃあせんぽう
+エオリア旋法	CLASS NOUN	READING えおりあせんぽう
+変記号	CLASS NOUN	READING へんきごう
+三全音代理	CLASS NOUN	READING さんぜんおんだいり
+単音程	CLASS NOUN	READING たんおんてい
+協和音程	CLASS NOUN	READING きょうわおんてい
+下方倍音列	CLASS NOUN	READING かほうばいおんれつ
+中全音律	CLASS NOUN	READING ちゅうぜんおんりつ
+二重対位法	CLASS NOUN	READING にじゅうたいいほう
+逆行カノン	CLASS NOUN	READING ぎゃっこうかのん
+隠伏五度	CLASS NOUN	READING いんぷくごど
+隠伏八度	CLASS NOUN	READING いんぷくはちど
+動機労作	CLASS NOUN	READING どうきろうさく
+主題労作	CLASS NOUN	READING しゅだいろうさく
+二分音符	CLASS NOUN	READING にぶおんぷ
+八分音符	CLASS NOUN	READING はちぶおんぷ
+十六分音符	CLASS NOUN	READING じゅうろくぶおんぷ
+三十二分音符	CLASS NOUN	READING さんじゅうにぶおんぷ
+二分休符	CLASS NOUN	READING にぶきゅうふ
+音部記号	CLASS NOUN	READING おんぶきごう
+発想記号	CLASS NOUN	READING はっそうきごう
+奏法記号	CLASS NOUN	READING そうほうきごう
+後打音	CLASS NOUN	READING こうだおん RARE
+副旋律	CLASS NOUN	READING ふくせんりつ
+コンファメ進行	CLASS NOUN	READING こんふぁめしんこう
+コンファメ	CLASS NOUN	READING こんふぁめ
+丸サ進行	CLASS NOUN	READING まるさしんこう
+イキスギコード	CLASS NOUN	READING いきすぎこーど
+音階下行	CLASS NOUN	READING おんかいかこう
+音階上行	CLASS NOUN	READING おんかいじょうこう
+半音下降	CLASS NOUN	READING はんおんかこう
+下降クリシェ	CLASS NOUN	READING かこうくりしぇ
+アンダルシア進行	CLASS NOUN	READING あんだるしあしんこう
+ゼクエンツ	CLASS NOUN	READING ぜくえんつ
+ドッペルドミナント	CLASS NOUN	READING どっぺるどみなんと
+リレイテッドツーマイナー	CLASS NOUN	READING りれいてっどつーまいなー
+保続低音	CLASS NOUN	READING ほぞくていおん
+プラガル終止	CLASS NOUN	READING ぷらがるしゅうし
+ピカルディ終止	CLASS NOUN	READING ぴかるでぃしゅうし
+ピカルディの三度	CLASS NOUN	READING ぴかるでぃのさんど
+完全終止	CLASS NOUN	READING かんぜんしゅうし
+不完全終止	CLASS NOUN	READING ふかんぜんしゅうし RARE
+正格終止	CLASS NOUN	READING せいかくしゅうし
+変格終止	CLASS NOUN	READING へんかくしゅうし
+阻害終止	CLASS NOUN	READING そがいしゅうし
+フリギア終止	CLASS NOUN	READING ふりぎあしゅうし
+フリギア半終止	CLASS NOUN	READING ふりぎあはんしゅうし
+ランディーニ終止	CLASS NOUN	READING らんでぃーにしゅうし
+ドミナント終止	CLASS NOUN	READING どみなんとしゅうし
+サブドミナント終止	CLASS NOUN	READING さぶどみなんとしゅうし
+サブドミナントマイナー終止	CLASS NOUN	READING さぶどみなんとまいなーしゅうし
+偶成和音	CLASS NOUN	READING ぐうせいわおん
+五和音	CLASS NOUN	READING ごわおん RARE
+九の和音	CLASS NOUN	READING くのわおん RARE	READING きゅうのわおん RARE
+属九の和音	CLASS NOUN	READING ぞくくのわおん	READING ぞくきゅうのわおん
+導七の和音	CLASS NOUN	READING どうしちのわおん
+半減七の和音	CLASS NOUN	READING はんげんしちのわおん
+導七	CLASS NOUN	READING どうしち RARE
+和音進行	CLASS NOUN	READING わおんしんこう
+減七和音	CLASS NOUN	READING げんしちわおん
+長七和音	CLASS NOUN	READING ちょうしちわおん
+短七和音	CLASS NOUN	READING たんしちわおん
+半減七	CLASS NOUN	READING はんげんしち RARE
+副属七	CLASS NOUN	READING ふくぞくしち
+増六和音	CLASS NOUN	READING ぞうろくわおん
+ナポリの和音	CLASS NOUN	READING なぽりのわおん
+三度堆積	CLASS NOUN	READING さんどたいせき
+付加六の和音	CLASS NOUN	READING ふかろくのわおん
+開離配置	CLASS NOUN	READING かいりはいち
+開離和音	CLASS NOUN	READING かいりわおん
+第七音	CLASS NOUN	READING だいななおん	READING だいしちおん
+限定進行音	CLASS NOUN	READING げんていしんこうおん
+和声記号	CLASS NOUN	READING わせいきごう
+和音外音	CLASS NOUN	READING わおんがいおん
+和声外音	CLASS NOUN	READING わせいがいおん
+アヴェイラブルノートスケール	CLASS NOUN	READING あゔぇいらぶるのーとすけーる
+アヴォイドノート	CLASS NOUN	READING あゔぉいどのーと
+シャープナインス	CLASS NOUN	READING しゃーぷないんす RARE
+フラットナインス	CLASS NOUN	READING ふらっとないんす RARE
+ルートレスボイシング	CLASS NOUN	READING るーとれすぼいしんぐ
+和声音	CLASS NOUN	READING わせいおん RARE
+四声体	CLASS NOUN	READING よんせいたい
+四声体和声	CLASS NOUN	READING よんせいたいわせい
+数字付き低音	CLASS NOUN	READING すうじつきていおん
+芸大和声	CLASS NOUN	READING げいだいわせい
+島岡和声	CLASS NOUN	READING しまおかわせい
+古典和声	CLASS NOUN	READING こてんわせい
+近代和声	CLASS NOUN	READING きんだいわせい
+先取音	CLASS NOUN	READING せんしゅおん RARE
+導音重複	CLASS NOUN	READING どうおんちょうふく RARE
+和声短音階	CLASS NOUN	READING わせいたんおんかい
+ニロ抜き音階	CLASS NOUN	READING にろぬきおんかい
+移調の限られた旋法	CLASS NOUN	READING いちょうのかぎられたせんぽう
+正格旋法	CLASS NOUN	READING せいかくせんぽう
+変格旋法	CLASS NOUN	READING へんかくせんぽう
+ロクリア旋法	CLASS NOUN	READING ろくりあせんぽう
+ハーモニックマイナーパーフェクトフィフスビロウ	CLASS NOUN	READING はーもにっくまいなーぱーふぇくとふぃふすびろう
+固定ド唱法	CLASS NOUN	READING こていどしょうほう
+移動ド唱法	CLASS NOUN	READING いどうどしょうほう
+5度圏	CLASS NOUN	READING 5どけん RARE
+調性音楽	CLASS NOUN	READING ちょうせいおんがく
+部分転調	CLASS NOUN	READING ぶぶんてんちょう
+一時転調	CLASS NOUN	READING いちじてんちょう
+半音転調	CLASS NOUN	READING はんおんてんちょう
+全音転調	CLASS NOUN	READING ぜんおんてんちょう
+短三度転調	CLASS NOUN	READING たんさんどてんちょう
+同主調転調	CLASS NOUN	READING どうしゅちょうてんちょう
+平行調転調	CLASS NOUN	READING へいこうちょうてんちょう
+ピボット転調	CLASS NOUN	READING ぴぼっとてんちょう
+サビ転調	CLASS NOUN	READING さびてんちょう
+ラスサビ転調	CLASS NOUN	READING らすさびてんちょう
+重嬰	CLASS NOUN	READING じゅうえい RARE
+五度圏	CLASS NOUN	READING ごどけん
+五度圏表	CLASS NOUN	READING ごどけんひょう
+減四度	CLASS NOUN	READING げんよんど
+増四度	CLASS NOUN	READING ぞうよんど
+長六度	CLASS NOUN	READING ちょうろくど RARE
+短六度	CLASS NOUN	READING たんろくど
+増六度	CLASS NOUN	READING ぞうろくど
+長七度	CLASS NOUN	READING ちょうななど RARE	READING ちょうしちど RARE
+短七度	CLASS NOUN	READING たんななど	READING たんしちど
+減七度	CLASS NOUN	READING げんななど	READING げんしちど
+長九度	CLASS NOUN	READING ちょうきゅうど RARE
+転回音程	CLASS NOUN	READING てんかいおんてい
+上方倍音	CLASS NOUN	READING じょうほうばいおん
+十二平均律	CLASS NOUN	READING じゅうにへいきんりつ
+ピタゴラス音律	CLASS NOUN	READING ぴたごらすおんりつ
+ヴェルクマイスター音律	CLASS NOUN	READING ゔぇるくまいすたーおんりつ
+長2度	CLASS NOUN	READING ちょう2ど RARE
+長3度	CLASS NOUN	READING ちょう3ど RARE
+長6度	CLASS NOUN	READING ちょう6ど RARE
+長7度	CLASS NOUN	READING ちょう7ど RARE
+長9度	CLASS NOUN	READING ちょう9ど RARE
+短2度	CLASS NOUN	READING たん2ど
+短3度	CLASS NOUN	READING たん3ど
+短6度	CLASS NOUN	READING たん6ど
+短7度	CLASS NOUN	READING たん7ど
+短9度	CLASS NOUN	READING たん9ど
+増1度	CLASS NOUN	READING ぞう1ど
+増2度	CLASS NOUN	READING ぞう2ど
+増4度	CLASS NOUN	READING ぞう4ど
+増5度	CLASS NOUN	READING ぞう5ど
+増6度	CLASS NOUN	READING ぞう6ど
+減4度	CLASS NOUN	READING げん4ど
+減5度	CLASS NOUN	READING げん5ど
+減7度	CLASS NOUN	READING げん7ど
+転回対位法	CLASS NOUN	READING てんかいたいいほう
+嬉遊部	CLASS NOUN	READING きゆうぶ
+追迫部	CLASS NOUN	READING ついはくぶ
+ストレッタ	CLASS NOUN	READING すとれった
+反行逆行形	CLASS NOUN	READING はんこうぎゃっこうけい
+反行カノン	CLASS NOUN	READING はんこうかのん
+蟹のカノン	CLASS NOUN	READING かにのかのん
+平行五度	CLASS NOUN	READING へいこうごど
+平行八度	CLASS NOUN	READING へいこうはちど
+平行5度	CLASS NOUN	READING へいこう5ど
+平行8度	CLASS NOUN	READING へいこう8ど
+声部交差	CLASS NOUN	READING せいぶこうさ RARE
+バッソオスティナート	CLASS NOUN	READING ばっそおすてぃなーと
+小楽節	CLASS NOUN	READING しょうがくせつ RARE
+大楽節	CLASS NOUN	READING だいがくせつ RARE
+有節形式	CLASS NOUN	READING ゆうせつけいしき
+第二主題	CLASS NOUN	READING だいにしゅだい
+総音列主義	CLASS NOUN	READING そうおんれつしゅぎ
+単純拍子	CLASS NOUN	READING たんじゅんびょうし RARE
+混合拍子	CLASS NOUN	READING こんごうびょうし RARE
+拍節法	CLASS NOUN	READING はくせつほう
+付加リズム	CLASS NOUN	READING ふかりずむ
+二連符	CLASS NOUN	READING にれんぷ RARE
+四連符	CLASS NOUN	READING よんれんぷ RARE
+五連符	CLASS NOUN	READING ごれんぷ RARE
+六連符	CLASS NOUN	READING ろくれんぷ RARE
+七連符	CLASS NOUN	READING ななれんぷ RARE	READING しちれんぷ RARE
+六十四分音符	CLASS NOUN	READING ろくじゅうよんぶおんぷ	READING ろくじゅうしぶおんぷ
+付点二分音符	CLASS NOUN	READING ふてんにぶおんぷ
+付点四分音符	CLASS NOUN	READING ふてんしぶおんぷ
+付点八分音符	CLASS NOUN	READING ふてんはちぶおんぷ
+複付点	CLASS NOUN	READING ふくふてん
+複付点音符	CLASS NOUN	READING ふくふてんおんぷ
+四分休符	CLASS NOUN	READING しぶきゅうふ
+八分休符	CLASS NOUN	READING はちぶきゅうふ
+十六分休符	CLASS NOUN	READING じゅうろくぶきゅうふ
+2分音符	CLASS NOUN	READING 2ぶおんぷ
+4分音符	CLASS NOUN	READING 4ぶおんぷ
+8分音符	CLASS NOUN	READING 8ぶおんぷ
+16分音符	CLASS NOUN	READING 16ぶおんぷ
+32分音符	CLASS NOUN	READING 32ぶおんぷ
+64分音符	CLASS NOUN	READING 64ぶおんぷ
+2分休符	CLASS NOUN	READING 2ぶきゅうふ
+4分休符	CLASS NOUN	READING 4ぶきゅうふ
+8分休符	CLASS NOUN	READING 8ぶきゅうふ
+16分休符	CLASS NOUN	READING 16ぶきゅうふ
+32分休符	CLASS NOUN	READING 32ぶきゅうふ
+64分休符	CLASS NOUN	READING 64ぶきゅうふ
+付点2分音符	CLASS NOUN	READING ふてん2ぶおんぷ
+付点4分音符	CLASS NOUN	READING ふてん4ぶおんぷ
+付点8分音符	CLASS NOUN	READING ふてん8ぶおんぷ
+アルト記号	CLASS NOUN	READING あるときごう RARE
+ト音譜表	CLASS NOUN	READING とおんふひょう
+ヘ音譜表	CLASS NOUN	READING へおんふひょう
+拍子記号	CLASS NOUN	READING ひょうしきごう RARE
+長前打音	CLASS NOUN	READING ちょうぜんだおん
+短前打音	CLASS NOUN	READING たんぜんだおん
+複前打音	CLASS NOUN	READING ふくぜんだおん
+アッチャカトゥーラ	CLASS NOUN	READING あっちゃかとぅーら
+アポジャトゥーラ	CLASS NOUN	READING あぽじゃとぅーら
+スタッカーティッシモ	CLASS NOUN	READING すたっかーてぃっしも
+総譜読み	CLASS NOUN	READING そうふよみ RARE
+変ロ管	CLASS NOUN	READING へんろかん RARE
+三度ハモり	CLASS NOUN	READING さんどはもり
+四度進行	CLASS NOUN	READING よんどしんこう
+丸の内サディスティック進行	CLASS NOUN	READING まるのうちさでぃすてぃっくしんこう
+八分の七拍子	CLASS NOUN	READING はちぶんのななびょうし	READING はちぶんのしちびょうし
+2分の2拍子	CLASS NOUN	READING 2ぶんの2びょうし
+4分の2拍子	CLASS NOUN	READING 4ぶんの2びょうし
+4分の3拍子	CLASS NOUN	READING 4ぶんの3びょうし
+4分の4拍子	CLASS NOUN	READING 4ぶんの4びょうし
+4分の5拍子	CLASS NOUN	READING 4ぶんの5びょうし
+4分の7拍子	CLASS NOUN	READING 4ぶんの7びょうし
+8分の3拍子	CLASS NOUN	READING 8ぶんの3びょうし
+8分の5拍子	CLASS NOUN	READING 8ぶんの5びょうし
+8分の6拍子	CLASS NOUN	READING 8ぶんの6びょうし
+8分の7拍子	CLASS NOUN	READING 8ぶんの7びょうし
+8分の9拍子	CLASS NOUN	READING 8ぶんの9びょうし
+8分の12拍子	CLASS NOUN	READING 8ぶんの12びょうし
+2連符	CLASS NOUN	READING 2れんぷ RARE
+3連符	CLASS NOUN	READING 3れんぷ RARE
+4連符	CLASS NOUN	READING 4れんぷ RARE
+5連符	CLASS NOUN	READING 5れんぷ RARE
+6連符	CLASS NOUN	READING 6れんぷ RARE
+7連符	CLASS NOUN	READING 7れんぷ RARE

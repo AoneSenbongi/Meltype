@@ -1,0 +1,13 @@
+# Meltype 語の辞書: VTuber・配信 (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# VTuber のグループ名・ファンネーム。所属するタレントの名前をまとめて収録したものは wikipedia-nijisanji.txt・wikipedia-hololive.txt などのグループごとのファイル (読みは RARE)。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>SPELLING 綴り<Tab>READING 読み …)
+# にじさんじ を に時三時 にしない。午後2時3時 のように助詞を挟まない時刻より優先する (#2781)
+にじさんじ	CLASS PROPER_NOUN	READING にじさんじ
+# ぶいすぽ を 部位スポ にしない (issue #1286)
+ぶいすぽっ！	CLASS PROPER_NOUN	READING ぶいすぽ
+ぶいすぽ	CLASS PROPER_NOUN	READING ぶいすぽ
+# Discord の変換レポートで不足していた語
+すこん部	CLASS NOUN	READING すこんぶ
+# Issue #469 (VTuber グループ)
+holoX	CLASS PROPER_NOUN	SPELLING holox

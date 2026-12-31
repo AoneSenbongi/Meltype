@@ -1,0 +1,134 @@
+# Meltype Zenz (Zenzai のモデル) が誤変換し、Mozc だけなら正しく変換できる語句 (Mozc も間違える語句は dictionaries/words/ の語の辞書)。
+# 語の辞書の RARE でない読みの語は、Zenz の答えで置き換わらないので、ここには入れない。
+# Zenz を更新して正しく変換されるようになった語句は消す。形式は語の辞書。
+# Issue #2866: 「メスガキ口調」を文節に分けない
+メスガキ口調	CLASS NOUN	READING めすがきくちょう
+# Issue #2389 (まとめ) で Zenzai が 数軒出版 にしていた
+数研出版	CLASS NOUN	READING すうけんしゅっぱん
+# Zenzai が サバ主 にする (Mozc だけなら 鯖主)
+鯖主	CLASS NOUN	READING さばぬし
+# Zenzai が 決しておく・決して にする (Mozc だけなら 消しておく・消して)。消す を動詞で登録しても、て は別の語なので 消して の文節は Zenzai の答えで置き換わる
+消しておく	CLASS VERB_GODAN_K	READING けしておく
+消して	CLASS NOUN	READING けして
+# Zenzai が ほうっておく のままにする (Mozc だけなら 放っておく)
+放っておく	CLASS VERB_GODAN_K	READING ほうっておく
+# Zenzai が 投機的でコーディング にする (Mozc も同じ)。デコーディング だけを登録すると pythonでコーディング が pythonデコーディング になる
+投機的デコーディング	CLASS NOUN	READING とうきてきでこーでぃんぐ
+# Zenzai が あごでは絵を追う にする (#2976。Mozc だけなら 顎で蠅を追う)
+顎で蠅を追う	CLASS VERB_GODAN_W	READING あごではえをおう
+# Zenzai が 書式指定し・順換算商 などにするソフトウェア開発の用語。初期化子 (初期化した)・圏論 (危険論)・返り値 (返り血) は、普段の文と読みが重なるので入れない
+書式指定子	CLASS NOUN	READING しょしきしていし
+アクセス修飾子	CLASS NOUN	READING あくせすしゅうしょくし
+値渡し	CLASS NOUN	READING あたいわたし
+直和型	CLASS NOUN	READING ちょくわがた
+循環参照	CLASS NOUN	READING じゅんかんさんしょう
+型推論	CLASS NOUN	READING かたすいろん
+基底クラス	CLASS NOUN	READING きていくらす
+# 書式指定した が 書式指定子た にならないように、する の付く語も入れる
+書式指定	CLASS SURU_NOUN	READING しょしきしてい
+# Zenzai が 神崎伊織 にする (Mozc だけなら カンザキイオリ)
+カンザキイオリ	CLASS PROPER_NOUN	READING かんざきいおり
+# 音楽理論の用語のうち、Mozc の辞書にあるので語の辞書 (music-theory.txt) に入れても mozc.data に入らない語。Zenzai が カノン信仰・聴音階 などにする。
+# 普段の文と同じ読みになる語 (リハモ と リハも、根音 と 大根温泉、大楽節 と 大学設備、男性終止 と 男性修士) は入れない
+カノン進行	CLASS NOUN	READING かのんしんこう
+長三和音	CLASS NOUN	READING ちょうさんわおん
+和声法	CLASS NOUN	READING わせいほう
+長音階	CLASS NOUN	READING ちょうおんかい
+短音階	CLASS NOUN	READING たんおんかい
+五音音階	CLASS NOUN	READING ごおんおんかい
+異名同音	CLASS NOUN	READING いめいどうおん
+嬰記号	CLASS NOUN	READING えいきごう
+前打音	CLASS NOUN	READING ぜんだおん
+嬰ヘ長調	CLASS NOUN	READING えいへちょうちょう
+変ニ長調	CLASS NOUN	READING へんにちょうちょう
+嬰ト短調	CLASS NOUN	READING えいとたんちょう
+嬰イ短調	CLASS NOUN	READING えいいたんちょう
+# 音楽理論の用語のうち、語でない句 (次の和音・4拍子の曲) と、普段の文を壊さないように助詞を付けた形 (第一転回形に)。Zenzai が 次のWAON・第一展会計に などにする
+全終止と半終止	CLASS NOUN	READING ぜんしゅうしとはんしゅうし
+和音を弾く	CLASS NOUN	READING わおんをひく
+次の和音	CLASS NOUN	READING つぎのわおん
+前の和音	CLASS NOUN	READING まえのわおん
+上の和音	CLASS NOUN	READING うえのわおん
+下の和音	CLASS NOUN	READING したのわおん
+最初の和音	CLASS NOUN	READING さいしょのわおん
+最後の和音	CLASS NOUN	READING さいごのわおん
+根音省略形の和音	CLASS NOUN	READING こんおんしょうりゃくけいのわおん
+短調の和音	CLASS NOUN	READING たんちょうのわおん
+長調の和音	CLASS NOUN	READING ちょうちょうのわおん
+ハ長調の和音	CLASS NOUN	READING はちょうちょうのわおん
+ト長調の和音	CLASS NOUN	READING とちょうちょうのわおん
+ニ長調の和音	CLASS NOUN	READING にちょうちょうのわおん
+イ長調の和音	CLASS NOUN	READING いちょうちょうのわおん
+ホ長調の和音	CLASS NOUN	READING ほちょうちょうのわおん
+ロ長調の和音	CLASS NOUN	READING ろちょうちょうのわおん
+嬰ヘ長調の和音	CLASS NOUN	READING えいへちょうちょうのわおん
+嬰ハ長調の和音	CLASS NOUN	READING えいはちょうちょうのわおん
+ヘ長調の和音	CLASS NOUN	READING へちょうちょうのわおん
+変ロ長調の和音	CLASS NOUN	READING へんろちょうちょうのわおん
+変ホ長調の和音	CLASS NOUN	READING へんほちょうちょうのわおん
+変イ長調の和音	CLASS NOUN	READING へんいちょうちょうのわおん
+変ニ長調の和音	CLASS NOUN	READING へんにちょうちょうのわおん
+変ト長調の和音	CLASS NOUN	READING へんとちょうちょうのわおん
+変ハ長調の和音	CLASS NOUN	READING へんはちょうちょうのわおん
+イ短調の和音	CLASS NOUN	READING いたんちょうのわおん
+ホ短調の和音	CLASS NOUN	READING ほたんちょうのわおん
+ロ短調の和音	CLASS NOUN	READING ろたんちょうのわおん
+嬰ヘ短調の和音	CLASS NOUN	READING えいへたんちょうのわおん
+嬰ハ短調の和音	CLASS NOUN	READING えいはたんちょうのわおん
+嬰ト短調の和音	CLASS NOUN	READING えいとたんちょうのわおん
+嬰ニ短調の和音	CLASS NOUN	READING えいにたんちょうのわおん
+嬰イ短調の和音	CLASS NOUN	READING えいいたんちょうのわおん
+ニ短調の和音	CLASS NOUN	READING にたんちょうのわおん
+ト短調の和音	CLASS NOUN	READING とたんちょうのわおん
+ハ短調の和音	CLASS NOUN	READING はたんちょうのわおん
+ヘ短調の和音	CLASS NOUN	READING へたんちょうのわおん
+変ロ短調の和音	CLASS NOUN	READING へんろたんちょうのわおん
+変ホ短調の和音	CLASS NOUN	READING へんほたんちょうのわおん
+変イ短調の和音	CLASS NOUN	READING へんいたんちょうのわおん
+移動ドと固定ド	CLASS NOUN	READING いどうどとこていど
+聴音と視唱	CLASS NOUN	READING ちょうおんとししょう
+属調の平行調	CLASS NOUN	READING ぞくちょうのへいこうちょう
+属調に転調	CLASS NOUN	READING ぞくちょうにてんちょう
+短調の曲	CLASS NOUN	READING たんちょうのきょく
+長調と短調	CLASS NOUN	READING ちょうちょうとたんちょう
+短調と長調	CLASS NOUN	READING たんちょうとちょうちょう
+長調から短調	CLASS NOUN	READING ちょうちょうからたんちょう
+短調から長調	CLASS NOUN	READING たんちょうからちょうちょう
+音高と音価	CLASS NOUN	READING おんこうとおんか
+ピタゴラスコンマ	CLASS NOUN	READING ぴたごらすこんま
+反行と斜行	CLASS NOUN	READING はんこうとしゃこう
+内声と外声	CLASS NOUN	READING ないせいとがいせい
+楽節と楽句	CLASS NOUN	READING がくせつとがっく
+2拍子で	CLASS NOUN	READING 2びょうしで
+3拍子で	CLASS NOUN	READING 3びょうしで
+4拍子で	CLASS NOUN	READING 4びょうしで
+5拍子で	CLASS NOUN	READING 5びょうしで
+6拍子で	CLASS NOUN	READING 6びょうしで
+7拍子で	CLASS NOUN	READING 7びょうしで
+五線に音符	CLASS NOUN	READING ごせんにおんぷ
+三拍子のワルツ	CLASS NOUN	READING さんびょうしのわるつ
+転調が多い曲	CLASS NOUN	READING てんちょうがおおいきょく
+強拍と弱拍	CLASS NOUN	READING きょうはくとじゃくはく
+強進行と弱進行	CLASS NOUN	READING きょうしんこうとじゃくしんこう
+2拍子の曲	CLASS NOUN	READING 2びょうしのきょく
+3拍子の曲	CLASS NOUN	READING 3びょうしのきょく
+4拍子の曲	CLASS NOUN	READING 4びょうしのきょく
+5拍子の曲	CLASS NOUN	READING 5びょうしのきょく
+6拍子の曲	CLASS NOUN	READING 6びょうしのきょく
+7拍子の曲	CLASS NOUN	READING 7びょうしのきょく
+四拍子の曲	CLASS NOUN	READING よんびょうしのきょく
+五拍子の曲	CLASS NOUN	READING ごびょうしのきょく
+七拍子の曲	CLASS NOUN	READING ななびょうしのきょく
+第一転回形に	CLASS NOUN	READING だいいちてんかいけいに
+第一転回形の	CLASS NOUN	READING だいいちてんかいけいの
+第二転回形に	CLASS NOUN	READING だいにてんかいけいに
+第二転回形の	CLASS NOUN	READING だいにてんかいけいの
+第三転回形に	CLASS NOUN	READING だいさんてんかいけいに
+第三転回形の	CLASS NOUN	READING だいさんてんかいけいの
+第1転回形に	CLASS NOUN	READING だい1てんかいけいに
+第1転回形の	CLASS NOUN	READING だい1てんかいけいの
+第2転回形に	CLASS NOUN	READING だい2てんかいけいに
+第2転回形の	CLASS NOUN	READING だい2てんかいけいの
+第3転回形に	CLASS NOUN	READING だい3てんかいけいに
+第3転回形の	CLASS NOUN	READING だい3てんかいけいの
+上ハモと下ハモ	CLASS NOUN	READING うえはもとしたはも

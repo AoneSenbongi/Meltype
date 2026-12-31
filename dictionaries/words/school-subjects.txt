@@ -1,0 +1,17 @@
+# Meltype 語の辞書: 教科 (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# 理科・数学・社会科の用語。高等学校の情報科の用語は it.generated.txt、法令の名前は laws.generated.txt。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>SPELLING 綴り<Tab>READING 読み …)
+# Issue #2389 (まとめ) の語
+長周期	CLASS NOUN	READING ちょうしゅうき
+武家諸法度	CLASS NOUN	READING ぶけしょはっと
+# こっかいかいせつのちょくゆ が 国会解説の直喩 (Zenzai では 国会開設の直輸) になっていた (#2693)
+国会開設の勅諭	CLASS NOUN	READING こっかいかいせつのちょくゆ
+# 辞書追加リクエストのメモの語
+蛍石	CLASS NOUN	READING けいせき RARE
+年周	CLASS NOUN	READING ねんしゅう RARE
+示性式	CLASS NOUN	READING しせいしき
+# Issue #3254 (3 つ以上の数の比。Mozc は レンピ・連pi にする)
+連比	CLASS NOUN	READING れんぴ
+# 日英の区切りで日本語の語として読む語
+地学	CLASS NOUN	READING ちがく

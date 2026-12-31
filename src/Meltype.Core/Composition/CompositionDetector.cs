@@ -51,6 +51,15 @@ public sealed partial class CompositionDetector
     internal bool IsEnglishWordOrPrefix(string raw) =>
         _english.Words.ContainsWord(raw.ToLowerInvariant()) || _english.IsPrefix(raw.ToLowerInvariant());
 
+    private NativeV2? nativeV2;
+
+    public static CompositionDetector CreateNative()
+    {
+        var detector = CreateDefault();
+        detector.nativeV2 = new NativeV2();
+        return detector;
+    }
+
     public static CompositionDetector CreateDefault(string? userDictionaryDirectory = null, bool legacyGoogleConversion = false)
     {
         var romaji = legacyGoogleConversion ? new RomajiDetector() : RomajiDetector.CreateDefault(userDictionaryDirectory);
@@ -156,6 +165,10 @@ public sealed partial class CompositionDetector
             (token.Contains('@') && token.Any(char.IsAsciiLetter) || token.Contains('_') || token.Contains("://", StringComparison.Ordinal) ||
              System.Text.RegularExpressions.Regex.Matches(token, "[a-z][A-Z][a-z]").Count >= 2 && !StartsWithJapaneseReading(token) || IsStylizedName(token)))
             return [new CompositionSegment(true, "", token)];
+        if (nativeV2 is not null && !kanaInput && level == DetectionLevel.Balanced &&
+            token.Length is > 0 and <= 256 && token.All(char.IsAsciiLetter))
+            return nativeV2.Split(token, precedingEnglish ?? englishSentence, final, Memory);
+
         // A romaji token can cross an English boundary (reflect + sa becomes tsa).
         // Recognize an unambiguous English verb before parsing its Japanese conjugation.
         if (!kanaInput && level != DetectionLevel.Manual)

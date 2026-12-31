@@ -8,6 +8,9 @@ foreach($filter in @('NativeEngine','Google')) {
     $arguments=[object[]]::new(1); $arguments[0]=[string[]]@($filter)
     if($runner.Invoke($null,$arguments) -ne 0){throw "Conversion tests failed: $filter"}
 }
-& (Join-Path $PSScriptRoot 'Generate-NativeCompositionTrace.ps1') -Engine Microsoft
-& (Join-Path $root 'experimental-build/native-composition-test.exe') (Join-Path $root 'experimental-build/native-microsoft-trace.bin')
-if($LASTEXITCODE -ne 0){throw 'Microsoft conversion trace -> TSF verification failed'}
+foreach ($engine in 'Microsoft','CoreV2') {
+    & (Join-Path $PSScriptRoot 'Generate-NativeCompositionTrace.ps1') -Engine $engine
+    $trace = if ($engine -eq 'CoreV2') { 'native-v2-trace.bin' } else { 'native-microsoft-trace.bin' }
+    & (Join-Path $root 'experimental-build/native-composition-test.exe') (Join-Path $root "experimental-build/$trace")
+    if ($LASTEXITCODE -ne 0) { throw "$engine conversion trace -> TSF verification failed" }
+}

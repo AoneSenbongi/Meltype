@@ -1,0 +1,11 @@
+# Meltype 語の辞書: 映画会社 (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# 映画・映像の会社。作品の題名は works.txt。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>SPELLING 綴り<Tab>READING 読み …)
+Disney	CLASS PROPER_NOUN	SPELLING disney	READING でぃずにー
+Pixar	CLASS PROPER_NOUN	SPELLING pixar	READING ぴくさー
+Marvel	CLASS PROPER_NOUN	SPELLING marvel	READING まーべる
+DC	CLASS PROPER_NOUN	SPELLING dc
+Warner	CLASS PROPER_NOUN	SPELLING warner
+Paramount	CLASS PROPER_NOUN	SPELLING paramount
+Universal	CLASS PROPER_NOUN	SPELLING universal

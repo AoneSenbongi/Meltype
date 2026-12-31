@@ -71,7 +71,7 @@ function Get-NativeInputPreferences([hashtable]$ExistingFields) {
         }
         if ($value.Comma -in @('、','，',',')) { $result.Comma = $value.Comma }
         if ($value.Period -in @('。','．','.')) { $result.Period = $value.Period }
-        if ($value.ConversionEngine -in @('Google','Microsoft')) { $result.ConversionEngine = $value.ConversionEngine }
+        if ($value.ConversionEngine -in @('Google','Microsoft','CoreV2')) { $result.ConversionEngine = $value.ConversionEngine }
         # 旧形式 (ConversionEngine="Nazuna" / NazunaEnabled) は変換補助として吸収する
         if ($value.ConversionEngine -eq 'Nazuna') { $result.ConversionEngine = 'Google'; $result.NazunaEnabled = $true; $result.ContextAssist = 'Nazuna' }
         if ($value.ContextAssist -in @('None','Zenzai','Nazuna')) { $result.ContextAssist = $value.ContextAssist; $result.NazunaEnabled = $value.ContextAssist -eq 'Nazuna' }
@@ -88,7 +88,7 @@ function Save-NativeInputPreferences(
     [ValidateSet('、','，',',')][string]$Comma,
     [ValidateSet('。','．','.')][string]$Period,
     [bool]$LearningEnabled,
-    [ValidateSet('Google','Microsoft')][string]$ConversionEngine,
+    [ValidateSet('Google','Microsoft','CoreV2')][string]$ConversionEngine,
     [bool]$NazunaEnabled,
     [ValidateSet('None','Zenzai','Nazuna')][string]$ContextAssist,
     [bool]$DirectModeAutoDetect,
@@ -225,7 +225,7 @@ function Receive-NativeGuiActionCompletion([ref]$Process, [ref]$ResultFile) {
 }
 function Assert-NativeUpdatePackage([string]$Stage,[string]$ManifestJson) {
     $manifest = $(if($ManifestJson){$ManifestJson}else{Get-Content (Join-Path $Stage 'manifest.json') -Raw}) | ConvertFrom-Json
-    foreach ($name in @('Meltype.Core.dll','Meltype.dll','NativeBroker.cs','ContextAssistClient.cs','ContextAssistConverter.cs')) {
+    foreach ($name in @('Meltype.Core.dll','Meltype.dll','meltype.dic','MOZC-LICENSE.txt','MOZC-UT-NOTICE.txt','NativeBroker.cs','ContextAssistClient.cs','ContextAssistConverter.cs')) {
         if ($name -notin $manifest.Files.Name) { throw ('Required update file is missing: '+$name) }
     }
     foreach ($file in $manifest.Files) {

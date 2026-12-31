@@ -1,0 +1,17 @@
+# Meltype 分野の辞書: VRChat（用語・BOOTHのアバター） (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# ほかの作品の辞書と重複する読みと表記は、先に入っていた辞書に残す。
+# 対応商品でアバター名を照合。
+# https://booth.pm/ja/items/4590274
+# https://booth.pm/ja/items/5743018
+# https://booth.pm/ja/items/6334797
+しなの	CLASS PROPER_NOUN	READING しなの RARE
+森羅	CLASS PROPER_NOUN	READING しんら RARE
+セレスティア	CLASS PROPER_NOUN	READING せれすてぃあ RARE
+マヌカ	CLASS PROPER_NOUN	READING まぬか RARE
+萌	CLASS PROPER_NOUN	READING もえ RARE
+# VRChat の用語 (信頼ランク・インスタンス。Issue #2608)
+VRChat	CLASS PROPER_NOUN	SPELLING vrchat	READING ぶいあーるちゃっと	READING ぶいちゃ SHORTENED
+VRC	CLASS PROPER_NOUN	SPELLING vrc	READING ぶいちゃ
+Trusted	CLASS PROPER_NOUN	SPELLING trusted	READING とらすてっど
+Friends+	CLASS PROPER_NOUN	SPELLING friends+	READING ふれぷら	READING ふれんずぷらす

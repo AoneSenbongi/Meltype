@@ -1,0 +1,57 @@
+# Meltype 語の辞書: ソフトウェア開発 (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# ソフトウェア開発・情報技術の用語。高等学校の情報科の用語は it.generated.txt。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>SPELLING 綴り<Tab>READING 読み …)
+耐量子	CLASS NOUN	READING たいりょうし
+未踏ジュニア	CLASS PROPER_NOUN	READING みとうjr
+# Issue #1364
+メタデータ	CLASS NOUN	READING めたでーた
+Metadata	CLASS NOUN	SPELLING metadata	READING めたでーた
+metadata	CLASS NOUN	SPELLING metadata	READING めたでーた
+# Issue #3026・#2971 (Mozc は いち|い・め|けん と分ける)
+一意	CLASS NOUN	READING いちい
+目検	CLASS SURU_NOUN	READING めけん
+# りぐれした が 里グレした になっていた (リグレッションを略した リグレ)
+リグレ	CLASS NOUN	READING りぐれ
+# 日英の区切りで日本語の語として読む語
+関数	CLASS NOUN	READING かんすう
+バグ	CLASS NOUN	READING ばぐ
+パッチ	CLASS NOUN	READING ぱっち
+ビルド	CLASS SURU_NOUN	READING びるど
+マージ	CLASS SURU_NOUN	READING まーじ
+トグる	CLASS VERB_GODAN_R	READING とぐる
+ドット絵	CLASS NOUN	READING どっとえ
+# 正引き が 整備機、型引数 が 方引数、アクセス指定子 が アクセス指定し になっていた
+正引き	CLASS NOUN	READING せいびき
+型引数	CLASS NOUN	READING かたひきすう
+アクセス指定子	CLASS NOUN	READING あくせすしていし
+# 無いと、アクセス指定した が アクセス指定子た になる
+アクセス指定	CLASS SURU_NOUN	READING あくせすしてい
+抽象基底クラス	CLASS NOUN	READING ちゅうしょうきていくらす
+構造化束縛	CLASS NOUN	READING こうぞうかそくばく
+代数的データ型	CLASS NOUN	READING だいすうてきでーたがた
+# 英字で書く用語
+worktree	CLASS NOUN	SPELLING worktree
+worktrees	CLASS NOUN	SPELLING worktrees
+dotfiles	CLASS NOUN	SPELLING dotfiles
+# monadno が モナdの、monoidno が ものidの になっていた
+monad	CLASS NOUN	SPELLING monad
+monoid	CLASS NOUN	SPELLING monoid
+functor	CLASS NOUN	SPELLING functor
+mixin	CLASS NOUN	SPELLING mixin
+# 国際化・運用などの略記 (i18n = internationalization)
+i18n	CLASS PROPER_NOUN	SPELLING i18n
+l10n	CLASS PROPER_NOUN	SPELLING l10n
+g11n	CLASS PROPER_NOUN	SPELLING g11n
+m17n	CLASS PROPER_NOUN	SPELLING m17n
+p13n	CLASS PROPER_NOUN	SPELLING p13n
+a11y	CLASS PROPER_NOUN	SPELLING a11y
+o11y	CLASS PROPER_NOUN	SPELLING o11y
+e2e	CLASS PROPER_NOUN	SPELLING e2e
+C10K	CLASS PROPER_NOUN	SPELLING c10k
+J2EE	CLASS PROPER_NOUN	SPELLING j2ee
+w3c	CLASS PROPER_NOUN	SPELLING w3c
+# 日本語の文脈の後ろでは ま|いん|ぶらんち が main|ぶらんち より軽くなる
+mainブランチ	CLASS NOUN	READING mainぶらんち
+# ライセンス
+Unlicense	CLASS PROPER_NOUN	SPELLING unlicense

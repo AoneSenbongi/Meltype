@@ -21,7 +21,7 @@ $mutex = [Threading.Mutex]::new($false, ('Local\Meltype.NativePanel.' + $sid), [
 $showEvent = [Threading.EventWaitHandle]::new($false, [Threading.EventResetMode]::AutoReset, ('Local\Meltype.NativePanel.Show.' + $sid))
 if (-not $created -and -not $RenderTo) { $showEvent.Set() | Out-Null; $mutex.Dispose(); $showEvent.Dispose(); return }
 $form = [Windows.Forms.Form]::new()
-$form.Text = 'Meltype 2.1.3 · Windows IME'
+$form.Text = 'Meltype 2.2.0-rc.1 · Windows IME'
 $form.ClientSize = [Drawing.Size]::new(1180, 766)
 $form.MinimumSize = [Drawing.Size]::new(1196, 765)
 $form.StartPosition = 'CenterScreen'
@@ -66,11 +66,11 @@ $layout.RowStyles.Add([Windows.Forms.RowStyle]::new([Windows.Forms.SizeType]::Ab
 $engineLabel = [Windows.Forms.Label]::new(); $engineLabel.Text='変換エンジン'; $engineLabel.AutoSize=$true; $engineLabel.Margin=[Windows.Forms.Padding]::new(4,7,4,4)
 $engineRow.Controls.Add($engineLabel)
 $engineChoice = [Windows.Forms.ComboBox]::new(); $engineChoice.DropDownStyle='DropDownList'; $engineChoice.Width=170
-$engineChoice.Items.AddRange([object[]]@('Google日本語入力','Microsoft IME'))
-$engineChoice.SelectedIndex = if ((Get-NativeInputPreferences).ConversionEngine -eq 'Microsoft') { 1 } else { 0 }
+$engineChoice.Items.AddRange([object[]]@('Google日本語入力','Microsoft IME','Meltype Core V2'))
+$engineChoice.SelectedIndex = @('Google','Microsoft','CoreV2').IndexOf((Get-NativeInputPreferences).ConversionEngine)
 $engineChoice.Add_SelectionChangeCommitted({
     try {
-        $selectedEngine = if ($engineChoice.SelectedIndex -eq 1) { 'Microsoft' } else { 'Google' }
+        $selectedEngine = @('Google','Microsoft','CoreV2')[$engineChoice.SelectedIndex]
         Save-NativeInputPreferences -ConversionEngine $selectedEngine
         $message.Text='変換エンジンを保存しました。入力先へ戻ると反映します。'
     } catch { Show-NativeGuiError ($_ | Out-String) }

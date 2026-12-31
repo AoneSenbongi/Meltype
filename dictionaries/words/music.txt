@@ -1,0 +1,63 @@
+# Meltype 語の辞書: 音楽 (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# 作り手・歌い手の名前と曲名、音楽制作のソフトと用語。合成音声のキャラクター名・ソフトウェア名と、Wikipedia から収録したボカロP・ボカロ曲は voice-synthesis.txt。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>SPELLING 綴り<Tab>READING 読み …)
+# きゅうくらりん (曲名) を 旧クラリン にしない (issue #1278)
+きゅうくらりん	CLASS PROPER_NOUN	READING きゅうくらりん
+# ななひら が 七平 になっていた (辞書追加リクエストのメモ)
+ななひら	CLASS PROPER_NOUN	READING ななひら
+# アーティスト名 (ローマ字として読める・大文字の語 + 日本語に区切れてしまう名前: #303)
+Khalifa	CLASS PROPER_NOUN	SPELLING khalifa
+Grande	CLASS PROPER_NOUN	SPELLING grande
+Ariana	CLASS PROPER_NOUN	SPELLING ariana
+Marshmello	CLASS PROPER_NOUN	SPELLING marshmello
+Chainsmokers	CLASS PROPER_NOUN	SPELLING chainsmokers
+Iann	CLASS PROPER_NOUN	SPELLING iann
+Dior	CLASS PROPER_NOUN	SPELLING dior
+Dobby	CLASS PROPER_NOUN	SPELLING dobby
+Sheeran	CLASS PROPER_NOUN	SPELLING sheeran
+Beabadoobee	CLASS PROPER_NOUN	SPELLING beabadoobee
+# ラッパー・ボカロP・トラックメイカー (Issue #1651・#1460)
+nqrse	CLASS PROPER_NOUN	SPELLING nqrse
+picco	CLASS PROPER_NOUN	SPELLING picco
+PSYQUI	CLASS PROPER_NOUN	SPELLING psyqui	READING さいき
+# livetune が live常、emocosine が 絵も越しね、kobaryo が コバ呂 になっていた
+livetune	CLASS PROPER_NOUN	SPELLING livetune	READING らいぶちゅーん
+EmoCosine	CLASS PROPER_NOUN	SPELLING emocosine	READING えもこさいん
+Kobaryo	CLASS PROPER_NOUN	SPELLING kobaryo
+Nhato	CLASS PROPER_NOUN	SPELLING nhato
+Frums	CLASS PROPER_NOUN	SPELLING frums
+# 映画「超かぐや姫!」の主題歌 (ex-otogibanashi が ex-おとぎ話 になっていた)
+Ex-Otogibanashi	CLASS PROPER_NOUN	SPELLING ex-otogibanashi	READING えくすおとぎばなし
+# 音楽制作 (DTM) のソフト・プラグイン。読みがカタカナ語と同じ名前 (コンタクト・ネクサス・スプライス) は読みを書かない
+iZotope	CLASS PROPER_NOUN	SPELLING izotope	READING あいぞとーぷ
+Neutron	CLASS PROPER_NOUN	SPELLING neutron	READING にゅーとろん
+Ozone	CLASS PROPER_NOUN	SPELLING ozone	READING おぞん
+Serum	CLASS PROPER_NOUN	SPELLING serum	READING せらむ
+Omnisphere	CLASS PROPER_NOUN	SPELLING omnisphere	READING おむにすふぃあ
+Melodyne	CLASS PROPER_NOUN	SPELLING melodyne	READING めろだいん
+Cubase	CLASS PROPER_NOUN	SPELLING cubase	READING きゅーべーす
+Ableton	CLASS PROPER_NOUN	SPELLING ableton	READING えいぶるとん
+Bitwig	CLASS PROPER_NOUN	SPELLING bitwig	READING びっとうぃぐ
+FabFilter	CLASS PROPER_NOUN	SPELLING fabfilter	READING ふぁぶふぃるたー
+Arturia	CLASS PROPER_NOUN	SPELLING arturia	READING あーとぅりあ
+Kontakt	CLASS PROPER_NOUN	SPELLING kontakt
+Nexus	CLASS PROPER_NOUN	SPELLING nexus
+Splice	CLASS PROPER_NOUN	SPELLING splice
+# 途中がかなになっていた (ShaperBox が SはperBox、oeksound が 終えksound、u-he が ウーへ: #2037)
+Spectrasonics	CLASS PROPER_NOUN	SPELLING spectrasonics	READING すぺくとらそにっくす
+Kilohearts	CLASS PROPER_NOUN	SPELLING kilohearts	READING きろはーつ
+ShaperBox	CLASS PROPER_NOUN	SPELLING shaperbox	READING しぇいぱーぼっくす
+oeksound	CLASS PROPER_NOUN	SPELLING oeksound	READING おーいーけーさうんど
+u-he	CLASS PROPER_NOUN	SPELLING u-he	READING ゆーひー
+# 楽器・音楽制作の用語
+Steinway	CLASS PROPER_NOUN	SPELLING steinway	READING すたいんうぇい
+DTM	CLASS PROPER_NOUN	SPELLING dtm
+DTMer	CLASS PROPER_NOUN	SPELLING dtmer
+BPM	CLASS PROPER_NOUN	SPELLING bpm
+# suneawo が sunエアを になっていた
+スネア	CLASS NOUN	READING すねあ
+スネアドラム	CLASS NOUN	READING すねあどらむ
+VST	CLASS PROPER_NOUN	SPELLING vst
+VSTi	CLASS PROPER_NOUN	SPELLING vsti
+五度圏図	CLASS NOUN	READING ごどけんず

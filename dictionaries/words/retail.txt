@@ -1,0 +1,9 @@
+# Meltype 語の辞書: 小売店 (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# スーパー・家具などの店の名前。通販のサイトは web-services.txt。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>SPELLING 綴り<Tab>READING 読み …)
+Costco	CLASS PROPER_NOUN	SPELLING costco	READING こすとこ
+Walmart	CLASS PROPER_NOUN	SPELLING walmart	READING うぉるまーと
+Target	CLASS PROPER_NOUN	SPELLING target
+IKEA	CLASS PROPER_NOUN	SPELLING ikea	READING いけあ
+クリネックス	CLASS PROPER_NOUN	READING くりねっくす

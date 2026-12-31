@@ -1,0 +1,17 @@
+# Meltype 語の辞書: 交通・物流 (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# 鉄道・航空・宇宙・道路・配車・物流の会社とサービス。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>SPELLING 綴り<Tab>READING 読み …)
+ANA	CLASS PROPER_NOUN	SPELLING ana	READING えーえぬえー
+ZIPAIR	CLASS PROPER_NOUN	SPELLING zipair	READING じっぷえあ
+NEXCO	CLASS PROPER_NOUN	SPELLING nexco	READING ねくすこ
+NIPPON EXPRESS	CLASS PROPER_NOUN	READING にっぽんえくすぷれす
+# 航空・宇宙
+Boeing	CLASS PROPER_NOUN	SPELLING boeing	READING ぼーいんぐ
+Airbus	CLASS PROPER_NOUN	SPELLING airbus	READING えあばす
+SpaceX	CLASS PROPER_NOUN	SPELLING spacex	READING すぺーすえっくす
+# 配車
+Uber	CLASS PROPER_NOUN	SPELLING uber	READING ゆーばー	READING うーばー
+Lyft	CLASS PROPER_NOUN	SPELLING lyft
+# Issue #2827 (JR 西日本の予約サイト)
+e5489	CLASS PROPER_NOUN	SPELLING e5489	READING いーごよやく

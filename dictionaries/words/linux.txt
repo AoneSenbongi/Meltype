@@ -1,0 +1,57 @@
+# Meltype 語の辞書: Linux (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# Linux のディストリビューション・デスクトップ・システムの部品と、そのコマンドの名前。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>SPELLING 綴り<Tab>READING 読み …)
+# ディストリビューション
+Arch Linux	CLASS PROPER_NOUN	SPELLING arch linux	READING あーちりなっくす
+archlinux	CLASS PROPER_NOUN	SPELLING archlinux
+CachyOS	CLASS PROPER_NOUN	SPELLING cachyos	READING きゃっちーおーえす
+Manjaro	CLASS PROPER_NOUN	SPELLING manjaro	READING まんじゃろ
+Gentoo	CLASS PROPER_NOUN	SPELLING gentoo	READING じぇんつー
+Linux	CLASS PROPER_NOUN	SPELLING linux
+Ubuntu	CLASS PROPER_NOUN	SPELLING ubuntu	READING うぶんつ
+Debian	CLASS PROPER_NOUN	SPELLING debian	READING でびあん
+Fedora	CLASS PROPER_NOUN	SPELLING fedora	READING ふぇどら
+AsahiLinux	CLASS PROPER_NOUN	SPELLING asahilinux
+Zorin	CLASS PROPER_NOUN	SPELLING zorin
+Kali	CLASS PROPER_NOUN	SPELLING kali
+# AlmaLinux。alma が あおま になっていた (#1487)
+Alma	CLASS PROPER_NOUN	SPELLING alma
+# https://github.com/meltype/Meltype/issues/2830
+brainux	CLASS PROPER_NOUN	SPELLING brainux	READING ぶれいなっくす
+# デスクトップ
+Wayland	CLASS PROPER_NOUN	SPELLING wayland	READING うぇいらんど
+Hyprland	CLASS PROPER_NOUN	SPELLING hyprland	READING はいぱーらんど
+hyprctl	CLASS PROPER_NOUN	SPELLING hyprctl
+wlroots	CLASS PROPER_NOUN	SPELLING wlroots
+xdg	CLASS PROPER_NOUN	SPELLING xdg
+Xwayland	CLASS PROPER_NOUN	SPELLING xwayland
+KWin	CLASS PROPER_NOUN	SPELLING kwin
+i3wm	CLASS PROPER_NOUN	SPELLING i3wm
+Xfce	CLASS PROPER_NOUN	SPELLING xfce
+GNOME	CLASS PROPER_NOUN	SPELLING gnome
+# システム
+systemd	CLASS PROPER_NOUN	SPELLING systemd	READING しすてむでぃー
+PipeWire	CLASS PROPER_NOUN	SPELLING pipewire	READING ぱいぷわいやー
+Btrfs	CLASS PROPER_NOUN	SPELLING btrfs	READING びーてぃーあーるえふえす
+inotify	CLASS PROPER_NOUN	SPELLING inotify
+efibootmgr	CLASS PROPER_NOUN	SPELLING efibootmgr
+# パッケージ
+Flatpak	CLASS PROPER_NOUN	SPELLING flatpak
+AppImage	CLASS PROPER_NOUN	SPELLING appimage
+makepkg	CLASS PROPER_NOUN	SPELLING makepkg
+# 入力メソッド
+IBus	CLASS PROPER_NOUN	SPELLING ibus
+fcitx5	CLASS PROPER_NOUN	SPELLING fcitx5
+# Nix (nix が にx、nixos が にぉs になっていた)
+Nix	CLASS PROPER_NOUN	SPELLING nix	READING にっくす
+NixOS	CLASS PROPER_NOUN	SPELLING nixos	READING にっくすおーえす
+Cachix	CLASS PROPER_NOUN	SPELLING cachix	READING きゃっしくす
+Nixpkgs	CLASS PROPER_NOUN	SPELLING nixpkgs
+Nixvim	CLASS PROPER_NOUN	SPELLING nixvim
+Hydra	CLASS PROPER_NOUN	SPELLING hydra
+devenv	CLASS PROPER_NOUN	SPELLING devenv
+nixfmt	CLASS PROPER_NOUN	SPELLING nixfmt
+# 遠隔操作・端末のブラウザー
+X2Go	CLASS PROPER_NOUN	SPELLING x2go
+w3m	CLASS PROPER_NOUN	SPELLING w3m

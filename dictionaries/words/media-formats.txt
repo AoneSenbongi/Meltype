@@ -1,0 +1,13 @@
+# Meltype 語の辞書: ファイル形式 (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# 音声・動画・フォントのファイル形式と、来歴の規格の名前。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>SPELLING 綴り<Tab>READING 読み …)
+m4a	CLASS PROPER_NOUN	SPELLING m4a
+m4v	CLASS PROPER_NOUN	SPELLING m4v
+M3U	CLASS PROPER_NOUN	SPELLING m3u
+C2PA	CLASS PROPER_NOUN	SPELLING c2pa
+# フォント (woff が をff になっていた)
+TTF	CLASS PROPER_NOUN	SPELLING ttf
+OTF	CLASS PROPER_NOUN	SPELLING otf
+WOFF	CLASS PROPER_NOUN	SPELLING woff
+WOFF2	CLASS PROPER_NOUN	SPELLING woff2

@@ -1,0 +1,25 @@
+# Meltype 語の辞書: 飲食 (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# 飲食店・食品・飲み物・のど飴の名前。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>SPELLING 綴り<Tab>READING 読み …)
+# 飲食店
+Starbucks	CLASS PROPER_NOUN	SPELLING starbucks	READING すたーばっくす	READING すたば SHORTENED
+McDonald's	CLASS PROPER_NOUN	SPELLING mcdonald's	READING まくどなるど
+mcdonalds	CLASS PROPER_NOUN	SPELLING mcdonalds
+Burger	CLASS PROPER_NOUN	SPELLING burger
+KFC	CLASS PROPER_NOUN	SPELLING kfc	READING けんたっきー
+Subway	CLASS PROPER_NOUN	SPELLING subway
+Domino	CLASS PROPER_NOUN	SPELLING domino
+Dominos	CLASS PROPER_NOUN	SPELLING dominos
+# 食品・飲み物
+Coca-Cola	CLASS PROPER_NOUN	SPELLING coca-cola	READING こかこーら
+cocacola	CLASS PROPER_NOUN	SPELLING cocacola
+Coca	CLASS PROPER_NOUN	SPELLING coca
+Pepsi	CLASS PROPER_NOUN	SPELLING pepsi	READING ぺぷし
+Nestle	CLASS PROPER_NOUN	SPELLING nestle
+Kellogg	CLASS PROPER_NOUN	SPELLING kellogg
+Danone	CLASS PROPER_NOUN	SPELLING danone
+Heineken	CLASS PROPER_NOUN	SPELLING heineken
+Budweiser	CLASS PROPER_NOUN	SPELLING budweiser
+# のど飴
+VICKS	CLASS PROPER_NOUN	SPELLING vicks	READING びっくす	READING ゔぃっくす

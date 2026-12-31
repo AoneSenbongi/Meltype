@@ -1,0 +1,6 @@
+# Meltype 語の辞書: 住宅設備・建材 (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# 住宅設備・建材の会社と製品。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>SPELLING 綴り<Tab>READING 読み …)
+# lixil が ぃぃl になっていた (#3257)
+LIXIL	CLASS PROPER_NOUN	SPELLING lixil	READING りくしる

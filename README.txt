@@ -52,7 +52,8 @@ https://github.com/AoneSenbongi/Meltype/releases/tag/native-google-2.1.3
    学習を有効にした場合は、確定結果の一致を確認してGoogleへ学習させます。
    Google本体やシステム辞書は改造・同梱しません。
 
-   管理画面でMicrosoft IMEにも切り替えられます。初期値はGoogleです。
+   管理画面でMicrosoft IMEまたはMeltype Core V2に切り替えられます。初期値はGoogleです。
+   Core V2は同梱辞書で変換し、Googleの学習履歴は使いません。
    Microsoftの候補順はIME本体と一致するとは限らず、Microsoft辞書への学習書き込みは未対応です。
 
 4. 管理画面で設定・辞書・更新を操作する
@@ -85,7 +86,7 @@ https://github.com/AoneSenbongi/Meltype/releases/tag/native-google-2.1.3
 
 ・Googleとの接続、既存辞書・履歴の利用、確定結果の学習
 ・Google変換の区切り変更後の候補取得と、英語誤判定からの修正
-・Google／Microsoftの選択、Nazuna／Zenzaiによる変換補助
+・Google／Microsoft／Core V2の選択、Nazuna／Zenzaiによる変換補助
 ・独自TSFによる、元の入力欄への未確定表示と候補表示
 ・ローカルzenzによる文脈に応じた候補選択、ローマ字誤字の検出・修正変換、モデルのSetup同梱
 ・独自管理画面、入力設定の直接配置、EXE導入、更新確認、更新前バックアップ

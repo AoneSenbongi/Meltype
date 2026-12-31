@@ -1,0 +1,40 @@
+# 英語の短縮語をひらいた形
+# 1 行に「短縮語<Tab>ひらいた形」。短縮語は小文字で書く。ひらいた形が複数あれば、タブで区切ってよく使う順に並べる。
+# 自動でひらく設定でも使うので、日本語の文で別の意味に使う語 (jk・dm・gg)、短縮語のまま使う語 (lol)、開発で使う名前と重なる 2 文字の語 (rn・bc・np) は入れない。
+abt	about
+afaik	as far as I know
+asap	as soon as possible
+brb	be right back
+btw	by the way
+cuz	because
+fyi	for your information
+hbu	how about you
+idc	I don't care
+idk	I don't know
+iirc	if I recall correctly
+ikr	I know, right
+ily	I love you
+imho	in my humble opinion
+imo	in my opinion
+irl	in real life
+lmk	let me know
+msg	message
+nvm	never mind
+ofc	of course
+omg	oh my god
+omw	on my way
+pls	please
+plz	please
+ppl	people
+rly	really
+smh	shaking my head
+sup	What's up
+tbd	to be determined
+tbh	to be honest
+tho	though
+thru	through
+thx	thanks
+tmrw	tomorrow
+ttyl	talk to you later
+ty	thank you
+wdym	what do you mean

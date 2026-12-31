@@ -1,0 +1,122 @@
+# Meltype 語の辞書: ジャンルの無い語 (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# Mozc (変換エンジン) が出せない語・文節を間違える語のうち、ほかの語の辞書のジャンルに入らない語。
+# Mozc が知っているけど、スコアリングを間違える語句は入れない (Zenzai が出せる語句は dictionaries/special/cheap-zenzai-clone.txt。Zenzai も出せない語句はどの辞書にも入れない)。
+# Mozc を更新して、辞書なしで変換できるようになった語句は消す。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>SPELLING 綴り<Tab>READING 読み …)。動詞・形容詞は終止形を CLASS と一緒に書く
+# Mozc の辞書に無い読みの語
+価格	CLASS NOUN	READING かがく MISSPELLED
+# Issue #968
+乾燥率	CLASS NOUN	READING かんそうりつ
+# Issue #3145 (じゅうにも の候補に 従にも が無かった。Mozc の辞書の じゅう には 従 が無く、従二 などの語の中にだけある)
+従	CLASS NOUN	READING じゅう
+# 英字とかなが混ざる読みの語。英字の部分は、当てる大文字・小文字で書く (IgG は igg・IgG で打つと当たり、IGG では当たらない)
+IgG阻害薬	CLASS NOUN	READING IgGそがいやく
+# 辞書追加リクエストのメモの語
+珍紛漢紛	CLASS NOUN	READING ちんぷんかんぷん RARE
+強襲艦	CLASS NOUN	READING きょうしゅうかん
+# Issue #2606
+落とす	CLASS VERB_GODAN_S	READING おとす
+墜とす	CLASS VERB_GODAN_S	READING おとす
+堕とす	CLASS VERB_GODAN_S	READING おとす
+# Issue #2998 (畳語・当て字)
+御手々	CLASS NOUN	READING おてて
+惨状	CLASS NOUN	READING さんじょう
+霖	CLASS NOUN	READING ながめ RARE
+秋葵	CLASS NOUN	READING おくら RARE
+陸蓮根	CLASS NOUN	READING おくら RARE
+蕃茄	CLASS NOUN	READING とまと RARE
+芽花椰菜	CLASS NOUN	READING ぶろっこりー
+白馬の王子様	CLASS NOUN	READING はくばのおうじさま
+灰かぶり	CLASS NOUN	READING はいかぶり
+灰かぶり姫	CLASS NOUN	READING はいかぶりひめ
+甲斐性ない	CLASS ADJ_I	READING かいしょうない
+甲斐性なし	CLASS NOUN	READING かいしょうなし
+# 文の終わりで地名 (吹田) にされる語 (お腹吹田)
+お腹空く	CLASS VERB_GODAN_K	READING おなかすく
+# 違くない・違くて・違くなる を 地学 にしない (#2777)。違い を形容詞にして、Mozc が知らない 違く の活用を作らせる
+違い	CLASS ADJ_I	READING ちがい
+# にがっき (二学期) を に学期 にしない (issue #1037)。いちがっき も 一楽器 になる
+一学期	CLASS NUMBER	READING いちがっき
+二学期	CLASS NUMBER	READING にがっき
+三学期	CLASS NUMBER	READING さんがっき
+# 誤解を生む (めちゃくちゃ誤解生んでた: issue #1204。変換エンジンは 五|回 と分ける)
+誤解生む	CLASS VERB_GODAN_M	READING ごかいうむ
+# Issue #2389 (まとめ) で Mozc が間違えていた語句
+更新待ち	CLASS NOUN	READING こうしんまち
+ポン出し	CLASS NOUN	READING ぽんだし
+# Issue #2608・#2605 で Mozc が間違えていた語句
+シルベスタ	CLASS PROPER_NOUN	READING しるべすた
+# ごじしゅうせい が 五次修正 (Zenzai では 5次修正) になっていた (#2594)
+誤字修正	CLASS NOUN	READING ごじしゅうせい
+# ちじめて が 知事mete・知事めて になっていた (ちぢめる の書き間違い)
+縮める	CLASS VERB_ICHIDAN	READING ちじめる
+# 通る・通す・通り を とうる・とうす・とうり と書き間違えて打っても出す (正しい読みは とおる・とおす・とおり)。Mozc が前後の語で選ぶので、と占い・検討する は変わらない。
+# どうり (いつもどおり の書き間違い) は 道理で が 通りで になるので入れない
+通る	CLASS VERB_GODAN_R	READING とうる
+通す	CLASS VERB_GODAN_S	READING とうす
+通り	CLASS NOUN	READING とうり
+# 日英の区切りで日本語の語として読む話し言葉・略した言い方・カタカナ語 (readings.generated.txt に無い読み)。
+# Mozc が出せる語も書く。判定は RARE の読みを、よく使う語でない語として扱う (WordDictionary.JudgingTexts)
+ググる	CLASS VERB_GODAN_R	READING ぐぐる
+# JMdict に無い語。すぐ後ろの英単語 (てかapiを・まじでpageかな・ばずるmenu) を、辞書に無いカタカナ語 (てかあぴ) の一部に読まないように語にする。
+# てか・まじ は RARE にしないと、ほかの語の途中 (ぜったいrateかな の らてか|な) に当たる
+てか	CLASS INTERJECTION	READING てか RARE
+それか	CLASS INTERJECTION	READING それか RARE
+マジ	CLASS NOUN	READING まじ RARE
+バズる	CLASS VERB_GODAN_R	READING ばずる
+バグる	CLASS VERB_GODAN_R	READING ばぐる
+一目惚れ	CLASS SURU_NOUN	READING ひとめぼれ
+音圧	CLASS NOUN	READING おんあつ
+紐付け	CLASS SURU_NOUN	READING ひもづけ
+バルク	CLASS NOUN	READING ばるく
+グラニュラー	CLASS NOUN	READING ぐらにゅらー
+ケンパ	CLASS NOUN	READING けんぱ
+スピカ	CLASS PROPER_NOUN	READING すぴか
+磐越	CLASS PROPER_NOUN	READING ばんえつ
+ラプラタ	CLASS PROPER_NOUN	READING らぷらた
+船堀	CLASS PROPER_NOUN	READING ふなぼり
+ブッダ	CLASS PROPER_NOUN	READING ぶっだ
+ウィリアム	CLASS PROPER_NOUN	READING うぃりあむ
+パルマ	CLASS PROPER_NOUN	READING ぱるま
+# getto が get + と (#3022)、pityon が pit + よん (#2965) になっていた
+ゲット	CLASS SURU_NOUN	READING げっと
+ぴちょん	CLASS INTERJECTION	READING ぴちょん
+# 助数詞 + 目 のうち JMdict に無い読み。nitime が に + time、haime が は + ime になっていた (#3237)。
+# 数字の後ろは助数詞の読み (counters.generated.txt) で語になるが、数字を前に確定したときと 何日目 のように数字が無いときは語にならない
+日目	CLASS NOUN	READING にちめ
+杯目	CLASS NOUN	READING はいめ
+# kebabumenyuu が kebabうメニュー、namaeduke が 名前duke、yabee が やbee になっていた (辞書追加リクエストのメモ)。
+# ちじめる はこのファイルの上の語、みょん は works.txt、りぐれ は software.txt、やべ は dictionaries/special/cheap-zenzai-clone.txt の語の読みで日本語の語になる
+ケバブ	CLASS NOUN	READING けばぶ
+# 〜づけ の duke が英単語になる。複合語 (名前づけ・採用づけ) は数えきれないので、2 文字でローマ字が英単語でも づけ を語にする。
+# 小文字の duke だけを打つと 付け になる (Duke と英文の中の duke は英字のまま)
+付け	CLASS NOUN	READING づけ
+# 連濁した読み。コミュニケーション不足 が コミュニケーションbus置く になっていた (JMdict には ふそく だけがある)
+不足	CLASS NOUN	READING ぶそく
+# 綴りの切れ目が window|サプリ・いお|サプリ とも読める
+Windowsアプリ	CLASS NOUN	READING windowsあぷり
+iOSアプリ	CLASS NOUN	READING iosあぷり
+# ぴんどめ (pindome) が ピンdome、すぺしゃりて (supesyarite) が スペシャrite になっていた (辞書追加リクエストのメモ)
+ピン留め	CLASS NOUN	READING ぴんどめ
+スペシャリテ	CLASS NOUN	READING すぺしゃりて
+# taipa が、打っている途中の英単語 (taipan) の頭と読まれて英字のままになる (#2999)。RARE にしないと、ぜったいpageかな が ぜったいぱげかな になる
+タイパ	CLASS NOUN	READING たいぱ RARE
+# jiyuudoha が じゆうdoha になっていた (#3132。〜度は の doha は places.txt で RARE にした)
+自由度	CLASS NOUN	READING じゆうど
+# moguru が も + guru になっていた (#3394)。JMdict は もぐる によく使う語の印を付けていない
+潜る	CLASS VERB_GODAN_R	READING もぐる
+# 英文の略語 (e.g. が e.g。 になっていた)。i.e. は、はい。え… (hai.e...) を壊すので入れない
+e.g.	CLASS PROPER_NOUN	SPELLING e.g.
+a.k.a.	CLASS PROPER_NOUN	SPELLING a.k.a.
+cf.	CLASS PROPER_NOUN	SPELLING cf.
+# parotto が par夫、tapurukouzoutai が tapうる構造体 になっていた
+パロット	CLASS NOUN	READING ぱろっと
+タプル	CLASS NOUN	READING たぷる
+# jirasi が Jiraし、jirasu が Jiraす になっていた。JMdict は じらす によく使う語の印を付けていない
+焦らす	CLASS VERB_GODAN_S	READING じらす
+焦らし	CLASS NOUN	READING じらし
+# sikaiseki が 死解析 (Zenzai は 視界席) になっていた
+司会席	CLASS NOUN	READING しかいせき
+# クリスマスのネットスラング。RARE でないと、先生の六時間 が 線性の6時間 になる
+性の6時間	CLASS NOUN	READING せいのろくじかん RARE

@@ -1,0 +1,3163 @@
+# Aggregated by tools/collect_aliases.py from https://www.manythings.org/anki/jpn-eng.zip
+# Attribution: www.manythings.org/anki and tatoeba.org https://creativecommons.org/licenses/by/2.0/fr/
+# SHA256 af9e98121df9ce9c8a258bf81033905cb38f31bbc26432f3354d8ace316f20ee
+# Contributors: 100nosewiggles 3040403 58mph 6jou 999yudai ABChessel AKINCI81 AMIKEMA AOCinJAPAN ATH Ada_Virus Adelpa Adou_Fr Ag12x Agestur Aggriken Aghanim Ahha Airvian Aji Akatsuki Akenaseryan Ako AkuNeko Alairis AlanF_US AlanRominger Albert AlgideAmygdale Alhumaidany_1990 Ali1234 Alkrasnov Alpha Alska AmarMecheri Amastan AmberShadow Ameer American Amgaray Amittai Analu_Kalaka Andoromeda Andy_Andy AniDeer Ann74 AnneWy Anon Aomori ApAdAnA ApioDelPueblo AqQoyriq_1 Aqn Archibald Aria Ariel131 ArizonaJim Artfanster AryKiss Asadamcan Asakurayoh11 Asari AsliAbbasi Asma Auride Aurix Aya Azer BE BHO BahDuring Bah_Dure Balamax Baohuynt Barbiche0 Barra Beatminister Benjameno Betsemes Biga Bilberry Bing05 Blanka_Meduzo Blaz BlueDecember BlueLagoon Blurk BobbyLee BooMie BoriQa BraveSentry Brian255 Bruno_Lopes Buri Butterbur_Umbrella CAMERONCASSIDY7 CC CE CF CH CHNO CHThiem CK CM CN CS CT Cabo Cainntear Caleb CannedBread CansuVarol Capellini CardinalRed CarpeLanam Catedral Catriona Chackoony Chelsea Cherubian Chevere33 ChickenKiev Chimera Choctaw_Irish Chrikaru Chris87 Chrissi Christophe Chromatic ChurroC Cindrogriza Cithara Clavain Clepsydris Clockworkbred ColinG Cxom DJ_Saidez Daga007 Daisaku_KUBO DanaDescalza DaniE DanielDaniel Danika_Dakika Dany74PL DaoSeng Dardasavta Dark Darkmaster Darragh_jd Deerhound Dejo Delian DemonicSatori Denizar Dess Dmitrij15 Dokuyaku Dorenda DostKaplan DoubleBeast Dozyjones DrWinters Drake Dreamk33 Dunbab EHsasi EPiph Eccles17 Eckhardtgabriel Eevee Eldad Ergulis Espi Ezatullah FSLian Fairlight Fanki Farvoyager Feba Fenrir FeuDRenais FeuDRenais2 FiRez Finn7200 Firesoul7 FlamingTofu Flargus France Francis FrankeeD Fugu Fukuko GPHemsley Gabuliellu Gardenia GaryM Gawell GeeZ Gekkidan GemMonkey Gib GioBo GoFreeOgden Goatstein Gobomaru Goofy Goracykabanos Gorialis Green03 GrizaLeono Grst4Ntmlgystz485791 Gulliver Gulo_Luscus HAGNi Hakaku Hamidb Haneen Hans07 Hans_Adler Haruhi_Gafitas Hashimoto Hasnep Hautis Hayabusa Hector005 HeliumNeon_ Hellerick Hertz HeyItsMark Hideousss Hikaru Hirame Hirashiki HououinKyouma Huskion Hybrid ITA Ianagisacos Igider Ignoto Incursio IndoBharat Inu Iolanda Ishao Ivan24 Iwashi JFMorais JNQ JSakuragi J_S Jane_Austen JanoInstruisto JarHead54321 JeanM Jenn Jesse Jewel JimBreen JimmyUK JnRouvignac JoeStrout Johannes_S JohnKnaphus JohnRail JonLDS Jonet Jop Josefwintzent Joseph Josh Joshua_42 Joules Juba JunjouLover KF KK_kaku_ Kaede Kalamunda Karei Kaseijin Kat KatKoba Katsuo Katubeltza Kayray Kerstin Ketutar Kevre Kiandro1596 Kirschen112 Kisu KitanoGirl Kitsuneko Kiwi KiwiCreme Kojimano KoreanBeaver Kristinka Kujira Kyogoku Lakeseayesno LanguageExpert Lars224 Lazovic LdjuherTaqvaylit Lebensfreude LeeSooHa Legion Lemmih Leopard Lepotdeterre Leppur Liface Lillith LimeGreenTeknii LinaTamazight Lindoula LinguisticFusion LishaR LittleBoy LowMemory Luiaard Lumi Lungwort Luornu Lurid Lydia Lyte3000 MASSfisher MK MS MTC MUIRIEL Maasikas Maguro Makx Maltherion Mar1L Mari_Taguchi MarijnKp Mario8286 Marissa MarlonX19 Martha Martka MaryJ Masa Masatami Mashuu Mateon1 Matteusmauritz Max101 MaxDailene McDutchie Mediabat Mehdi Meow MessDjaaf MethodGT Mickey Mieulon MikeDee Miktsoanit Milenka Minorojo Miri MisaelG MisterBrown MisterTrouser MiyaUna Mofli MondCivitano Monde Monk Monroe Morg Mouseneb MrJuice MrKru MrShoval Mrdrumjunkie3 MsFixer NCC1701 Najeebullah_anh Namikaze Narda NatsuDonkey Nekonari Nevado NickC Nihonjinn Nihonkage Ninja Nishikigoi Nishin Nm NotApplicable Nudl Nuel NurseMeeks Nylez Objectivesea OkumuraShintaro Ole Ooneykcall Opiejay888 OrangeTart OsoHombre PDotAlex Pacific Pandista Parmeet PeterR Pierre Pineapple Plangam Plodder Ploomich Prakash_Baski Prophete PublicDomainRecipes Pun_intended PvtMarc QRJ700 Quazel Rabbit Rafik Raizin Ramses Rawrren Rector Rentaro_YOSHIDUMI Ricardo14 Rie1023 Rime Riskemulo RobinvanderVliet Robroy Roddern Roggy Ronin1134 RoyTek RudeGuyGames RyosukeTaniuchi SHamp SUZIE Sadness Safari Same Samer Samghost Sawara Sbgodin Schuager Scotland Scott Scuba Seael Selcuk Sereptie Serhiy Serveto Shadd Shake Shangri_La93 Sharaf78 Shiawase Shigure Shishamo Shishir Shoyren Sifaks SilasNordgren Silja Sim5634 SirCourgette Sisial Skaty Sladey Sleekkat Smoky Smorrs Snout SnowyDoll Solana SomeHungryBois Sonata Sonix Source_Benedict_1921 Source_VOA Spamster Sprachprofi Sprakify Stalwartlover StephenCase SurreptitiousLemons Swalis Sweetcheeks12354 Swift Syonide TRANG Taam Tacky Tadafumi Tajfun Take32 Takirabor Tako Talonmalon Tamy Tanikaz Tappity Tenshi TheDQN TheMinion TheNightAvl The_Eyes Theocracy Thryth Tigrin TomSFox ToxicFriu Trailsend Triwizard Trog41 Tsetseg TuckingFypo Tximist U2FS Ulquiorra Unaden Unagi Uran User5120 User66640 User66813 User67230 VCatmur Vanilla Vincinho VirtuOZ VoiceLessQ Vortarulo Vraja108 Vulgaris Vy WM3DAS WarsawWill Webb WestofEden Wierdmin WillPlatt Winter WitheredGryphon Wittich Wolf XenoKat YT Yakuwari Yamamoto_Noboru Yanahma YeshuaC YouHardDrive Youmu970 YumaSalty Zac2333 Zaghawa Zaksocool Zaphod ZeroG Zetsuji Zifre Zurich899 \N _anna _undertoad aandrusiak aaroned abadf abburns abbymae111 abcd abeskies abracadebby acell acorn adalpari adamtrousers adg adiante19 adjusting adl admiral aelena aengelberg aeriph afeinberg aikidave aixvee ajaystxus ajgajg1134 ajje ajohndee aka_aj akaihen akrav akvo al_ex_an_der alec alester237 alex_witoslawski aliceinwire aliene alishalikescats aln alphafour alvations alvinsbored alvren amazighgirl amoeba amuzak1119 anassara andibing andresevargas andrewgtreantos andymakespasta anhgosho animyrch anjurii anmaretto anndiana anthrax26 anushka aoi0913 aquatius arashi_29 archer_root ari_diary ariarin arihato arlene arnab arnxy20 arseniiv asakoasakoasako03 astyng atc atitarev atmarksharp austin226 autuno auxitt avandivai avenelanna avoidingrealwork awael58 awkwardcultism awynands axcutul azjani azraelgnosis azulhana baisong bajama bandeirante bannedagain barryo bart basilhan batsheep baxtree beauzavier beeccy belgavox belvis bferrant bfrsoccer bichodebola biglion bill bionicboy birdie blay_paul bluepie88 bluwy bmaynard87 bmorsello bojnin bonvasilisa boosure boscowitch boukensha bpeel brauliobezerra breadandroses89 brymck bufo bunbuku burak buster_blu cafulur cagey_cat cairnhead camilozeta candistyx caprolix captcrouton carlosalberto carloseperola caspian catakaoe catapri cathrynm catimini cburgmer celeriac ceres629 chaDQI chajadan chanchan chatparle chaule3 cheeseisdisgusting chihiro chris3spice chubbard cia_UnitedStatesNa13 cjmanders cliff900 clm333 cls cntrational coerce1 coffeeclimate coffeecoffi cogas cojcoj confusedchild02 contour corbinjurgens coryleach cost_ coynejeremy coyo7e crbk92 cris cromwellt cruzedu cruzedu73 csabus cypherpartiv daed56 dafp daichan daifons dajkalaszlo dalia26 damascene dan1ruusianspanish dancor danepo danieljtah dantat65 darinmex darooo datrukup daveoily davidb dawnbreaksopen dax00 ddnktr deltadave demiurgastel demoanokkelate deniko derpapottamus devilyoudont dexique deyta dgibbons dibdin dimitris dipdowel djinni74 dnjst dobled dogcoll dominiko donkirkby dora98 doviende dq drahcir driada drnm2 dryhay dynamo dzouras e4zh1nmcz eS eadbannon eamost eddiegab eddielyn edelyn90 eeyinn eggershead ehsansia eirik174 ekvintroj el_otro_Stephen elaichi eleutherothentes1 elizabethchan ellasevia emida emmettricks emory989 emptybook end englishchinese ensana enteka enwilson enzubii eric_vandenburg erik21889 erikspen esakristina eslanguage espamatics espjulie etala etecachegois eternica etoile exodream fafs falcons84 fanty faraway9911 fatih fcbond fekundulo felidad felvideki fendtwick fenfang557 fengli ferra feudalism feyero fishda fivehills fjay69 fjrjdk fliegster fnagai foamy fouafouadougou fpp francaisr0wlet freddy1 freedman frpzzd fucongcong fudede furagwa furoraceltica futurulus fuyushika gaialoro garborg garynw gasche gcaplan geebee60 genericdave ghoti giiraffen gin glavkos gleki glenarcher gloeb glossboss gmyoh64dx goksun gonnastop gracefully gracehero gravnash greg9381 grindeldore guavalava guijiu gustonrankin guyze gyokota hadawayman hajenso halfb1t hallelujahaluya hambird hamsolo474 hanaYT hanibibiru hantol01 hayastan hcougar hecko hectorvk helloroto hellosunshine helmfer heo598 heppoko1987 heranje higehiru hoffmania holdraszallas honestlang honeygod horsebones hotakka7237 hrin huizi99 human600 hundo hutian hyonsoku iT4LL iainmb93 iamgrim ichivivi20 ifethereal ignacy130 ilayde ilinasa inestpereira ingenius000 irish irrationale ismaximum isteu j4p4n jackchak jackloring jakov jalex813 jamessilver jan_Ne janmato jarbv jared1981 jasmaa jathonjet jawshx jaxhere jaydenms jayefes65 jdonnarumma jea310 jeanne jeedrek jellorage jen jerom jessie0422 jesuisunmonstre jgauthier jimkillock jinpt jj1bdx jm jmcd93 joamator joejames joeycrunch johnisprobablybored jose76c joshodude_1308 josivangoncalves juanitux jubjubbird01 jummy junjun1990 justingaylor kaenif kahmadi kaiperkins271 kaitlin kalogrenant kamaxwel kamikun kamojun kanameyu karel36 karloelkebekio katalex katleen kazuya00 kblakes kbrady kebukebu kedge kedymera keehaag keir keira_n keita kellenparker kemushi69 kenji_yamada50 kenken kerbear407 ki kieranjpball killer4o kmt koba konradutkowski koodelka kopplex korobo4ka kotobaboke koyakun koyoi kremel krodo kroko kule kuma kurthc kyleadrian10 langulo laofmoonster las laszchamachla latet lavenir ldegraaf legume leishenki levanah leyla lilygilder lindupindu linguine linst12 ljradio loghaD lolawesome65 lorx lovermann lowteq lp233 luca22 lucasmg123 ludoviko lukaszpp luna_moonsilver lunatic lunchmeat317 lunefumet lutao luthorl lys1123 maaster mabster macaboy mactrey madhatter5 madvomon magnificentgoddess mailohilohi maiyag mamat mandel59 manjar manuk7 marauder016 marcelostockle marcj794 mariko mariquet marllboro06 marloncori marshmallowcat martinnicholson matsu712 matsuteo mattezell maya_jura mayahueli maydoo mayok mccarras mcelaj mcq meerkat megamanenm meiko452 meirad menaud menyo meow88 mervegorus mervert1 metalserfo metcaslix meursault mhattick mhertz michikon microcode migl mikecash mikekchar miketheknight minekai mingri mingzhouren minshirui miragejp miravalles mishiki miyumi ml_tatoeba moarplease mochico mogeyama mojeanin mollydot moman momomonkey monahxo mookeee morganlmallory morgyn moskytoo moxy mr_vile mrtaistoi mshins0925 mujtaba mutarjim mwgamera n1ls nabeel_tahir nagoyablue nana2capriccio nanbanjin nanioitte nata23 natsume nava negativeclock newtonlkh niceguydave nicholas_martin nickitolas nickrobson nickyeow nihonjin nihonokage ninthfantasy nnaffu nonong notrwanda nthkmf odango_daisuki odiernod ok_jp olafurw oldfashioned omi31415 oneconor onkobo orbpic orcrist orge orika89 oscarguille oschwimmer ouitroisheures19 oyd11 ozzie pallorwag panamicua papabear paper1n0 parheliu passionstrings pastvu patgfisher paula_guisard pauldhunt pegah peibolvig peipei pekerappo personny peterius petersmr petterha phantomslikeamofo phenomenol phiz phrasemix pia29 pierrephi pig8322 pigeonenglish piksea pinkfreud pip piterkeo pixelka pliiganto plover pne polm popball porfiriy potatoindespair pranjal710 princesamee protondonor pullnosemans purehearted purichan pyrachi qahwa qana qcomplex5 qdii quickfitter quirkyowl qwerly qwertzu rachie rafael8243 rafaeldejesus8199 ragazzobravo raggione ramen ranwise raqreqentba ravas ravensfeather rbbrbb regambit reyaln riccioberto richke rikugunntaisyou riumutu rkqb rmgao robbieheslop robingaspi rocky6959 rokii royhuggins rpglover64 rsankarpillai rtomharper rul ryanthewired ryanwhiting ryjkd rymor ryosuke ryuwryyy saasmath sabretou sacredceltic sadhen sadtoots saeb salpfish sam_m samir_t samuraiseoul sano sapphrein sarefo saturo say123 sctld sebCurti see seltsameseeds serendipity42 sergiomelo sestersparrow sh5555 shadowsofpegasus shadyray601 shake0615 shang shanghainese sharptoothed sharris123 shebai shekitten shiba80 shibeilei shiosai1031 shmo shortiiboy shou1984 si_lud sicerabibax simaran siriusbb sixtynine slivercat slomox slyfin small_snow smomo soj4l soliloquist somekinda southern_summer space_badger speedwell spockofvulcan stagos stb stefairy steve stonyn strangeanalyst strickvl sugisaki sugoi sundown superdenden supplementfacts svhschinese swagner swingman57 sysko szaby78 tabidots tabular taiyou tamahome tamsanh tanay tangereeny tanzoniteblack taro tatoebane tatoebashrek tatomeimei taylorbr tboronczyk teejay teh telsfbay temlat terrywallwork testdog tgt thayne thecooltrain thedowntowncanon thegui theupandup thomsmells thrash242 thyc244 tieguy tien_oroniel tigro1973 tim1452 timgreig timur_seber timvox tinacalysto tinowls tinytina toilaf tokyomaths tokyomews tom0483 tomkun01 tommy__san tommy_san tomo tontonton tozka treskro3 trieuho tripbeetle tsayng tsole tsp_2 tsukimori turtletonsure tvindy txw ulumills ulymarrero ulyssemc1 ume_ame_neko ummibrahim urro usagi vashti vastalto vdogamr ver verbum verdantyuu verdulo verogc vetreny vgigregg vicky_arancia vijaysharma viljami vinhan vinkaks vinkara virgil vivace160 vodka vvv123 waeltken wakaran wakatyann630 wallebot warikdigital warrenbisch waste wat weihaiping wells wesley whitefishglobal whykels willhite2 windra winterstream witbrock wma woldemariam wondersz1 wool wwkudu x_meta xellugis xiuqin xorgy xrchz xtofu80 xylian xyz_13 yamashin yamatt3 yanders yangra yasukuwa yesjustryan yessoos yethay yifen238 ymmtyuhei yomu yorickvidal yoshi44 yosia49 ytc yuwash yuya zSCRAM zachleigh zalaim zaytsev126 zhouj1955 zipangu zogwarg zorgzikhnit zumley zvaigzne zvzuibqx zzxjoanw
+abandoned	捨
+abilities	能力
+ability	能力
+abolished	廃止
+abominable	雪男	山中	ヒマラヤ
+abroad	海外	外国	留学
+absence	留守中
+absent	欠席	休
+absorbed	夢中	没頭	熱中
+accent	訛	アクセント
+access	アクセス
+accident	事故	交通事故
+accidents	不注意	事故
+accompanied	伴奏
+accomplish	遂
+accordion	アコーディオン
+account	口座	アカウント	考慮
+accumulated	財産
+accurate	正確
+accused	非難	責	訴
+accustomed	慣
+achieve	遂	成
+achieved	達成	目的
+acquired	習得
+across	渡	川	横切
+act	行動
+acted	務
+acting	真似
+actions	行動
+activities	活動	クラブ
+actor	俳優	役者
+actress	女優
+actually	実際	実
+adapt	適応
+adapted	順応
+add	加	塩	コショウ
+added	加
+address	住所
+adjusted	望遠鏡
+admire	勇気
+admired	感嘆	景色	眺
+admirer	密	想
+admission	入場料
+admit	認	不注意
+admitted	認	罪
+adopted	採用	養子
+adult	大人
+adults	大人
+advance	事前	前払
+advantage	利用
+advertised	広告
+advice	アドバイス	忠告	従
+advised	忠告	勧	助言
+afford	余裕
+afraid	怖	恐
+africa	アフリカ
+after	後
+afternoon	午後
+again	二度	一度
+against	反対
+age	年齢	同	歳
+agency	旅行代理店
+agent	旅行代理店
+ages	久
+ago	年前
+agree	賛成	同意	意見
+agreed	同意	賛成
+ahead	先
+aid	救急箱
+aids	エイズ
+air	空気	エアコン
+airmail	航空便
+airplane	紙飛行機	飛行機
+airplanes	紙飛行機
+airport	空港	見送
+alarm	目覚	セット	アラーム
+album	アルバム
+alcohol	アルコール	酒
+alcoholic	アルコール
+alibi	アリバイ
+alice	アリス
+alike	双子	似	区別
+alive	生
+allergic	アレルギー
+allergies	アレルギー
+allow	許
+allowance	小遣
+alone	一人
+alphabet	アルファベット
+alphabetical	順	アルファベット
+alps	アルプス
+amazing	凄	眺
+amazon	アマゾン
+ambulance	救急車
+america	アメリカ
+american	アメリカ
+americans	アメリカ
+amount	ブス
+ancient	古代
+and	メアリー
+angel	天使
+angle	角度
+angry	怒
+animal	動物	唯一
+animals	動物
+anime	アニメ
+ankle	足首	捻挫
+anniversary	結婚記念日	祝
+announced	発表
+announcer	アナウンサー
+annoyed	イライラ
+annual	年収
+another	別
+answer	答	質問	返事
+answered	答
+ants	アリ
+anyone	誰
+anything	何
+apart	分解	学年	区別
+apartment	アパート	マンション
+apologize	謝
+apologized	謝	謝罪
+app	アプリ
+appearance	外見	判断
+appeared	現
+appetite	食欲
+apple	リンゴ	林檎	アップルパイ
+apples	リンゴ	林檎
+application	申込書	記入
+applied	申請	応募	ビザ
+apply	オンライン
+appointed	議長
+appointment	予約
+appreciate	感謝
+april	新学年	四月	新学期
+arabic	アラビア
+architect	建築家
+area	地域	エリア
+arguing	議論
+arm	腕	右腕
+arms	武器	腕
+army	軍隊	軍
+around	辺
+arrested	逮捕
+arrive	到着
+arrived	到着	着
+art	美術館	芸術	現代美術
+article	記事
+artist	芸術家
+ashamed	恥
+ashtray	灰皿
+asia	アジア
+aside	脇
+ask	質問	聞
+asked	頼	尋
+asleep	眠	寝
+aspirin	アスピリン
+assignment	課題
+assume	クレーム
+asthma	喘息
+astronaut	宇宙飛行士
+astronomy	天文学
+ate	食
+atmosphere	雰囲気
+atomic	原子番号	原子爆弾
+attack	攻撃	心臓発作	襲
+attacked	襲	大群
+attend	出席
+attended	出席
+attic	屋根裏部屋
+attitude	態度
+attraction	スポット	観光
+attractive	魅力的
+audience	聴衆	観客
+aunt	叔母	中国語
+australia	オーストラリア
+austria	オーストリア
+author	作家	著者	作者
+automatically	自動
+autumn	秋
+average	平均	成績
+avoid	避
+avoiding	避
+awareness	政治意識
+baby	赤	坊
+babysit	子守
+babysitter	ベビーシッター
+bachelor	独身
+back	戻	帰
+backpack	リュック
+backyard	裏庭
+bad	悪
+bag	バッグ	鞄	カバン
+bagel	ベーグル
+baggage	荷物	手荷物
+bags	荷物	バッグ
+baked	焼
+balance	バランス
+balcony	バルコニー	ベランダ	眺
+bald	ハゲ
+ball	ボール	投
+balloon	風船
+ballpoint	ボールペン
+banana	バナナ
+bananas	バナナ
+band	バンド
+bandage	包帯
+bank	銀行	貯金箱
+bar	バー
+barber	床屋	散髪
+bare	素手	捕	ウサギ
+barefoot	裸足
+barking	吠
+barks	吠
+barn	納屋
+baseball	野球
+based	基
+basement	地下室
+basically	基本的
+basket	籠	バスケット
+basketball	バスケ	バスケットボール	バスケット
+bat	バット
+bath	風呂
+bathing	水着
+bathroom	トイレ	手洗
+bathtub	浴槽
+bats	コウモリ
+batteries	電池
+battery	バッテリー	充電	電池
+battle	戦
+beach	ビーチ	海岸	海辺
+beans	豆
+bear	熊
+beard	ヒゲ
+bears	クマ	冬眠	熊
+beasts	王	ライオン
+beaten	温泉
+beating	心臓
+beatles	ビートルズ
+beautiful	美	綺麗	美人
+beauty	美	美人	美容院
+becoming	夢見
+bed	寝	ベッド
+bedroom	寝室
+bee	蜂	ハチ	刺
+beef	牛肉
+beer	ビール
+bees	ミツバチ	蜂	襲
+beethoven	ベートーヴェン
+before	前
+beforehand	事前
+began	始
+beginner	初心者
+beginners	初心者
+behave	行儀	振舞
+behavior	舞	行動	振
+behind	後	陰	隠
+believe	信
+bell	ベル	鳴
+belong	所属	クラブ
+below	地平線	氷点下	沈
+belt	ベルト	シートベルト	締
+belts	着用	シートベルト
+bench	ベンチ	腰掛
+benefits	メリット
+beside	的外
+best	一番	尽
+bet	賭
+betrayed	裏切
+better	方
+between	違
+beware	スリ
+bible	聖書
+bicycle	自転車
+big	大
+bike	自転車
+bill	勘定	勘定書
+billionaire	億万長者
+biologist	生物学者
+biology	生物
+bird	鳥
+birdhouse	鳥小屋
+birds	鳥
+birth	出産	生年月日	産
+birthday	誕生日	プレゼント
+bit	少
+bite	噛	一口	仇
+biting	爪
+bitten	噛	蚊	刺
+bitter	苦
+biwa	琵琶湖
+black	黒
+blackboard	黒板
+blame	責
+blanket	毛布	枕
+blankets	毛布
+bleeding	出血
+blog	ブログ
+blonde	金髪
+blood	血	血圧	献血
+bloom	満開	咲
+blooming	咲
+blossoms	桜	見頃	満開
+blouse	ブラウス
+blow	鼻
+blowing	吹	ビュウビュウ	風
+blue	青
+board	人全員	乗客
+boarding	搭乗券
+boat	ボート	船
+boats	ボート
+body	体中	死体	全身
+bodyguard	ボディガード
+boil	沸	湯	沸騰
+boiled	茹	卵
+boils	沸騰
+bomb	原子爆弾	爆弾	爆発
+bombs	爆弾
+bone	骨
+bones	骨
+bonus	ボーナス
+book	本	読
+books	本	読
+bookshelf	本棚
+bookstore	本屋	書店	古本屋
+bookworm	虫
+booth	ボックス
+boots	ブーツ	長靴	泥
+border	国境
+borders	国境
+bored	退屈
+boring	退屈
+born	生
+borrow	借	貸	ペン
+borrowed	借
+boss	上司	ボス	社長
+boston	ボストン
+both	二人	両方
+bother	邪魔
+bottle	瓶	ビン	ボトル
+bottles	本買
+bottom	底	一番下
+bought	買
+bowed	辞儀	丁寧
+bowling	ボーリング
+box	箱
+boy	少年	子	男
+boyfriend	彼氏
+boys	男子	女子	少年
+brakes	ブレーキ
+branch	枝
+branches	枝
+brandy	ブランデー
+brave	勇敢	勇気
+brazil	ブラジル
+bread	パン	カビ	焼
+break	休憩
+breakfast	朝食	朝	飯
+breaking	オムレツ	割
+breath	深呼吸	息	息切
+breathe	息
+bridge	橋
+briefcase	鞄	書類
+brightly	輝
+britain	イギリス
+british	イギリス
+broccoli	ブロッコリー
+broke	壊	割
+broken	壊	骨折
+brother	兄	弟
+brothers	兄弟
+brought	育
+brown	茶色	玄米
+browser	ブラウザ
+brush	磨	歯	歯磨
+brushing	歯磨
+bucket	バケツ
+budget	予算案
+bug	バグ
+bugs	虫
+build	建設	年近	建
+building	建物	ビル
+buildings	建物
+built	建	犬小屋
+bullet	弾丸
+burglar	強盗	泥棒	逮捕
+buried	埋葬
+burn	燃
+burned	全焼	燃	火傷
+burning	燃	焦
+burns	燃
+burnt	焦
+bus	バス	乗	停
+bushes	茂
+busy	忙
+butter	バター	マーガリン
+butterflies	蝶々
+butterfly	蝶	蝶々
+button	ボタン	押
+buy	買
+cab	タクシー
+cabbage	キャベツ
+caf	カフェ
+cafe	カフェ
+cafeteria	食堂	カフェテリア	学食
+cake	ケーキ
+calculator	電卓
+calendar	カレンダー
+california	カリフォルニア
+call	電話	呼
+called	呼
+calls	忍耐
+calm	冷静	落
+calories	カロリー
+came	来
+camera	カメラ
+camping	キャンプ
+campus	構内	キャンパス	禁止
+canada	カナダ
+canadian	カナダ
+canadians	カナダ
+cancel	キャンセル	中止
+canceled	中止	欠航	キャンセル
+cancer	ガン	癌	肺
+candy	飴	菓子
+capital	首都	京都	大文字
+captain	キャプテン	主将	船長
+car	車
+card	カード	クレジットカード	支払
+cards	トランプ	クリスマスカード	クレジットカード
+care	世話
+careful	注意
+carefully	慎重	注意深
+careless	不注意	ケアレスミス
+carelessness	不注意
+carp	鯉
+carpenter	大工
+carpet	部屋用	カーペット	絨毯
+carrots	ニンジン	人参
+carry	運	実行
+carved	彫
+case	場合	緊急	火事
+cash	現金
+castle	城
+cat	猫
+caterpillars	毛虫	蛇
+catholic	カトリック
+cats	猫
+cattle	牛
+caught	捕	風邪
+cause	原因	不明	調査中
+cave	洞窟	洞穴
+ceiling	天井	ハエ
+celebrate	祝
+celebrated	祝
+cell	携帯持	携帯	携帯電話
+cellphone	携帯
+celsius	摂氏	華氏
+center	中心部	市	中心
+centimeters	センチ
+cents	セント
+century	世紀
+cereal	シリアル
+ceremony	式	式典
+certainly	確
+certificate	商品券
+chair	椅子	イス
+chairman	議長	務
+chairperson	議長
+chairs	椅子	イス
+chalk	チョーク
+champagne	シャンパン
+champion	チャンピオン
+chance	チャンス	見込	可能性
+change	変	着替
+changed	変
+changes	変化
+changing	着替
+channel	チャンネル
+channels	チャンネル
+character	性格
+charge	責任者	無料
+charger	充電器持
+cheap	安
+cheaper	安
+cheapest	一番安
+cheating	カンニング
+check	小切手	確認
+checked	チェック
+checks	トラベラーズチェック
+cheek	頬
+cheeks	頬	両頬	涙
+cheer	元気出
+cheerful	性格
+cheese	チーズ
+cheesecake	チーズケーキ
+chemistry	化学
+cherry	桜	満開	見頃
+chess	チェス
+chest	胸
+chestnuts	栗
+chew	勧	噛	歯医者
+chicago	シカゴ
+chicken	鶏肉	チキン	鶏
+chickenpox	水疱瘡
+chickens	皮算用	狸	ニワトリ
+child	子供	子	頃
+children	子供	子
+chilly	寒気
+chimes	風鈴
+chimney	煙突	煙
+china	中国
+chinese	中国語	中華料理	中国人
+chip	チョコチップクッキー
+chips	ポテチ	ポテトチップス
+chocolate	チョコレート	チョコ
+choice	選択肢	選択
+choose	選
+chopin	ショパン
+chopsticks	箸
+chores	家事
+christmas	クリスマス	クリスマスプレゼント	クリスマスカード
+chuck	チャックス	ダイナー
+church	教会
+cigarettes	タバコ
+circle	円
+circus	サーカス
+cities	都市
+city	街	都市	市
+claim	主張
+clapped	拍手
+clarinet	クラリネット	サックス
+class	クラス	授業
+classes	授業
+classical	クラシック
+classmates	クラスメート	クラスメイト
+classroom	教室
+claus	サンタクロース	サンタ
+clean	掃除
+cleaned	掃除
+cleaner	掃除機
+cleaning	掃除
+clear	晴
+cleared	咳払
+clerk	銀行員
+clever	利口	賢
+click	クリック
+cliff	崖
+climate	気候	温暖
+climb	登	山
+climbed	登	富士山
+climbing	登山	山登
+clock	時計	時
+close	閉
+closed	閉
+closes	閉店
+closet	クローゼット
+cloth	布	生地
+clothes	服	着替
+cloud	雲
+clouds	雲
+cloudy	曇
+club	クラブ	所属	会員
+clutch	クラッチペダル
+coach	コーチ	監督
+coal	石炭
+coast	海岸
+coat	コート	上着	脱
+cockroaches	ゴキブリ
+cocoa	ココア
+code	コード
+coffee	コーヒー	飲
+coin	コイン
+coincidence	単	偶然
+coins	コイン
+coke	コーラ
+cola	コーラ
+cold	寒	風邪	冷
+colds	風邪
+colleagues	同僚
+collecting	切手集	趣味	集
+college	大学	大学生	専攻
+color	色	何色
+colored	色鉛筆
+colorful	カラフル
+columbus	コロンブス
+come	来
+comfortable	快適	心地	椅子
+comic	漫画
+comics	漫画
+comment	コメント
+comments	コメント
+commit	自殺
+committed	自殺	犯	罪
+committee	委員会	構成
+common	共通点	常識	一般的
+communicate	コミュニケーション	様々
+communication	コミュニケーション
+company	会社
+compare	比
+compared	比
+comparison	比
+competed	競	賞	争
+competition	競争	自体
+complain	愚痴	文句
+complained	クレーム	文句
+complaining	不平	文句	愚痴
+complains	文句
+completed	完成
+completely	完全
+complex	複雑
+complicated	複雑
+composed	構成
+composition	作文	誤
+computer	パソコン	コンピューター
+computers	コンピューター
+concentrate	集中
+concert	コンサート	チケット
+conclusion	結論
+condition	悪化
+conditioned	エアコン
+conditioner	エアコン
+conditioning	エアコン
+conditions	労働条件
+conference	会議室
+confessed	自白
+confidence	自信
+confident	自信
+confuse	混同
+confused	混乱	困惑
+connection	接続
+considering	検討
+consists	構成
+construction	工事
+consult	相談	診
+contact	連絡	不明	問
+contacts	コンタクト
+contain	含
+contest	コンテスト
+continent	大陸	アフリカ
+continued	続
+contract	契約書	契約	サイン
+control	リモコン	コントロール	抑
+convenience	コンビニ
+convenient	都合	便利
+conversation	会話
+convince	説得
+convinced	確信	納得
+cook	料理
+cooked	手料理
+cooker	炊飯器
+cookie	クッキー
+cookies	クッキー	全部食
+cooking	料理
+cool	涼	カッコ	冷静
+cooler	涼
+cooperate	協力
+cooperation	協力
+copies	コピー
+copy	コピー	写
+core	芯
+corkscrew	栓抜
+corner	角	曲	左
+correct	正
+costs	コスト
+cotton	綿
+couch	ソファー	ソファ	リモコン
+cough	咳
+coughing	咳
+count	数	皮算用	狸
+counter	カウンター	切符売	場
+countless	無数
+countries	両国	国
+country	国	田舎
+couple	カップル
+courage	勇気
+court	テニスコート
+cousins	同士
+covered	覆	泥
+cow	牛
+coward	臆病者
+cows	牛
+crash	衝突事故
+crazy	夢中
+cream	アイス	アイスクリーム
+created	創造	神
+credit	クレジットカード	カード	支払
+cricket	クリケット
+crime	犯罪	罪	犯
+criminal	犯人
+crops	作物	損害	与
+cross	渡	道路
+crowd	群衆	人混	人込
+crowded	混
+crutches	松葉杖
+cry	泣
+crying	泣
+culture	文化
+cup	コーヒー	カップ	茶
+cupcakes	カップケーキ
+cups	杯飲	杯	平均
+curiosity	好奇心
+curious	好奇心旺盛
+curry	カレー	辛
+curtain	カーテン	陰
+curtains	カーテン
+custom	習慣
+customers	客
+cut	切
+cute	可愛
+cycling	サイクリング
+daddy	パパ
+dam	ダム
+damage	被害	損害
+damp	湿
+dance	ダンス	踊
+danced	踊
+dancer	ダンサー
+dancing	踊	ダンス
+danger	危険	危機	命
+dangerous	危険	危
+dark	暗	暗闇
+darkness	暗闇
+darwin	ダーウィン	進化論
+data	データ
+date	デート	日取
+dating	付
+daughter	娘
+dawn	夜明
+day	日	毎日
+daydreaming	空想
+days	日
+dead	死
+deadline	締
+deaf	音痴	耳
+deals	扱
+death	死	死刑
+debt	借金	首
+decide	決
+decided	決
+decision	決定	決断
+decisions	決断
+declare	申告
+deep	深	深呼吸
+deepest	一番深
+deeply	深	感動
+deer	鹿
+defective	不良品
+defense	防御	攻撃
+definitely	断然
+degrees	度	摂氏	沸騰
+delayed	大雪
+delete	削除
+delicate	繊細
+delicious	美味
+deliver	配達
+delivered	配達
+demand	需要	供給
+demanded	要求
+demands	要求
+denied	否定
+denmark	デンマーク
+dentist	歯医者
+dentists	歯医者
+deny	否定
+department	デパート	営業部
+departure	延期
+depend	依存
+depends	天気次第	依	依存
+description	表
+desert	砂漠
+deserves	値
+design	デザイン	ウェブ
+designed	設計
+designer	デザイナー
+desire	欲望
+desk	机
+dessert	デザート
+destination	目的地
+destroyed	破壊	全壊
+detail	詳
+detailed	詳
+details	詳細	細
+detective	探偵	刑事	推理小説
+detergent	洗剤
+develop	開発
+devoted	一生
+diagnosed	診断
+dialed	番号
+diamond	ダイヤ	ダイヤモンド	本物
+diary	日記	毎日日記	三十年間父
+dictionary	辞書
+die	死
+died	亡	死
+diet	ダイエット	食事制限
+dieting	ダイエット
+difference	違
+different	違
+difficult	難
+difficulty	苦労
+digging	掘
+diner	チャックス	ダイナー
+dinner	夕食	夕飯	晩
+dinosaurs	恐竜
+diplomat	外交官
+direction	方向	方向音痴
+dirty	汚
+disappeared	姿
+discovered	発見
+discovery	発見
+discussion	議論
+disguise	変装
+dishes	皿洗	皿	洗
+disneyland	ディズニーランド
+distance	遠	距離
+distinguish	区別
+disturb	邪魔
+diving	スキューバダイビング
+divorce	離婚
+divorced	離婚
+doctor	医者	診
+document	文書	書類	翻訳
+documentary	ドキュメンタリー
+documents	書類
+dog	犬
+doghouse	犬小屋
+dogs	犬
+doll	人形
+dollar	札	ドル
+dollars	ドル
+dolls	人形
+dolphins	イルカ
+door	ドア	開	閉
+doorbell	玄関	ベル
+dorm	寮
+dormitory	寮
+doubt	疑	余地
+doubts	疑問
+dove	ハト	平和
+download	ダウンロード
+downs	谷
+dozen	ダース	単位
+dragons	ドラゴンズ	ジャイアンツ
+drama	ドラマ
+draw	描	線
+dream	夢
+dreams	夢	叶
+dress	ドレス	ワンピース
+dresses	服装
+drew	描
+dried	拭	タオル
+drink	飲	酒
+drinking	酒
+drive	運転	車
+driver	運転手	運転免許証	運転免許
+driving	運転
+drop	寄
+drowned	溺
+drowning	溺
+drugs	麻薬
+drugstore	ドラッグストア	薬局
+drunk	酔	払
+dry	乾
+dug	掘	穴
+durian	ドリアン
+during	夏休
+duty	義務	勤務中	非番
+dwell	過去
+dyed	染
+each	互
+eagle	鷲
+earlier	早
+early	早	早起
+earn	稼
+earns	三倍	稼
+earphones	イヤホン
+ears	耳	耳鳴
+earth	地球	一体
+earthquake	地震	大地震
+earthquakes	地震
+ease	安心
+east	東
+eastern	アジア
+easy	簡単	容易
+eat	食
+economics	経済学	専攻
+economy	経済	景気
+edge	端
+edison	エジソン	電球	発明
+educated	教育
+education	教育
+effect	効果
+effects	副作用
+effort	世界平和	努力
+efforts	努力
+egg	卵
+eggplant	ナス
+eggs	卵
+egypt	エジプト
+eighteen	免許	十八歳
+elbow	肘
+elected	選出	大統領	選
+election	選挙
+electricity	電気
+elementary	小学校
+elephant	象
+elephants	象
+elevator	エレベーター	エレベータ
+elevators	エレベーター
+else	他
+email	メール	メアド
+embarrassed	恥
+embassy	大使館
+emerged	雲	現
+emergency	緊急	緊急事態	場合
+emojis	絵文字
+emotional	感情的
+emotions	感情
+emphasized	強調
+employees	従業員
+empty	空
+ending	ハッピーエンド
+enemies	敵
+enemy	敵	攻撃
+energy	エネルギー	源
+engaged	婚約	従事	婚約中
+engagement	婚約
+engine	エンジン	検索
+engineer	エンジニア
+england	イギリス
+english	英語
+englishman	イギリス
+enjoy	楽
+enough	十分
+entering	脱	靴
+entrance	入試	入学試験
+envelope	封筒	宛先	切手
+environment	環境
+envy	羨
+equal	平等	法	等
+eraser	ゴム
+errors	誤
+escape	逃
+especially	特
+essay	作文
+established	設立
+estimate	見積	距離
+europe	ヨーロッパ
+euros	ユーロ
+eve	クリスマスイブ
+evening	夕方	今晩
+event	出来事
+events	出来事
+everest	エベレスト
+every	毎日
+evidence	証拠
+evolution	進化論	ダーウィン
+exact	正確
+exactly	正確
+exam	試験	合格
+examination	試験	合格
+examined	検査
+example	例
+exams	期末試験
+except	除	以外	日以外
+exception	例外
+exceptions	例外	規則
+exchange	留学生	両替
+excited	興奮
+exercise	運動	適度
+exist	存在	幽霊
+existence	存在
+exists	存在	神
+exit	出口	非常口
+expectations	期待	応
+expected	予想
+expelled	退学	退学処分	ビビ
+expensive	高	高価
+experience	経験	体験
+experienced	経験
+experiment	実験
+expert	専門家
+experts	専門家
+explain	説明
+explained	説明
+explanation	説明	詳
+explosion	爆発
+export	輸出	武器	禁止
+exports	輸出
+express	急行	表現
+expressed	表現
+expression	表情
+extent	程度
+extinction	絶滅	瀕	危機
+extra	予備
+eyes	目	閉
+eyesight	視力
+face	顔
+facebook	フェイスブック
+faces	面
+fact	事実	実
+factory	工場	製造
+facts	同一視	事実
+fahrenheit	華氏	摂氏
+fail	失敗
+failed	失敗
+failure	失敗
+fair	公平	手段
+fake	偽物
+fall	秋
+fallen	落石	罠
+family	家族
+famous	有名
+fan	扇風機
+far	遠
+fare	運賃
+farm	農場
+farmer	農家
+fashion	流行	流行遅	ファッション
+fast	速	走	早口
+fasten	シートベルト	締
+faster	速	一般
+fastest	一番速
+fat	太
+fate	運命
+father	父	父親
+faucet	蛇口
+faults	欠点
+favorite	一番好
+fax	ファックス
+fear	恐怖
+fed	餌
+fee	入場料
+feed	餌	エサ
+feeds	仇	恩
+feel	気分
+feelings	気持	感情	傷
+feet	足
+fell	落	転
+felt	感
+fence	フェンス	塀	ペンキ
+festival	祭
+fever	熱
+fianc	婚約者
+field	野原
+fields	畑
+fifth	階
+fight	喧嘩	ケンカ	戦
+fighting	喧嘩	争
+figs	イチジク
+figures	数字
+file	ファイル
+files	ファイル
+fill	記入	用紙	タン
+filled	浴槽
+film	フィルム
+finding	苦労
+fine	晴
+fined	罰金
+finger	指	小指
+fingerprints	指紋
+fingers	指
+finish	終
+finished	終	宿題	済
+fire	火	火事
+fired	クビ	解雇	首
+firefighter	消防士
+fireman	消防士
+fireplace	暖炉
+fireworks	花火
+first	初	最初
+fish	魚
+fishing	釣	魚釣
+fits	ピッタリ
+fix	直	修理
+fixed	修理
+flag	旗	国旗
+flashlight	懐中電灯
+flat	パンク	タイヤ
+flight	便	フライト
+flights	何便
+flood	洪水	被害
+flooded	水浸
+floor	床	階
+flour	小麦粉
+flower	花
+flowers	花	咲
+flu	インフルエンザ	流感
+fluent	流暢	ペラペラ
+fluently	流暢
+flute	フルート
+fly	飛	ハエ	鳥
+fog	霧	濃霧
+foggy	霧
+folder	迷惑
+follow	従
+food	物	食	料理
+fool	馬鹿
+football	アメフト	フットボール	サッカー
+footprints	足跡	雪男	山中
+footsteps	足音
+forced	無理矢理	無効	契約
+forecast	天気予報
+forehead	額
+foreign	外国語	外国
+foreigner	外国人
+foreigners	外国人
+forest	森
+forever	永久	永遠
+forget	忘
+forgive	許
+forgot	忘
+fork	フォーク
+form	記入	用紙	申込書
+formed	癖
+fortunate	幸運
+fortune	財産	莫大	幸運
+forward	楽
+fought	戦
+founded	設立	創立
+fountain	万年筆	噴水
+fox	キツネ	狐
+foxes	狐	キツネ
+fragile	貼
+francisco	サンフランシスコ
+frankly	率直
+freak	仕切
+free	暇	無料
+freedom	自由
+freezes	凍
+freezing	凍
+french	フランス	語	話
+fresh	新鮮	野菜	空気
+friday	金曜日	金曜
+fridge	冷蔵庫
+fried	チャーハン
+friend	友達	友人
+friends	友達	友人
+friendship	友情
+frog	カエル
+frogs	カエル
+front	前
+frost	霜
+froze	凍
+frozen	凍	冷凍
+fruit	果物	フルーツ
+frying	フライパン
+fuji	富士山	登
+fun	楽
+function	機能
+funds	資金
+funeral	葬式
+funny	面白
+furious	激怒
+furniture	家具
+future	将来	未来
+gained	以上太
+gamble	賭
+gambling	ギャンブル	賭
+game	試合	ゲーム
+games	テレビゲーム	オリンピック	ゲーム
+garage	ガレージ	車庫
+garbage	ゴミ
+garden	庭
+garlic	ニンニク
+gas	ガス	ガソリン	ガソリンスタンド
+gases	気体
+gasoline	ガソリン
+gate	門	ゲート
+general	一般的
+generally	一般的	一般
+genius	天才
+gentleman	紳士
+geography	地理
+german	ドイツ
+germany	ドイツ	イタリア
+ghost	幽霊
+ghosts	幽霊	存在
+giants	ジャイアンツ	ドラゴンズ
+gift	プレゼント	贈
+giraffe	キリン
+girl	女	少女	子
+girls	女	女子	男子
+glad	嬉	喜
+glance	一目
+glass	コップ	グラス	一杯
+glasses	眼鏡	メガネ
+gloves	手袋
+goal	達成	目標	ゴール
+goals	目標	果
+god	神	神様	存在
+goldfish	金魚
+golf	ゴルフ
+goodbye	告
+goods	商品
+gossip	噂話
+government	政府	住宅問題
+grades	成績
+gradually	徐々
+graduate	卒業
+graduated	卒業	ハーバード
+graffiti	落書
+graham	グレアム	グリーン	作家
+grammar	文法
+grammatically	文法的	文
+grandchildren	孫
+granddaughter	孫
+grandfather	祖父
+grandmother	祖母
+grandparents	祖父母
+grandson	孫
+granted	当然
+grapefruit	グレープフルーツ
+grapes	ブドウ	葡萄
+grass	芝生	草
+grateful	感謝
+grave	墓参
+gray	白髪
+greatest	偉大
+greece	ギリシャ
+greek	ギリシャ
+green	緑	緑色	緑茶
+greene	グレアム	グリーン	作家
+greeted	挨拶
+grew	育	成長
+ground	地面
+group	グループ	一団
+grow	栽培	成長
+grown	成人
+guest	客
+guests	客
+guide	案内役	ガイド
+guilt	罪
+guilty	罪悪感	有罪
+guitar	ギター	弾
+guitarist	ギタリスト
+gum	ガム	勧	歯医者
+gun	銃
+guns	銃
+guy	奴
+gym	ジム	体育館
+habit	習慣	癖
+habits	習慣	癖
+hair	髪	毛
+hairdresser	美容院
+half	半分
+hall	ホール	市役所	人収容
+halloween	ハロウィン
+ham	ハム
+hamburger	ハンバーガー
+hamburgers	ハンバーガー
+hamlet	ハムレット
+hammer	ハンマー	金槌	殴
+hand	手
+handbag	ハンドバッグ
+handed	手渡	左利	拭
+handkerchief	ハンカチ
+handmade	手作
+hands	手	洗	両手
+handsome	ハンサム	男前	イケメン
+handwriting	字
+hanger	ハンガー
+hangover	二日酔
+happen	起
+happened	起
+happiest	一番幸
+happiness	幸福
+happy	幸	嬉
+hard	難
+harvard	ハーバード
+harvest	収穫
+hat	帽子
+hatched	皮算用	狸
+hate	嫌	大嫌
+hates	大嫌
+haunted	幽霊
+hawaii	ハワイ
+head	頭
+headache	頭痛	頭
+health	健康	体
+healthy	健康
+hear	聞	声
+heard	聞
+heart	心	心臓	暗記
+heat	暑
+heater	ヒーター	暖房
+heavy	重	大雪	大雨
+hedgehogs	ハリネズミ
+heels	ハイヒール
+height	身長
+heights	高所恐怖症
+helicopter	ヘリコプター
+helmet	ヘルメット
+help	手伝	助
+her	彼女
+hero	ヒーロー	英雄
+heroin	ヘロイン
+hesitate	遠慮	不明	問
+hibernate	冬眠
+hid	隠	陰
+hidden	スペアキー	隠
+hide	隠
+hiding	隠	何隠
+high	高校	高校生	高
+highest	一番高	エベレスト
+hiking	ハイキング
+hill	丘
+hilton	ヒルトンホテル	ヒルトン
+him	彼
+himalayas	ヒマラヤ
+hint	ヒント
+hire	雇
+hired	雇	採用
+his	彼
+history	歴史
+hobbies	趣味
+hobby	趣味
+hockey	ホッケー
+hokkaido	北海道
+holds	ホール
+hole	穴	掘
+holes	穴
+holiday	休日	祝日
+holidays	休日	祝日
+hollywood	ハリウッド
+home	家	帰
+homeless	ホームレス
+homesick	ホームシック
+hometown	故郷
+homework	宿題
+honest	正直	正直者
+honesty	正直
+honey	蜂蜜
+honor	光栄
+hood	ボンネット
+horizon	地平線	沈	太陽
+horoscope	星占
+horror	ホラー
+horse	馬
+horses	馬	乗馬
+hospital	病院	入院	見舞
+hospitalized	入院
+hostage	人質
+hostages	人質
+hot	暑	熱
+hotel	ホテル	泊
+hours	何時間
+house	家
+houses	軒
+housewife	主婦
+housework	家事
+housing	住宅問題	政府
+howl	遠吠
+hug	ハグ
+huge	巨大	大成功
+hugged	抱
+human	人間	岩
+humid	湿度	湿気	蒸
+humor	ユーモア	センス
+hundred	ドル
+hung	逆	掛
+hunger	空腹	飢
+hungry	腹	空
+hunter	猟師
+hunting	狩猟	国立公園内	禁止
+hurry	急
+hurt	傷	怪我	痛
+hurts	痛
+husband	夫	旦那	主人
+hut	小屋
+ice	アイス	アイスクリーム	氷
+iceland	アイスランド
+idea	考
+ideas	アイデア
+idiot	バカ
+ignore	無視
+ignored	無視
+ignoring	無視
+ill	悪口	病気
+illegal	違法
+illness	病気
+imagination	想像力
+imagine	想像
+imitate	真似
+immigrants	移民
+import	輸入
+importance	重要性	強調
+important	重要	大切
+imported	輸入車
+imports	輸入
+imposed	課
+impossible	不可能	無理
+impressed	感銘	感動
+impression	印象
+impressions	第一印象
+improve	上達
+inch	紳士
+incident	事件
+include	含
+including	含
+income	収入	年収
+incorrect	文法的
+increase	増加	値上
+increased	増
+independent	自立
+india	インド
+indian	台湾料理	インド	辛
+indicate	示
+indoors	室内
+influence	影響
+information	情報
+inherited	相続
+initials	頭文字
+injured	怪我	ケガ	負傷
+ink	インク	プリンター	染
+innocent	無実	無罪	潔白
+insect	昆虫	虫
+insects	昆虫	虫
+inside	裏返
+insisted	主張
+insomnia	不眠症
+install	インストール
+installed	インストール
+instant	インスタントラーメン
+instead	代
+instincts	直感
+instructions	指示
+instrument	楽器
+instruments	楽器	演奏
+insulted	侮辱
+intelligent	知的
+interest	関心	興味
+interested	興味	関心
+interesting	面白
+interfere	口出
+internet	インターネット	ネット
+internship	インターンシップ
+interpret	解釈
+interpreter	通訳	同時通訳
+interrupt	邪魔	挟	最中
+intersection	交差点	右
+interview	面接	インタビュー
+into	翻訳
+introduce	自己紹介	紹介
+introduced	紹介	自己紹介
+introverted	内向的
+invalid	無理矢理	無効	契約
+invented	発明	エジソン	電球
+investigating	調査中
+investigation	調査
+investment	投資
+invitation	招待	断
+invite	招待
+invited	招待	誘	招
+involved	巻	関	交通事故
+iphone	充電器持
+ireland	アイルランド	ヘビ	全然
+iron	鉄	アイロン
+ironed	アイロン
+ironing	アイロン
+irritated	イライラ
+island	島	島国
+italian	イタリア	イタリアンパスタ
+italy	イタリア
+itchy	痒	鼻
+itself	自体	競争
+jacket	ジャケット	上着
+jackson	ジャクソン
+jacksons	ジャクソン
+jail	刑務所
+jam	ジャム	交通渋滞	渋滞
+japan	日本
+japanese	日本語	日本人	日本
+jar	瓶
+jazz	ジャズ
+jealous	嫉妬	妬	羨
+jeans	ジーンズ	ジーパン
+jellyfish	クラゲ
+jet	時差	機	ジェット
+jewels	宝石
+job	仕事
+jobs	転職
+jog	ジョギング
+jogging	ジョギング
+john	ジョン
+join	参加
+joke	冗談
+jokes	ジョーク	冗談
+joking	冗談
+journal	日記
+journalist	ジャーナリスト
+judge	判断	外見	裁判官
+judging	空模様	判断
+juice	オレンジジュース	ジュース	フルーツジュース
+jump	跳	ジャンプ
+jumped	飛
+june	六月
+junior	中学生
+junk	ジャンクフード
+kabuki	歌舞伎
+kanji	漢字
+karaoke	カラオケ
+kept	続
+kerosene	灯油
+ketchup	ケチャップ
+key	鍵
+keys	鍵	キー
+kicked	蹴
+kid	頃
+kidding	冗談
+kids	子供
+kill	殺	自殺
+killed	殺	自殺
+kilograms	キロ	体重
+kilometer	キロ
+kilometers	キロ	半径	時速
+kilos	キロ
+kimono	着物
+kind	親切	優
+kindergarten	幼稚園
+kindness	親切	一生忘	恩
+kinds	種類
+king	王	王様	キング
+kiss	キス
+kissed	キス
+kit	救急箱
+kitchen	台所	キッチン
+kite	凧
+kitten	子猫
+kittens	子猫
+knee	膝
+knees	膝
+knife	ナイフ
+knitting	編
+knock	ノック
+knocked	ノック
+knocking	ノック
+know	知	分
+knowledge	知識
+koala	コアラ
+koalas	コアラ
+korea	韓国
+korean	韓国料理
+kyoto	京都
+lack	寝不足	不作	水不足
+lacks	欠
+ladder	梯子	縄梯子
+lady	婦人	老婦人
+lag	時差
+laid	解雇	労働者
+lake	湖
+lamp	ランプ
+land	土地	地価	所有
+landed	着陸
+landing	着陸
+language	外国語	言語	母語
+languages	言語	国語	外国語
+laptop	ノートパソコン
+large	大
+larger	人口	ロンドン
+largest	都市	世界最大	一番大
+last	昨夜	最後	去年
+lasted	時間続
+late	遅	遅刻
+lately	最近	最近何
+later	後
+latest	最新
+latin	ラテン
+laugh	笑
+laughed	笑
+laughing	笑
+laundry	洗濯	洗濯物
+law	法律	法	義理
+lawn	刈	芝生
+lawyer	弁護士
+lawyers	弁護士
+lay	横
+lazy	怠	者
+leader	リーダー	指導者
+leaf	葉
+learn	学	習
+learned	習	学
+learning	習	学
+leather	革
+leave	出発
+leaves	葉
+leaving	出発
+lecture	講義	講演
+left	残
+leg	骨折	脚	足
+legs	足
+lemon	レモン	レモンティー
+lemonade	レモネード
+lemons	レモン
+lend	貸
+lenses	コンタクトレンズ
+lent	貸
+lessons	レッスン	週
+letter	手紙	書
+letters	手紙
+lettuce	レタス
+library	図書館
+license	運転免許証	免許証	運転免許
+lid	蓋
+lie	嘘
+lied	嘘
+life	人生	生活
+light	電気	明	消
+lighter	ライター
+lightning	雷	稲妻	光
+lights	電気	消
+like	好
+likes	好
+limit	制限速度
+lincoln	リンカーン
+line	列	並	線
+lines	行間	空気読	線
+link	リンク
+lion	ライオン	王
+lions	ライオン
+lip	唇
+lips	唇
+lipstick	口紅
+list	リスト	一覧
+listen	聴	聞
+listening	聴	ラジオ
+lit	マッチ	火
+literature	文学
+little	少
+live	住	生	暮
+lived	住
+lives	住
+living	住
+loan	ローン
+lobby	ロビー
+local	地元
+located	位置
+lock	鍵	カギ
+locked	鍵	内側	玄関
+log	爆睡
+logic	論理
+london	ロンドン	人口	東京
+lonely	寂	孤独	心細
+long	長
+longest	一番長
+looking	探	楽
+lose	体重	失
+loss	損失	損害	途方
+lost	失	迷
+lottery	宝
+loud	大声
+loudly	大声
+love	大好	愛	恋
+loved	愛
+loves	大好	愛
+low	低	血圧
+luck	幸運
+lucky	ラッキー	運
+luggage	荷物
+lumber	材木	近頃
+lunch	昼	昼食	ランチ
+lung	肺	ガン
+lying	嘘
+machine	機械	洗濯機
+mad	怒
+made	作
+magazine	雑誌
+magazines	雑誌
+magic	魔法	手品
+magician	マジシャン
+mahjong	麻雀
+maiden	旧姓
+mail	郵便	郵送
+mailbox	ポスト	郵便受
+mailman	郵便屋
+main	メインディッシュ	主
+maintain	世界平和
+major	専攻
+majored	専攻
+majoring	専攻
+make	作
+makeup	化粧	濃
+mall	ショッピングモール
+mammal	哺乳類	鯨
+mammals	哺乳類	鯨
+man	男	老人	男性
+manager	マネージャー	支配人
+mango	マンゴー
+manners	テーブルマナー
+manual	マニュアル
+manuscript	原稿
+many	多
+map	地図
+marble	大理石
+margarine	マーガリン	バター
+market	市場
+married	結婚
+marry	結婚
+mars	火星
+mary	メアリー	トム
+mask	マスク
+masks	マスク
+master	マスター
+mat	マット
+match	マッチ	試合
+matches	マッチ
+material	生地
+math	数学
+mathematics	数学
+matter	件
+maybe	多分
+mayor	市長
+meal	食事
+meals	間食	食事	食事中
+mean	意味
+meaning	意味	単語	曖昧
+means	意味
+meat	肉
+medicine	薬	効
+meet	会
+meeting	会議	会合	出席
+melody	メロディー
+melon	メロン
+member	会員	メンバー	一員
+members	メンバー	会員	クラブ
+memories	懐
+memorize	暗記
+memory	記憶力	記憶
+men	男性	女性	男
+mention	毛虫	蛇
+menu	メニュー
+mess	散	尻拭	相当時間
+message	伝言	メッセージ
+messages	伝言
+met	会
+metal	金属	ヘヴィメタル	ヘビメタ
+meter	メーター	メートル	数字
+meters	メートル
+method	方法
+mexican	メキシコ
+mexico	メキシコ
+mice	ネズミ
+microscope	顕微鏡
+microwave	レンジ	電子
+middle	真	中央
+midnight	真夜中	深夜	夜中
+migraine	偏頭痛
+mild	気候	温暖	暖冬
+mile	マイル	約
+mileage	燃費
+miles	マイル
+milk	牛乳	ミルク
+million	億	百万	万円
+millionaire	大金持
+millions	何百万
+mineral	ミネラルウォーター
+minimum	最低賃金
+miniskirts	ミニスカート
+minister	首相
+mirror	鏡
+miss	急	電車	寂
+missing	行方不明
+mistake	間違	ミス
+mistaken	勘違
+mistakes	ミス	間違	誤
+misunderstanding	誤解
+misunderstood	誤解
+mix	混
+mixture	気体
+mobile	携帯
+model	模型飛行機	モデル
+moderate	適度
+modern	現代美術	現代
+moldy	カビ
+mom	ママ	母
+monday	月曜日	月曜
+mondays	月曜日	博物館	休館
+money	金
+monkey	サル	猿
+monotonous	単調
+month	来月	先月	月
+months	ヶ	月前	月
+mood	機嫌	機嫌悪
+moody	気分屋
+moon	月	雲
+mop	モップ
+morning	朝	今朝	毎朝
+mosquito	蚊	刺
+mosquitoes	蚊
+mother	母	母親
+motorcycle	バイク	オートバイ
+mount	エベレスト
+mountain	山	登	頂上
+mountains	山	山登
+mouse	ネズミ	一匹部屋
+mouth	口
+mouthing	悪口
+move	動	越
+moved	越	感動	引
+movie	映画
+movies	映画
+mozart	モーツァルト
+mud	泥	全身泥
+muggy	蒸
+murder	殺人
+murderer	殺人犯
+murders	殺人事件
+museum	博物館	美術館
+museums	美術館
+mushroom	キノコ
+mushrooms	キノコ
+music	音楽
+musical	楽器
+musician	音楽家	ミュージシャン
+mystery	謎
+nagoya	名古屋
+nail	釘	タイヤ	刺
+nails	爪
+naked	裸
+name	名前
+names	順	アルファベット
+nap	昼寝
+nara	奈良
+narrow	狭
+national	国立公園内	狩猟	禁止
+nations	国連
+native	母語	ネイティブ	母国語
+natural	天然資源
+nature	自然
+near	近
+nearby	近
+nearest	一番近	最寄
+nearly	年近
+necessarily	理論	必
+neck	首	首筋
+necklace	ネックレス	真珠
+need	必要
+needle	針	糸
+neighbor	隣	近所
+neighborhood	近所
+neighbors	近所	隣人	仲
+nephew	甥	勘弁
+nerves	神経
+nervous	緊張	神経質
+new	新
+news	ニュース
+newspaper	新聞
+newspapers	新聞
+next	次	来週	隣
+nice	素敵
+niece	姪
+night	夜	昨夜	昨日
+nightmare	悪夢
+nights	何泊
+nile	ナイル
+nobel	ノーベル
+noise	騒音	音	我慢
+noisy	騒	騒々
+non	禁煙席	母国語
+noon	正午	昼
+normal	普通	正常
+north	北
+nose	鼻	鼻水	ムズムズ
+note	メモ
+notebook	ノート
+notebooks	ノート
+notes	メモ
+noticed	気付	逆
+novel	小説
+novelist	小説家
+novels	小説	推理小説
+now	今
+nuclear	核兵器
+number	電話番号	番号
+numbers	暗算	数字
+nurse	看護師	看護婦
+nurses	看護婦
+nutmeg	ナツメグ	加
+nutritious	栄養価
+oak	樫
+obey	従	ルール
+object	反対
+occasions	特別
+occurred	浮
+ocean	海
+october	月
+off	消	脱
+offer	申
+office	郵便局	事務所	オフィス
+officer	警察官
+oil	石油	油	原油価格
+old	古	歳	老人
+older	年上	兄	姉
+oldest	長男
+olive	オリーブオイル
+olives	オリーブ
+olympic	オリンピック
+olympics	オリンピック
+omelet	オムレツ
+omelette	オムレツ
+onion	玉
+onions	玉
+online	オンライン	ネット
+open	開	窓	ドア
+opened	開
+opener	栓抜
+opera	オペラ
+operation	手術
+opinion	意見
+opinions	同一視	意見
+opportunity	機会	好機	利用
+opposed	反対
+optimistic	楽観的
+options	選択肢
+orange	オレンジ	オレンジジュース
+oranges	オレンジ	ビタミン
+order	注文
+ordered	注文	囚人
+ordinary	平凡	普通
+organ	オルガン
+organization	組織
+origin	起源
+original	原本	オリジナル
+orphan	孤児
+osaka	大阪
+other	互	他
+others	他人	悪口
+out	出
+outside	外
+oven	オーブン	レンジ	電子
+overcome	困難
+overconfident	自信過剰
+overnight	一朝一夕
+overseas	海外	海外旅行
+overslept	寝坊	寝過
+overtime	残業
+overweight	太
+owner	オーナー	主
+owns	所有	土地
+oxygen	酸素
+oysters	牡蠣
+pace	ペース	マイペース
+pacific	太平洋
+package	小包	荷物
+page	ページ
+pages	ページ
+paid	支払	払
+pain	痛
+paint	ペンキ	塗	フェンス
+painted	塗	描	絵
+painter	画家
+painting	絵	描
+pajamas	パジャマ	寝巻
+pale	顔色	青
+pan	フライパン
+pancakes	ホットケーキ	パンケーキ
+panda	パンダ
+pandas	パンダ
+pants	ズボン	パンツ
+paper	紙	新聞	紙飛行機
+papers	答案	提出	書類
+parade	パレード
+parallel	縦列駐車	平行
+paralyzed	恐怖
+parcel	小包
+parents	両親	親
+paris	パリ
+park	公園
+parka	パーカー
+parked	駐車	停
+parking	駐車場	縦列駐車
+parks	国立公園内	狩猟	禁止
+parrot	オウム
+part	アルバイト	参加	バイト
+particular	特
+parts	部品
+party	パーティー
+pass	合格	試験	塩
+passed	合格	亡	試験
+passengers	乗客	全員乗
+passport	パスポート
+password	パスワード	入力
+past	過去
+pasta	パスタ	イタリアンパスタ
+patience	忍耐	忍耐力
+patient	患者	我慢強	辛抱強
+patients	患者
+pay	払	支払
+payday	給料日
+paying	ローン
+peace	平和	世界平和
+peaceful	穏
+peach	桃
+peaches	桃
+peanuts	ピーナッツ
+pear	梨
+pearl	真珠	ネックレス
+pears	梨
+peel	皮	剥
+pen	ペン	ボールペン
+penalty	死刑	廃止
+pencil	鉛筆
+pencils	鉛筆	色鉛筆
+penguins	ペンギン
+pens	ペン
+people	人
+pepper	コショウ	胡椒	ナツメグ
+peppers	ピーマン
+percent	パーセント
+perfect	完璧
+perfectionist	完璧主義者
+perfectly	ピッタリ
+perfume	香水
+perhaps	多分
+permission	許可
+permitting	明日出発
+personal	個人的
+personality	性格	外見
+personally	直接	個人的
+persuade	説得
+persuaded	説得
+pessimistic	悲観的
+pet	ペット
+pets	ペット	ペンギン	飼
+pharmacy	薬局
+philosophy	哲学	宗教
+phone	電話	携帯	電話番号
+photo	写真
+photographer	写真家
+physical	健康診断
+physics	物理	物理学
+pianist	ピアニスト
+piano	ピアノ	弾
+picasso	ピカソ
+pick	迎
+picked	拾	コイン
+pickpockets	スリ	用心
+picnic	ピクニック
+picture	写真	絵	撮
+pictures	撮	写真	絵
+pie	パイ	アップルパイ	パンプキンパイ
+piece	一切	ケーキ
+pieces	粉々
+pigeons	ハト
+piggy	貯金箱	豚
+pillow	枕	毛布
+pilot	パイロット
+pinch	ナツメグ	加
+pine	松
+pineapple	パイナップル
+pink	ピンク
+pipe	パイプ
+pitch	絶対音感
+pitched	テント
+pizza	ピザ
+place	場所
+plan	計画
+plane	飛行機	離陸
+planet	惑星
+planets	惑星
+plans	予定
+plant	植
+planted	植
+plants	植物	枯
+plastic	プラスチック
+plate	皿
+platform	ホーム	プラットホーム
+play	遊	テニス	弾
+player	選手	野球選手
+players	選手
+playground	グラウンド
+playing	遊	弾
+please	下	願
+pliers	ペンチ
+plum	梅
+pocket	ポケット	ポッケ
+pockets	ポケット	ポッケ
+poem	詩	暗記
+poems	詩
+poet	詩人
+point	点
+pointed	指摘	指
+poison	毒
+poisoning	食中毒
+poisonous	毒	キノコ
+poker	ポーカー
+police	警察
+policeman	警官	警察官	巡
+policy	方針
+polite	礼儀正	丁寧
+politely	丁寧
+political	政治意識
+politician	政治家
+politicians	政治家
+politics	政治	関心
+pollution	深刻
+pomegranate	ザクロ
+pond	池
+pool	プール
+poor	貧	貧乏
+popcorn	ポップコーン
+popular	人気	人気者
+population	人口	ロンドン	東京
+porch	ポーチ
+pork	豚肉	酢豚
+portrait	肖像画
+portuguese	ポルトガル
+position	立場	職
+possibility	可能性
+possible	可能
+post	郵便局
+postcard	ハガキ
+postcards	ポストカード	ハガキ
+postpone	延期
+postponed	延期
+pot	ポット	鍋
+potato	ポテチ	ポテトチップス
+potatoes	ジャガイモ
+pound	ポンド
+pounds	ポンド
+poverty	貧困
+power	停電	権力
+pox	水疱瘡
+practice	練習	理論
+practiced	練習
+practicing	練習
+pray	祈
+prefectures	都道府県
+pregnant	妊娠
+prepared	備	覚悟
+preparing	支度
+prescription	処方箋
+present	プレゼント	出席
+presentation	発表
+president	大統領	社長	学級委員長
+press	押	ボタン
+pressure	血圧	高血圧
+prevent	防
+previous	先約
+price	値段	価格	値札
+prices	物価	価格
+pride	誇
+prime	素数	首相
+prince	王子
+principal	校長	校長先生
+printer	プリンター	インク
+prison	刑務所
+prisoner	囚人	解放
+prisoners	囚人
+private	尾行	探偵
+prize	賞	受賞	優勝
+probably	多分
+problem	問題	解	解決
+product	製品
+products	製品
+profession	職業
+professional	プロ
+professor	教授	大学教授
+profile	プロフィール
+profit	利益
+program	番組	プログラム
+programmer	プログラマー
+programming	プログラミング
+programs	番組
+progress	進歩	上達
+prohibited	禁止
+project	プロジェクト
+promise	約束	破	守
+promised	約束
+promises	守	約束	政治家
+promotion	昇進
+pronounce	発音
+pronunciation	発音
+proof	証拠
+proposal	提案
+propose	プロポーズ
+proud	誇	自慢
+prove	証明
+proven	証明
+provide	養	備
+public	人前	面前	公衆
+published	出版
+pudding	プリン
+pufferfish	フグ
+pulse	脈
+pumpkin	パンプキンパイ
+punished	罰
+puppy	小犬	子犬
+purchase	購入
+purple	紫
+purpose	目的
+purse	財布
+push	押	ボタン
+pushed	突	押
+put	置
+puzzle	パズル
+puzzled	困惑
+qualified	資格
+quality	良質	品質
+quarrel	喧嘩
+queen	女王
+question	質問	答
+questions	質問	答
+quiet	静
+quietly	小声
+quit	辞
+quotes	引用
+rabbit	ウサギ	素手	兎
+rabbits	ウサギ
+race	レース
+racing	レース
+racket	ラケット	地面
+radio	ラジオ
+radius	半径	約	地球
+rain	雨	降
+rainbow	虹
+raincoat	レインコート
+raining	雨	降
+rains	明日雨
+rainy	梅雨
+raise	挙	昇給	挙手
+raised	育
+ramen	ラーメン	インスタントラーメン
+ran	走	逃	駆
+rang	鳴	ベル
+rare	珍	津波
+rarely	滅多
+rash	無茶
+rate	レート
+rats	ネズミ
+raw	生魚	生卵
+reach	届	到達
+reached	伸
+read	読	本
+reading	読	読書
+ready	準備	用意
+real	本物	本名
+reality	現実
+realized	悟	気付
+really	本当
+reason	理由
+reasons	理由
+receipt	領収書	レシート
+recent	近年
+recently	最近
+recommend	薦
+recommended	薦
+record	記録	破
+recorder	テープレコーダー
+records	レコード
+recover	回復	見込
+recovery	回復	見込
+red	赤	ワイン	白
+reduce	値下
+refer	参照
+reflect	過去
+refrain	遠慮	控
+refrigerator	冷蔵庫
+refused	断	拒否
+regards	母様
+register	レジ
+registered	書留
+regret	後悔
+regrets	後悔
+regular	レギュラー
+related	親戚
+relationship	遠距離恋愛
+relationships	人間関係
+relative	親戚
+relatives	親戚
+relax	リラックス
+relaxed	リラックス
+release	釈放
+released	釈放
+relieve	和
+relieved	ホッ	安心	無事
+religion	宗教	哲学
+remained	一生独身	黙
+remember	覚
+reminds	学生時代
+remote	リモコン
+rent	家賃	借	アパート
+rented	レンタカー
+repair	修理
+repaired	修理	昨日自転車
+repeat	一度言
+repeated	繰
+replacement	代役
+reply	返事	返信
+report	レポート	報告書	提出
+reputation	評判
+request	要求
+requested	リクエスト
+rescue	救出
+research	研究	従事
+resembles	似
+reservation	予約
+reserve	予約
+residential	住宅街
+residents	住民
+resign	辞職
+resignation	辞表
+resort	訴
+resources	天然資源	豊富
+respect	尊敬	尊重	敬
+responsibility	責任
+responsible	責任
+rest	休
+restart	再起動
+restaurant	レストラン
+restaurants	飲食店	レストラン
+restroom	手洗	トイレ
+result	結果
+results	結果
+resume	履歴書	換
+retire	引退
+retired	退職	引退	定年
+reunion	同窓会	日取
+rice	米	飯
+rich	金持	裕福	リッチ
+rid	治	除	習慣
+ride	乗
+riding	乗馬
+rifle	ライフル
+right	正	今
+ring	指輪
+ringing	鳴	耳鳴
+ripe	熟	林檎
+rise	徳	三文
+rises	昇
+rising	上昇	物価
+risk	冒	リスク
+river	川	泳	渡
+road	道路	道
+robbed	奪
+robot	ロボット
+rock	ロック	岩
+rocks	落石
+roman	ローマ
+romantic	ロマンチック
+rome	ローマ
+roof	屋根
+room	部屋
+roommate	ルームメイト
+rooms	二部屋
+root	ルートビア
+rope	ロープ	縄梯子	縄跳
+rose	バラ	一輪	薔薇
+roses	バラ	薔薇	香
+rotten	腐
+round	丸	往復
+rowing	ボート
+rubber	ゴム
+rude	失礼	無礼
+rugby	ラグビー
+ruined	台無
+rule	例外	規則	ルール
+rules	ルール	規則	守
+rumor	噂
+run	走	速
+runner	走者	ランナー
+running	走
+runny	鼻水
+runs	経営	走	速
+russia	ロシア
+russian	ロシア
+sad	悲
+safe	安全	金庫	無事
+safely	無事	安全運転
+safety	安全	安否
+said	言
+sake	日本酒
+salad	サラダ
+salary	給料
+sale	売	セール	非売品
+sales	売上
+salmon	スモークサーモン
+salt	塩	加
+same	同
+san	サンフランシスコ
+sand	砂	城
+sandals	サンダル
+sandwich	サンドイッチ
+sandwiches	サンドイッチ
+sang	リクエスト
+sank	沈	地平線
+santa	サンタ	サンタクロース
+sashimi	刺身
+sat	座	ベンチ
+satisfied	満足
+saturday	土曜日	土曜
+sauce	ソース	トマトソース
+sausage	ソーセージ
+sausages	ソーセージ
+save	節約	貯
+saved	救	節約
+saving	貯	老後	貯金
+savings	貯金
+saw	見
+saxophone	サックス	クラリネット
+say	言
+scales	体重計
+scam	詐欺
+scandal	不祥事	スキャンダル
+scarce	不足
+scared	怖
+scarf	マフラー
+scary	夜観
+scene	現場
+scenery	景色
+schedule	スケジュール	予定通
+scholar	学者
+scholarship	奨学金
+school	学校
+schoolyard	校庭
+science	科学	理科
+scientist	科学者
+scissors	ハサミ
+scolded	叱
+scotland	スコットランド
+scrambled	スクランブルエッグ
+scream	悲鳴	叫
+screamed	悲鳴
+screaming	叫
+screen	画面
+scuba	スキューバダイビング
+sea	海
+seafood	シーフード	魚介類
+search	検索	エンジン
+season	季節	梅雨	旬
+seasons	季節
+seat	席	シートベルト
+seatbelt	シートベルト
+seats	席	確実
+secondhand	古本屋
+seconds	秒
+secret	秘密
+secretary	秘書
+section	禁煙席
+security	警備員
+see	会	見
+seeds	種
+seldom	滅多
+selfish	自分勝手
+sell	売
+sells	売
+send	送
+sense	常識	センス	ユーモア
+sensitive	敏感
+sent	送
+sentence	文	文法的
+sentences	文
+separately	別々
+serious	深刻	重大	本気
+seriously	本気	真剣
+server	サーバー
+service	サービス
+setting	沈
+several	数回
+sewing	ミシン	縫
+sex	同性婚
+shade	木陰	日陰
+shadowed	尾行	探偵
+shake	握手	揺
+shakespeare	シェイクスピア
+shaking	揺
+shallow	浅
+shampoo	シャンプー
+shape	形
+sharks	サメ
+sharp	鋭	ナイフ	胃
+shave	剃
+shaved	剃
+shaving	剃
+she	彼女
+sheep	羊	厄介者
+sheets	シーツ
+shelf	棚	一番上
+shell	殻
+shelves	棚
+shiitake	キノコ
+shining	輝
+ship	船
+shirt	シャツ
+shirts	シャツ
+shock	ショック
+shocked	ショック
+shoelaces	結
+shoes	靴	脱	履
+shook	握手	揺
+shoot	撃
+shooting	星	流
+shop	店	喫茶店
+shopping	物
+short	短
+shortcut	近道
+shorter	低	背	短
+shot	撃
+should	方
+shoulder	肩
+shoulders	肩	肩幅
+shout	叫
+shower	シャワー	浴
+showing	格好
+shut	閉	黙	ドア
+shuttle	シャトルバス
+shy	内気	恥	シャイ
+siblings	兄弟
+sick	病気
+sidewalk	歩道
+sight	一目惚	見失	血
+sign	サイン	署名	契約
+signaled	合図
+silence	沈黙
+silent	黙
+silk	シルク	絹
+silver	銀
+similar	似	形
+simple	単純	簡単
+simultaneous	同時通訳
+sing	歌
+singapore	シンガポール
+singer	歌手
+singing	歌
+single	独身	シングル
+sinking	沈
+sip	一口
+sir	客様
+sister	姉	妹
+sisters	姉妹	姉	妹
+sit	座
+site	サイト
+sitting	座
+situation	状況
+sixty	秒
+size	サイズ
+sizes	サイズ
+skate	スケート
+skating	スケート
+ski	スキー
+skiing	スキー
+skin	肌	濡
+skip	サボ
+skipped	サボ
+skirt	スカート
+skirts	スカート
+skis	板
+sky	空	星
+skydiving	スカイダイビング
+slam	バタン
+slavery	奴隷制度
+sleep	眠	寝
+sleepy	眠
+sleeves	半袖
+slip	滑
+slippers	スリッパ
+slippery	滑	道路
+small	小	狭
+smart	賢	頭	利口
+smarter	賢
+smartphone	スマホ
+smashed	粉々
+smell	臭	香	匂
+smells	匂	香	臭
+smile	笑顔
+smiled	微笑
+smiling	微笑	ニコニコ	笑顔
+smog	スモッグ
+smoke	吸	タバコ	煙
+smoked	スモークサーモン	吸
+smoking	タバコ	禁煙	喫煙
+smoky	煙
+snake	蛇	ヘビ
+snakes	ヘビ	蛇	アイルランド
+snow	雪	覆
+snowing	雪
+snowman	雪男	明日雪	山中
+snows	明日雪
+snowstorm	吹雪
+soaking	濡
+soap	石鹸	シャボン	玉
+soccer	サッカー
+society	社会
+sock	靴下
+socks	靴下	裏返	ソックス
+sofa	ソファー	ソファ
+soft	柔
+software	ソフト
+sold	売	完売	単位
+soldier	兵士
+soldiers	兵士
+solid	凍
+solution	解決策
+solve	解	解決	問題
+something	何
+sometimes	時々
+son	息子
+song	歌	曲	聴
+sons	人息子	息子
+sore	喉
+sorry	申	訳
+sound	音
+soup	スープ
+sour	酸	酢豚	レモン
+source	源
+south	南	南向
+space	宇宙旅行	宇宙
+spaghetti	スパゲッティ	パスタ
+spain	スペイン
+spam	迷惑
+spanish	スペイン
+spare	スペアキー	予備
+speak	話	語	フランス
+speaker	ネイティブ	ネイティブスピーカー
+speaking	率直	人前
+special	特別
+spectators	観客
+speech	スピーチ	演説
+speed	制限速度	速度	スピード
+speeding	違反	スピード
+spell	スペル
+spends	費
+spicy	辛
+spider	蜘蛛	クモ	巣
+spiders	クモ	蜘蛛	昆虫
+spinach	草
+spinning	巣
+spirits	機嫌
+split	勘
+spoon	スプーン
+sport	スポーツ
+sports	スポーツ	スポーツカー
+sprained	足首
+spread	広
+spring	春
+springs	温泉
+spy	スパイ
+squash	スカッシュ
+squirrel	リス
+squirrels	リス
+stabbed	裏切	刺
+stadium	スタジアム
+staff	スタッフ
+stage	ステージ	舞台
+stain	シミ
+stairs	階段	駆
+stamp	切手	封筒
+stamps	切手	集	切手集
+stand	我慢
+standing	立
+stands	略	表
+star	星	スター
+stars	星
+start	始
+started	始
+starve	飢
+state	州
+states	合衆国	アメリカ	米国
+statesman	政治家
+station	駅
+staying	泊	滞在
+steak	ステーキ	具合	焼
+stealing	訴	盗
+step	一歩	足元
+stepped	踏
+steps	階段
+stew	シチュー
+stewardess	スチュワーデス
+stick	杖	舌
+sticker	ステッカー	貼
+stiff	凝	肩
+stock	株価
+stole	盗
+stolen	盗
+stomach	胃
+stone	石	投
+stones	石
+stop	止	停
+stopped	止
+store	店	デパート
+storeroom	物置
+storm	嵐
+stove	ストーブ
+strange	変	奇妙	全然変
+stranger	見知
+strangers	吠
+strawberries	苺	イチゴ	旬
+strawberry	ジャム	イチゴ
+street	通	道
+stress	ストレス
+strict	厳
+strictly	厳密
+strike	ストライキ	スト
+string	弦	糸
+stroller	ベビーカー
+strong	強	丈夫
+stronger	強
+struck	雷
+stubborn	頑固
+student	学生	生徒	大学生
+students	生徒	学生
+study	勉強
+studying	勉強
+stung	刺
+stupid	バカ	馬鹿
+subject	科目	話題	教科
+subjects	科目
+suburbs	郊外
+subway	地下鉄
+succeed	成功
+succeeded	成功
+success	成功	大成功
+sudden	突然
+suddenly	突然	突然雨
+sue	訴
+suffering	時差
+sugar	砂糖	紅茶
+suggested	提案
+suggestion	提案
+suicide	自殺
+suit	スーツ
+suitcase	スーツケース
+suitcases	スーツケース
+sum	多額
+summer	夏	夏休	今年
+summit	頂上
+sun	太陽	沈
+sunburn	日焼
+sunday	日曜日	日曜
+sundays	日曜日
+sunglasses	サングラス
+sunlight	日当
+sunny	晴
+sunscreen	日焼	塗
+sunset	夕日	日没
+sunshine	日当
+supermarket	スーパー	スーパーマーケット
+supper	夕食	夕食前	夕飯
+supplies	供給
+supply	供給
+support	養	支援
+sure	本当
+surface	表面
+surfing	サーフィン
+surgery	手術
+surprise	驚
+surprised	驚
+surprising	意外
+surrounded	囲
+survivors	生存者
+sushi	寿司
+suspect	容疑者
+suspected	疑
+suspended	停学
+swarm	襲
+sweat	汗
+sweater	セーター
+sweating	汗
+sweet	甘	甘党
+swim	泳	川
+swimmer	水泳
+swimming	泳	水泳	プール
+swiss	スイス
+switzerland	スイス
+swollen	腫
+sword	剣	刀
+swore	断言	秘密
+symbol	象徴	平和
+sympathy	同情
+symptom	症状
+symptoms	症状
+synonyms	同義語
+system	システム
+table	テーブル
+tablecloth	テーブルクロス
+tag	名札	値札	鬼
+tail	尻尾	尾
+taiwanese	台湾料理	インド	辛
+talent	才能
+talented	才能
+talents	才能
+talk	話
+tall	背	高	身長
+taller	背	高
+tallest	一番背	一番高	クラス
+tap	水道水
+tape	テープレコーダー
+target	的
+taste	味
+tastes	味
+tatami	畳
+tattoo	タトゥー
+tax	税金	課
+taxes	税金
+taxi	タクシー
+tea	茶	紅茶
+teacher	先生	教師
+team	チーム
+tears	涙
+technology	科学技術
+teddy	テディベア
+teeth	歯	磨	歯磨
+telephone	電話	鳴
+telescope	望遠鏡
+television	テレビ
+tell	教	言
+temper	キレ	カッ
+temperature	気温	体温	測
+temple	寺	寺院
+temples	京都
+temporary	一時的
+temptation	誘惑
+tempura	天
+tennis	テニス
+tent	テント	張
+teresa	テレサ	マザー
+term	新学期
+terms	仲
+test	テスト	合格	試験
+tested	検査
+texas	テキサス
+text	メッセージ	メール
+textbook	教科書
+textbooks	教科書
+thai	タイ
+thailand	タイ
+thanked	礼
+thankful	感謝
+thanksgiving	感謝祭	七面鳥	ディナー
+theater	劇場	映画館
+theory	理論	進化論	ダーウィン
+thermometer	温度計
+thick	厚	分厚
+thief	泥棒
+thin	薄	痩
+think	思
+thinking	考
+third	回目
+thirsty	渇	喉	カラカラ
+thirteen	歳
+thought	思
+thoughts	表現
+thousands	何千
+thread	針	糸
+threatened	脅
+threw	投	石
+throat	喉	咳払	骨
+throw	捨	投
+thunder	雷	稲妻	光
+ticket	切符	チケット
+tickets	チケット
+ticking	迫
+tie	ネクタイ	結
+tiger	トラ
+time	時間	何時
+times	何回	何度
+timetable	時刻表
+timid	臆病
+tire	タイヤ	パンク	釘
+tired	疲
+tires	タイヤ
+tissue	ティッシュ
+titanic	タイタニック
+title	タイトル
+toast	トースト	焦
+today	今日
+tofu	豆腐
+together	一緒
+toilet	トイレ	トイレットペーパー
+tokyo	東京	人口
+told	言
+tom	トム	メアリー
+tomato	トマトソース	トマトスープ
+tomatoes	トマト
+tomorrow	明日
+tone	音痴
+tongue	舌	母語
+tonight	今夜	今晩
+tools	道具
+tooth	甘党	歯
+toothache	歯
+toothbrush	ブラシ
+toothpaste	歯磨
+top	一番上	頂上	山頂
+topic	話題
+tossed	投
+touch	触	連絡
+tough	タフ
+tour	ツアー
+tourist	観光	スポット
+tourists	観光客
+tours	ツアー
+tow	レッカー
+towards	態度
+towel	タオル	拭
+towels	タオル
+tower	塔	タワー
+town	町	街
+toys	玩具
+track	温泉
+trade	貿易
+tradition	伝統
+traffic	交通事故	渋滞	交通渋滞
+tragedy	悲劇
+train	電車	列車	乗
+trained	トイレトレーニング	トイトレ
+transitive	他動詞
+translate	翻訳	訳	文
+translated	翻訳	訳	語版
+trap	罠
+trash	ゴミ
+travel	旅行	一人旅
+traveled	旅	海外旅行
+traveler	旅人
+travelers	トラベラーズチェック
+traveling	旅行	一人旅
+travels	エベレスト	光
+treat	子供扱	馳走
+treated	扱	邪険
+treating	菓子
+treatment	治療法	治療
+treaty	条約
+tree	木
+trees	木	倒
+trick	菓子
+trip	旅行	旅
+triplets	出産	三
+trouble	困	トラブル	迷惑
+troubled	迷惑
+trousers	ズボン
+truck	トラック	レッカー
+true	本当
+trumpet	トランペット
+trunk	トランク
+trust	信用	信頼
+truth	真実
+tsunamis	津波
+tuesday	火曜日
+tulips	チューリップ
+tunnel	トンネル
+turkey	七面鳥	感謝祭
+turn	消	電気	ラジオ
+turtles	カメ
+twice	倍	週
+twin	双子
+twins	双子	区別
+type	タイプ	血液型
+typhoon	台風
+typical	典型的
+ugly	ブス	美人	飽
+umbrella	傘
+uncle	叔父
+uncomfortable	心地
+unconscious	意識
+under	下
+understand	理解	分
+understanding	誠
+uneasy	不安
+unemployment	失業率
+unfortunately	残念
+unhappy	不幸
+unhealthy	不健康
+uniform	制服
+uniforms	制服
+united	合衆国	アメリカ
+universe	宇宙
+university	大学
+unknown	不明
+unlikely	運転免許試験
+unmarried	未婚	独身
+unusual	珍
+update	アップデート
+upon	昔々
+ups	谷
+upset	動揺	胃
+upside	逆
+upstairs	二階	階
+urgent	急用
+use	使
+used	慣	昔	以前
+useful	役	便利
+usually	普段
+vacation	夏休	休暇
+vacuum	掃除機
+vague	曖昧
+valentine	バレンタインデー	バレンタイン
+valid	有効
+valley	谷
+valuable	貴重
+valuables	貴重品
+vampires	吸血鬼
+vase	花瓶
+vegetable	野菜
+vegetables	野菜	新鮮	果物
+vegetarian	ベジタリアン
+vegetarians	ベジタリアン
+vending	自動販売機	自販機
+verb	動詞	他動詞
+verge	絶滅
+version	バージョン
+veterinarian	獣医
+victory	勝利
+video	ビデオ	動画	テレビゲーム
+vienna	ウィーン
+view	景色	眺	見事
+village	村
+villagers	村人
+violence	暴力
+violin	バイオリン	弾
+visa	ビザ	申請	観光
+visit	訪
+visited	訪	見舞
+visiting	価値	サイト
+vitamin	ビタミン	含	豊富
+vitamins	ビタミン
+vodka	ウォッカ
+voice	声
+volcano	火山
+volleyball	バレーボール	バレー	バスケットボール
+volume	ボリューム
+volunteer	ボランティア	活動
+vote	投票	選挙
+wage	最低賃金
+wagging	尻尾
+waist	上半身裸
+wait	待
+waiter	ウェイター
+waiting	待
+walk	歩	散歩
+walked	歩
+walking	歩
+wall	壁	塀
+wallet	財布
+walls	壁
+want	欲
+war	戦争	第二次世界大戦
+warm	暖	温
+warmer	暖
+warn	警告
+warned	警告
+warning	警告
+wash	洗	皿洗
+washed	洗
+washing	洗濯機	洗濯	洗
+waste	無駄	無駄遣
+watch	時計	テレビ	腕時計
+watching	テレビ
+water	水
+watermelon	スイカ
+watermelons	スイカ
+waves	波
+waxed	ワックス
+way	道	途中
+ways	左右	様々	方法
+weak	弱
+weaknesses	弱点
+wealth	富
+wealthy	徳	三文
+weapons	核兵器	武器
+weather	天気
+weatherman	天気予報
+web	ウェブ	巣	デザイン
+website	ウェブサイト	サイト
+wedding	結婚式
+wednesday	水曜日
+weeds	雑草
+week	来週	先週	今週
+weekdays	平日
+weekend	週末	今週末
+weekends	週末
+weeks	週間
+weight	体重	減	太
+weird	気味
+welcome	歓迎
+welcomed	歓迎
+well	上手
+went	行
+west	西
+wet	濡
+whale	鯨	哺乳類
+whales	鯨	哺乳類
+what	何
+wheat	小麦
+when	時
+whiskey	ウイスキー
+whisky	ウイスキー
+whistle	汽笛	口笛
+white	白
+who	誰
+wide	幅
+wife	妻	奥
+wild	野生	野生動物
+win	勝
+wind	風	吹	強
+window	窓	開
+windows	窓
+windshield	フロントガラス
+windy	風	強
+wine	ワイン
+wings	翼
+winter	冬
+wipe	拭
+wiped	拭
+wisdom	親知
+wise	賢明	徳	三文
+with	一緒
+within	時間以内	徒歩圏内
+witness	目撃者
+witnessed	目撃
+wives	元妻
+wolf	オオカミ	狼
+wolves	狼	オオカミ	遠吠
+woman	女性
+women	女性	男性
+wondered	不思議
+wonderful	素晴
+wood	木製
+woods	森	迷
+word	単語	言葉	意味
+words	言葉	単語
+work	仕事	働
+worked	働
+worker	サラリーマン
+workers	労働者	従業員	解雇
+working	働
+works	働
+world	世界	世界中
+worn	半袖
+worried	心配
+worry	心配
+worst	最悪	事態	覚悟
+worth	価値	値
+wounded	負傷
+wrap	包	包装	ギフト
+wrist	手首
+write	書	手紙
+writer	作家
+writes	時々息子
+writing	書
+wrong	間違
+wrote	書
+yard	庭
+year	今年	去年	来年
+years	年	年前	歳
+yellow	黄色
+yen	円	万円
+yesterday	昨日
+yogurt	ヨーグルト
+yolks	黄身
+york	ニューヨーク
+young	若
+younger	弟	若	妹
+youngest	末	一番下
+zealand	ニュージーランド
+zebra	シマウマ
+zebras	シマウマ
+zero	氷点下
+zip	チャック	ファスナー
+zoo	動物園

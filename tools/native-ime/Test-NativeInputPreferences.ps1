@@ -10,7 +10,7 @@ try {
     if ((Get-NativeInputPreferences).DirectModeAutoDetect -or (Get-NativeInputPreferences).TabConversion) { throw 'Other preferences saves lost feature switches.' }
     Save-NativeInputPreferences '，' '．' $false -DirectModeAutoDetect $true -TabConversion $true
     if (-not (Get-NativeInputPreferences).DirectModeAutoDetect -or -not (Get-NativeInputPreferences).TabConversion) { throw 'Feature switches did not round-trip.' }
-    foreach ($engine in @('Google','Microsoft')) {
+    foreach ($engine in @('Google','Microsoft','CoreV2')) {
         Save-NativeInputPreferences '，' '．' $true -ConversionEngine $engine
         if ((Get-NativeInputPreferences).ConversionEngine -ne $engine) { throw 'Engine selection did not round-trip.' }
         Save-NativeInputPreferences '、' '。' $false

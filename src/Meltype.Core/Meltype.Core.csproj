@@ -19,6 +19,7 @@
     <InternalsVisibleTo Include="Meltype" />
     <InternalsVisibleTo Include="Meltype.Tests" />
     <InternalsVisibleTo Include="Meltype.Core.Tests" />
+    <None Include="../../native/dictionary/meltype.dic" Link="meltype.dic" CopyToOutputDirectory="PreserveNewest" Condition="Exists('../../native/dictionary/meltype.dic')" />
     <EmbeddedResource Include="..\..\dictionaries\*.txt" LogicalName="Meltype.dictionaries.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

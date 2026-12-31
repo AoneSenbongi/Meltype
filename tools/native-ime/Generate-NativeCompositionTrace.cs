@@ -120,7 +120,7 @@ public static class NativeCompositionTrace
         var host = new Host(writer);
         var gate = new CaptureGate(() => { });
         using var converter = new NativeEngineConverter(engine, false, () => false);
-        var controller = new CompositionController(gate, CompositionDetector.CreateDefault(legacyGoogleConversion: engine == "Google"), converter, host,
+        var controller = new CompositionController(gate, engine == "CoreV2" ? CompositionDetector.CreateNative() : CompositionDetector.CreateDefault(legacyGoogleConversion: engine == "Google"), converter, host,
             new CompositionOptions { LiveConversion = () => true, MoreCandidates = converter.Candidates, AutoCorrect = () => false });
         long time = 1000;
         void Key(int vk)

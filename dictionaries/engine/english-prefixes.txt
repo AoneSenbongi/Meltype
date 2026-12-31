@@ -1,0 +1,4 @@
+# Meltype 英語の接頭辞
+# ハイフンで後ろの語とつなげる接頭辞 (re-make・lo-fi)。ハイフンの前にあるときだけ英語の単語として扱う。
+# 1 語でもよく使う語 (self・cross・high) は english.txt にあるので、ここには書かない。
+re ex co un non sub semi multi inter anti pre post de dis mis mid hi lo e bi tri neo intra extra

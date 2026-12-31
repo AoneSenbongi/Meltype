@@ -30,7 +30,7 @@ public sealed record InputPreferences
     {
         Comma = Comma is "、" or "，" or "," ? Comma : "，",
         Period = Period is "。" or "．" or "." ? Period : "．",
-        ConversionEngine = ConversionEngine is "Google" or "Microsoft" ? ConversionEngine : "Google",
+        ConversionEngine = ConversionEngine is "Google" or "Microsoft" or "CoreV2" ? ConversionEngine : "Google",
         ContextAssist = ContextAssist is "Nazuna" or "Zenzai" ? ContextAssist : "None"
     };
 }

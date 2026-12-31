@@ -1,0 +1,13 @@
+# Meltype 語の辞書: 日本語入力 (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# IME の名前と用語。Linux の IBus・fcitx5 は linux.txt。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>SPELLING 綴り<Tab>READING 読み …)
+IME	CLASS PROPER_NOUN	SPELLING ime	READING いめ
+Meltype	CLASS PROPER_NOUN	SPELLING meltype	READING めるたいぷ
+Mozc	CLASS PROPER_NOUN	SPELLING mozc
+# Issue #1548
+Zenzai	CLASS PROPER_NOUN	SPELLING zenzai RARE	READING ぜんざい
+azooKey	CLASS PROPER_NOUN	SPELLING azookey	READING あずーきー
+Hazkey	CLASS PROPER_NOUN	SPELLING hazkey	READING はずきー
+Mozkey	CLASS PROPER_NOUN	SPELLING mozkey	READING もずきー
+Karukan	CLASS PROPER_NOUN	SPELLING karukan RARE	READING かるかん

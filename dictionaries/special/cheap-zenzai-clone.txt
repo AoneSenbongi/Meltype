@@ -1,0 +1,47 @@
+# Meltype Mozc (変換エンジン) が知っているけど、スコアリングを間違える語句。
+# ワークアラウンド (Mozc の誤変換): 最初の候補にならない語 (所詮 が 初戦 に負ける) と、文節を間違える語でない句 (したので)。
+# Zenzai を使わないときに Zenzai の代わりをする辞書なので、Zenzai で正しく変換されることを確かめた語句だけを入れる。
+# Zenzai も出せない語句は、1 語ずつ辞書で上げても同じ原因の別の語が直らないので、どの辞書にも入れずに Issue に残す。
+# Zenzai を使わずに (Mozc と文脈のスコアリングだけで) 正しく変換されるようになった語句は消す。形式は語の辞書。
+所詮	CLASS NOUN	READING しょせん
+# これ本垢だね が コレ本垢だね になっていた (Mozc は 本垢 を知っている)
+本垢	CLASS NOUN	READING ほんあか
+# 揚げ足取るな が 揚げ足とルナ になっていた (issue #147)
+揚げ足取る	CLASS VERB_GODAN_R	READING あげあしとる
+# 関西弁の言い方 (や内科医・や内科・柳井の に区切られていた: issue #368。今日はやないのだね は Mozc のデータの語にしても 教派やないのだね になる)
+やないかい	CLASS INTERJECTION	READING やないかい
+やないか	CLASS INTERJECTION	READING やないか
+やないの	CLASS INTERJECTION	READING やないの
+# どしたの (どうしたの のくだけた言い方) を 土下の にしない (issue #1014)
+どしたの	CLASS INTERJECTION	READING どしたの
+# したので を 下ので にしない (issue #1019)
+したので	CLASS NOUN	READING したので
+# きょうひさしぶり の きょうひ を 共 にしない (issue #872)
+今日久しぶり	CLASS NOUN	READING きょうひさしぶり
+# になった を 担った にしない (issue #917)
+になった	CLASS NOUN	READING になった
+# する・一段動詞の連用形 + てえ (〜たい のくだけた言い方) が、て形 + 絵 (して絵・食べて絵) になっていた。五段動詞 (歌いてえ) は Mozc が正しく変換する
+してえ	CLASS INTERJECTION	READING してえ
+食べてえ	CLASS INTERJECTION	READING たべてえ
+見てえ	CLASS INTERJECTION	READING みてえ
+寝てえ	CLASS INTERJECTION	READING ねてえ
+# 見てえ があると、のみてえ が の見てえ になる
+飲みてえ	CLASS INTERJECTION	READING のみてえ
+# やべ (くだけた言い方) が 矢部 になっていた
+やべ	CLASS INTERJECTION	READING やべ
+# nissinspaou が 日進spa王 になっていた (#3038)。Mozc の辞書の にっしん に 日清 が無く (日清戦争 の中にだけある)、dictionaries/words/general.txt で Mozc のデータに足しても 日進 が先になる。
+# 文脈なしでは 日清 (日清食品・日清戦争) を 日進 (日進市) より先にする。日進市 は にっしんし で 1 語になる
+日清	CLASS PROPER_NOUN	READING にっしん
+# に足す を動詞で登録すると 顔が似たスイカ の区切りまで変わるので、終助詞を含む言い方に限る (#1671)。
+に足すね	CLASS INTERJECTION	READING にたすね
+# kuttonnnenn が クットン年 になっていた (#1574)
+食っとんねん	CLASS INTERJECTION	READING くっとんねん
+# dounikasitaisunee の したいすねえ が した椅子姉 になっていた (#1322)
+したいすねえ	CLASS INTERJECTION	READING したいすねえ
+# saigonoyousonoato が 最後のよう|その後 に区切られていた (#3414)
+要素の後	CLASS NOUN	READING ようそのあと
+# キリスト教進行・仏教進行 になっていた
+キリスト教信仰	CLASS NOUN	READING きりすときょうしんこう
+仏教信仰	CLASS NOUN	READING ぶっきょうしんこう
+# 音楽理論の 長二度 (music-theory.txt) が 超二度 に勝ち、長二度身 になる
+超二度見	CLASS NOUN	READING ちょうにどみ

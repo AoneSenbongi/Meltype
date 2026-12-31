@@ -6,6 +6,8 @@ $workspace = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $sourceRoot = $workspace
 $buildRoot = Join-Path $workspace 'experimental-build'
 New-Item -ItemType Directory -Path $buildRoot -Force | Out-Null
+$dic = if ($env:MELTYPE_DIC) { $env:MELTYPE_DIC } else { Join-Path $workspace 'native/dictionary/meltype.dic' }
+Copy-Item -LiteralPath $dic -Destination (Join-Path $buildRoot 'meltype.dic') -Force
 $compiler = [Microsoft.CodeAnalysis.CSharp.CSharpCompilation]
 $baseReferences = [System.Collections.Generic.List[Microsoft.CodeAnalysis.MetadataReference]]::new()
 foreach ($dll in Get-ChildItem (Join-Path $PSHOME 'ref') -Filter '*.dll') {

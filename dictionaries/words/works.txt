@@ -1,0 +1,25 @@
+# Meltype 語の辞書: 作品 (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# 作品の題名・略称と、作品に由来する語。
+# 1 つの作品の登場人物をまとめて収録したものは、作品ごとのファイル (wikipedia-kimetsu.txt・genshin.txt など。読みは RARE)。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>SPELLING 綴り<Tab>READING 読み …)
+# Issue #1651
+推しの子	CLASS PROPER_NOUN	READING おしのこ
+# Issue #3373 (週刊少年ジャンプの作品名)
+マッシュル	CLASS PROPER_NOUN	READING まっしゅる
+妖夢	CLASS PROPER_NOUN	READING ようむ
+# みょんです が 見ょんです になっていた。です・って が続くので名詞にする (感動詞にすると Mozc は 感動詞 + です をつながない)
+みょん	CLASS NOUN	READING みょん
+# ぶるあか が ブル赤 になっていた (issue #1106。summary.json)
+ブルーアーカイブ	CLASS PROPER_NOUN	READING ぶるあか
+ブルアカ	CLASS PROPER_NOUN	READING ぶるあか
+# 日英の区切りで日本語の語として読む語
+マインスイーパー	CLASS PROPER_NOUN	READING まいんすいーぱー
+犬神家	CLASS PROPER_NOUN	READING いぬがみけ
+# ドラマ・映画 (Issue #2834)
+VIVANT	CLASS PROPER_NOUN	SPELLING vivant	READING ゔぃゔぁん
+# 映画「超かぐや姫!」の月見ヤチヨのハンドル名 (Issue #1013。数字の前で区切らない)
+yachi8000	CLASS PROPER_NOUN	SPELLING yachi8000
+# Issue #3582 (gotiusa が got|いう|さ に割れていた)
+ごちうさ	CLASS PROPER_NOUN	READING ごちうさ
+ご注文はうさぎですか？	CLASS PROPER_NOUN	READING ごちうさ SHORTENED

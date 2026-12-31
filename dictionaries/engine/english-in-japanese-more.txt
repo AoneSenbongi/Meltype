@@ -1,0 +1,13 @@
+# Meltype カタカナの語もあるが、英字で書くことのほうが多い語 (英単語 コスト。コストの単位は辞書と同じで、500 ごとに 1/e 倍)
+# english-in-japanese.txt と同じ意味の表で、数えた文に出てこない語を手で足す。カタカナの語 (アマゾン 4920・ウィキ 5798) より少し軽くする。
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Meltype Contributors
+amazon 4600
+wiki 5300
+bye 5300
+beta 4900
+repo 4000
+bot 3200
+rate 4000
+hide 4000
+dome 4200

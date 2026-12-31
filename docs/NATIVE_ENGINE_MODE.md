@@ -1,6 +1,6 @@
 # Windowsの変換エンジンと入力モード
 
-管理画面でMicrosoft IMEとGoogle日本語入力を選ぶ。既存利用者の初期値はGoogleとし、日英自動判別、ライブ変換、句読点設定、予測を維持する。選択はinput-preferences.jsonのConversionEngineへ保存する。入力先へ戻った後の新しい接続から反映し、未確定文字を途中で別のエンジンへ渡さない。
+管理画面でGoogle 日本語入力、Microsoft IME、[Meltype Core V2](NATIVE_CORE_V2.md)を選ぶ。既存利用者の初期値はGoogleとし、日英自動判別、ライブ変換、句読点設定、予測を維持する。選択はinput-preferences.jsonのConversionEngineへ保存する。入力先へ戻った後の新しい接続から反映し、未確定文字を途中で別のエンジンへ渡さない。
 
 Microsoftは本家のMsImeKanjiConverter、WinRtCandidates、現在の日英判別を使う。COMの生成・呼び出し・解放は接続ごとの専用STAスレッドで行う。Googleへ変換や学習を送らない。Googleでは従来の判別を維持する。Microsoftの候補APIはMicrosoft IME本体の候補順と一致するとは限らず、Microsoft IMEの辞書への学習書き込みは提供しない。Meltypeの予測履歴は既存の学習設定に従う。
 

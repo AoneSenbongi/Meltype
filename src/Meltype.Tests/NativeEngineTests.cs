@@ -19,6 +19,21 @@ internal static class NativeEngineTests
         Assert.Equal("日本語", engine.Convert("にほんご"), "学習無効でも変換できる");
     }
     [Test]
+    public static void NativeEngine_CoreV2()
+    {
+        Assert.Equal("CoreV2", (new InputPreferences { ConversionEngine = "CoreV2" }).Validate().ConversionEngine);
+        var detector = CompositionDetector.CreateNative();
+        var mixed = detector.Segment([], "kyouhagoogledekensaku", final: true);
+        Assert.Equal("きょうはgoogleでけんさく", string.Concat(mixed.Select(s => s.IsEnglish ? s.Raw : s.Kana)));
+        using var engine = new NativeEngineConverter("CoreV2", false, () => false);
+        Assert.Equal("日本語", engine.Convert("にほんご"));
+        Assert.True(engine.Candidates("はし").Contains("橋"), "橋の候補");
+        Assert.Equal("にほんご", engine.Reading("日本語"));
+        var parts = engine.ConvertClauses("きょうはいいてんき")!;
+        Assert.Equal("きょうはいいてんき", string.Concat(parts.Select(c => c.Reading)));
+    }
+
+    [Test]
     public static void NativeEngine_PreferencesRemainCompatible()
     {
         Assert.Equal("Google", new InputPreferences().ConversionEngine);

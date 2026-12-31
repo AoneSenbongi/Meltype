@@ -1,0 +1,34 @@
+# Meltype 語の辞書: ネットスラング (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# ネット・チャットで使う語と略語。話し言葉・くだけた書き方は spoken.txt、VTuber のグループ名・ファンネームは streaming.txt。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>SPELLING 綴り<Tab>READING 読み …)
+# Discord の変換レポートで不足していた語
+音ゲー	CLASS NOUN	READING おとげー
+ガチ	CLASS NOUN	READING かち MISSPELLED
+淫夢	CLASS NOUN	READING いんむ
+誕おめ	CLASS NOUN	READING たんおめ
+# チャットで使う略語
+隙自語	CLASS NOUN	READING すきじご	READING すきじがたり	READING すきじかたり	READING すきじがた
+# summary.json で サブ赤 になっていた
+裏垢	CLASS NOUN	READING うらあか
+# 変換エンジンが ショタ|こん に区切る (#196)
+ショタコン	CLASS NOUN	READING しょたこん
+# ど|ぱがき などに区切られやすい
+ドパガキ	CLASS NOUN	READING どぱがき
+# フォロバ区 になっていた (issue #1268)
+フォロ爆	CLASS NOUN	READING ふぉろばく
+# 辞書追加リクエストのメモの語 (ふろむのう が フロムノウ、ぎむはい が 義務はい になっていた)
+おま環	CLASS NOUN	READING おまかん
+驚き屋	CLASS NOUN	READING おどろきや
+フロム脳	CLASS NOUN	READING ふろむのう
+義務敗	CLASS NOUN	READING ぎむはい
+# 英字の略語
+l8r	CLASS PROPER_NOUN	SPELLING l8r
+f4f	CLASS PROPER_NOUN	SPELLING f4f
+l4l	CLASS PROPER_NOUN	SPELLING l4l
+G2G	CLASS PROPER_NOUN	SPELLING g2g
+NSFW	CLASS PROPER_NOUN	SPELLING nsfw
+ASMR	CLASS PROPER_NOUN	SPELLING asmr
+GG	CLASS PROPER_NOUN	SPELLING gg
+# OK を崩した言い方
+おけ	CLASS PROPER_NOUN	READING おけ

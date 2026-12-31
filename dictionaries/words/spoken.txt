@@ -1,0 +1,22 @@
+# Meltype 語の辞書: 話し言葉 (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# 話し言葉・くだけた書き方・方言。ネット・チャットで使う語彙は slang.txt。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>SPELLING 綴り<Tab>READING 読み …)
+# 関西弁の言い方 (しゃーなし は 西なし になっていた: issue #368)
+しゃーなし	CLASS NOUN	READING しゃーなし
+# funyaosu が「不ニャオス」になっていた (issue #928)
+ふにゃオス	CLASS NOUN	READING ふにゃおす
+ふにゃ	CLASS NOUN	READING ふにゃ
+# やほやほ が 谷保谷保 になっていた (issue #424)。やほ だけは地名のままにする
+やほやほ	CLASS NOUN	READING やほやほ
+# りょかい (了解のくだけた書き方) を 呂会 にしない (issue #1041)
+りょかい	CLASS INTERJECTION	READING りょかい
+# 日英の区切りで日本語の語として読む語
+ほんと	CLASS NOUN	READING ほんと
+ほんとに	CLASS NOUN	READING ほんとに
+ぴえん	CLASS INTERJECTION	READING ぴえん
+ありゃ	CLASS INTERJECTION	READING ありゃ
+なんぼ	CLASS NOUN	READING なんぼ
+やべえ	CLASS INTERJECTION	READING やべえ
+# きちぃ (きつい のくだけた言い方) が 基地ぃ になっていた (辞書追加リクエストのメモ)
+きちぃ	CLASS INTERJECTION	READING きちぃ

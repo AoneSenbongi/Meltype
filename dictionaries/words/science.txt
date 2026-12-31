@@ -1,0 +1,13 @@
+# Meltype 語の辞書: 化学・医学・数学 (GPL-3.0-or-later)
+# Copyright (C) 2026 Meltype Contributors
+# 化学式・指数・検査値・定数。
+# 形式: 語の辞書 (表記<Tab>CLASS 品詞<Tab>SPELLING 綴り<Tab>READING 読み …)
+# 化学
+pH	CLASS PROPER_NOUN	SPELLING ph
+h2o	CLASS PROPER_NOUN	SPELLING h2o
+N2O	CLASS PROPER_NOUN	SPELLING n2o
+H2S	CLASS PROPER_NOUN	SPELLING h2s
+# 医学
+HbA1c	CLASS PROPER_NOUN	SPELLING hba1c
+# 数学
+アペリー定数	CLASS NOUN	READING あぺりーていすう
